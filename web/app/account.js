@@ -17,7 +17,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     'Email': 'البريد الإلكتروني', 'Password': 'كلمة المرور', 'At least 8 characters': '8 أحرف على الأقل',
     'Forgot password?': 'نسيت كلمة المرور؟', 'Reset email sent. Check your inbox.': 'تم إرسال رمز إعادة التعيين. افحص بريدك.',
     'Saved.': 'Saved.',
-    'Enter your email first.': 'اكتب بريدك الإلكتروني أولاً.',
+    'Enter your email first.': 'اكتب بريدك الإلكتروني أولاً.', 'Enter your password.': 'اكتب كلمة المرور.', 'This account is turned off. Contact support.': 'هذا الحساب موقوف. تواصل مع الدعم.', 'If this email has an account, we emailed a 6-digit code to': 'إذا كان لهذا البريد حساب، أرسلنا رمزاً من 6 أرقام إلى',
     'Signed in as': 'مسجّل الدخول باسم', 'Email verified': 'البريد مفعّل', 'Email not verified yet': 'البريد غير مفعّل بعد',
     'Send verification email': 'إرسال رسالة التفعيل', 'Check again': 'تحقق مرة أخرى',
     'Verification email sent. Open the link in it, then press Check again.': 'تم إرسال رسالة التفعيل. افتح الرابط فيها ثم اضغط تحقق مرة أخرى.',
@@ -113,7 +113,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     INVALID_LOGIN_CREDENTIALS: 'Wrong email or password.', INVALID_PASSWORD: 'Wrong email or password.', EMAIL_NOT_FOUND: 'Wrong email or password.',
     INVALID_EMAIL: 'Enter a valid email address.', MISSING_EMAIL: 'Enter a valid email address.',
     WEAK_PASSWORD: 'Password must be at least 8 characters.', MISSING_PASSWORD: 'Password must be at least 8 characters.',
-    TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many tries. Wait a few minutes.'
+    TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many tries. Wait a few minutes.', USER_DISABLED: 'This account is turned off. Contact support.'
   };
   function fail(msg, code) { var e = new Error(msg); e.code = code || ''; return e; }
   /* How many tries are left on a code. The Worker counts down to 0, so the sentence has to read
@@ -170,6 +170,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   }
   async function signIn(email, pw) {
     email = String(email || '').trim(); validate(email, pw, false);
+    if (!pw) throw fail('Enter your password.', 'MISSING_PASSWORD');
     var d = await post('signInWithPassword', { email: email, password: pw, returnSecureToken: true });
     adopt(d, email);
     /* Every explicit sign-in needs the emailed code, even on a remembered browser. Forget this browser's trust token so the check cannot be skipped
@@ -726,7 +727,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     return el;
   }
   var NOTE = function () { return '<p class="xnote">' + esc(t('Only your email, and the saved filters and language you choose to sync, are stored. Packet captures and their contents never leave your device.')) + (required() ? '' : '<br>' + esc(t('The app works fully without an account.'))) + '</p>'; };
-  function msg(el, text, ok) { var m = el.querySelector('.xmsg'); if (m) { m.textContent = text; m.className = 'xmsg ' + (ok ? 'ok' : 'err'); } }
+  function msg(el, text, ok) { var m = el.querySelector('.xmsg'); if (m) { m.textContent = text; m.className = 'xmsg ' + (ok ? 'ok' : 'err'); m.setAttribute('role', ok ? 'status' : 'alert'); } }
   async function run(el, btn, fn, okText) {
     btn.disabled = true; msg(el, t('Please wait...'), true);
     try { var r = await fn(); msg(el, okText ? t(okText) : '', true); return r; }
@@ -990,7 +991,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     await call(docUrl(s.uid) + '?' + Object.keys(f).map(function (k) { return 'updateMask.fieldPaths=' + k; }).join('&'), { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await token() }, body: JSON.stringify({ fields: f }) });
   }
   async function signUpFull(email, pw, profile) {
-    var pr = cleanProfile(profile); validate(String(email || '').trim(), pw, true);
+    validate(String(email || '').trim(), pw, true); var pr = cleanProfile(profile);
     var r = await signUp(email, pw);
     try { await saveProfile(pr); } catch (e) { /* the account exists; the profile can be completed later */ }
     return r;
@@ -1010,12 +1011,42 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
       '<svg class="xg-radar" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="30"/><circle cx="120" cy="120" r="60"/><circle cx="120" cy="120" r="90"/><circle cx="120" cy="120" r="118"/><path d="M120 120 L120 2 A118 118 0 0 1 203 37 Z" class="xg-sweep"/><circle cx="120" cy="120" r="5" class="xg-dot"/><circle cx="165" cy="72" r="5" class="xg-blip"/><circle cx="82" cy="52" r="4" class="xg-blip b2"/></svg>' +
       '<ul class="xg-points">' + pt('Your captures never leave your device', 'Packets are analysed on your computer. Only your account details are stored.') + pt('Safe on every sign-in', 'A short emailed code confirms every sign-in.') + pt('Arabic and English', 'A full interface in both languages, including right-to-left.') + '</ul></aside>';
   };
+
+  /* Keyboard on the sign-in gate: focus goes into the card when it opens or changes, Tab stays on the gate (plus the language button), and a field that fails validation gets focus. */
+  function gateFocus(el, force) {
+    var go = function () {
+      if (!el.isConnected || (el.contains(document.activeElement) && document.activeElement !== document.body)) return;
+      var tg = el.querySelector('input:not([type=hidden]):not([type=checkbox])') || el.querySelector('.btn.primary') || el.querySelector('h2');
+      if (!tg) return; if (tg.tagName === 'H2') tg.setAttribute('tabindex', '-1');
+      try { tg.focus({ preventScroll: true }); } catch (e) { /* none */ }
+    };
+    var fine = false; try { fine = window.matchMedia('(pointer: fine)').matches; } catch (e) { /* none */ }
+    if (!force && !fine) { var h = el.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch (e) { /* none */ } } return; }
+    if (document.querySelector('.xth-card')) { var n = 0, iv = setInterval(function () { n += 1; if (!el.isConnected || n > 400) { clearInterval(iv); return; } if (!document.querySelector('.xth-card')) { clearInterval(iv); setTimeout(go, 150); } }, 300); return; }
+    go();
+  }
+  function gateOnKey(e) {
+    if (e.key !== 'Tab') return;
+    var g = $('xgate'); if (!g) return;
+    var f = [].slice.call(g.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')).filter(function (n) { return !n.disabled && n.getAttribute('tabindex') !== '-1' && n.getClientRects().length; });
+    var lg = $('ts79-lang'); if (lg && lg.getClientRects().length) f.push(lg);
+    if (!f.length) return;
+    e.stopImmediatePropagation();
+    var i = f.indexOf(document.activeElement), n = i < 0 ? (e.shiftKey ? f.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + f.length) % f.length;
+    e.preventDefault(); f[n].focus();
+  }
+  window.addEventListener('keydown', gateOnKey, true);
+  function badField(el, e) {
+    var m = { INVALID_EMAIL: 'xg-email', MISSING_EMAIL: 'xg-email', WEAK_PASSWORD: 'xg-pass', MISSING_PASSWORD: 'xg-pass', NAME: 'xg-name', PHONE: 'xg-phone' };
+    var id = m[String(e && e.code || '').split(' ')[0]]; var f = id && el.querySelector('#' + id); if (f) { try { f.focus(); } catch (x) { /* none */ } }
+  }
+  (function () { var st = document.createElement('style'); st.textContent = '@media (max-width:560px){.xgate{padding-top:64px}}.xgate .xg-eye{min-height:36px;min-width:44px}.xgate #xg-forgot{min-height:40px}.xgate .xg-tab{min-height:40px}'; (document.head || document.documentElement).appendChild(st); })();
   function gateShell(body, title, sub) {
-    var old = $('xgate'); if (old) old.remove();
+    var old = $('xgate'), had = !!(old && old.contains(document.activeElement)); if (old) old.remove();
     var el = document.createElement('div'); el.id = 'xgate'; el.className = 'xgate'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', t('Sign in to use TabShark'));
     el.innerHTML = '<div class="xg-wrap">' + BRAND() + '<section class="dialog xdialog xaccount xg-card"><img class="xlogo xg-minilogo" src="wordmark.png" alt="TabShark" height="26"><h2 class="xtitle">' + esc(t(title || 'Sign in to use TabShark')) + '</h2>' +
       '<p class="xg-sub">' + esc(t(sub || 'An account is required to use the app. Packet captures still stay on your device.')) + '</p>' + (body.indexOf('<form') < 0 ? '<div class="xform">' + body + '</div>' : body) + '</section></div>';
-    document.body.appendChild(el); lock(true); return el;
+    document.body.appendChild(el); lock(true); gateFocus(el, had); return el;
   }
   function gateDone() { var g = $('xgate'); if (g) g.remove(); lock(false); var ev; try { ev = new window.CustomEvent('tabshark:unlocked'); document.dispatchEvent(ev); } catch (e) { /* ok */ } }
   function gateLogin(up, pre) {
@@ -1037,16 +1068,16 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     el.querySelector('form').addEventListener('submit', function (e) {
       e.preventDefault();
       var job = up ? function () { return signUpFull(email.value, pass.value, { name: el.querySelector('#xg-name').value, phone: el.querySelector('#xg-phone').value, consent: el.querySelector('#xg-consent').checked }); } : function () { return signIn(email.value, pass.value); };
-      run(el, go, job).then(function () { gate(); }, function () {});
+      run(el, go, job).then(function () { gate(); }, function (e) { badField(el, e); });
     });
     var fg = el.querySelector('#xg-forgot');
     if (fg) fg.addEventListener('click', function () {
-      if (!email.value.trim()) { msg(el, t('Enter your email first.'), false); return; }
-      run(el, fg, function () { return resetPassword(email.value); }).then(function () { gateReset(email.value.trim()); }, function () {});
+      if (!email.value.trim()) { msg(el, t('Enter your email first.'), false); email.focus(); return; }
+      run(el, fg, function () { return resetPassword(email.value); }).then(function () { gateReset(email.value.trim()); }, function (e) { badField(el, e); });
     });
   }
   function gateReset(email) {
-    var el = gateShell('<p>' + esc(t('We emailed a 6-digit code to')) + ' <b dir="ltr">' + esc(email) + '</b></p>' +
+    var el = gateShell('<p>' + esc(t('If this email has an account, we emailed a 6-digit code to')) + ' <b dir="ltr">' + esc(email) + '</b></p>' +
       '<label>' + esc(t('6-digit code')) + '<input id="xg-rcode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr"></label>' +
       '<label>' + esc(t('New password')) + '<span class="xg-pw"><input id="xg-rpass" type="password" autocomplete="new-password" dir="ltr" placeholder="' + esc(t('At least 8 characters')) + '"><button type="button" class="xg-eye" id="xg-reye" aria-label="' + esc(t('Show password')) + '">' + esc(t('Show')) + '</button></span></label>' +
       '<div class="xrow"><button class="btn primary" id="xg-rok" type="button">' + esc(t('Change password')) + '</button><button class="btn ghost sm" id="xg-rsend" type="button">' + esc(t('Resend code')) + '</button><button class="btn ghost sm" id="xg-rback" type="button">' + esc(t('Back')) + '</button></div><div class="xmsg" role="status"></div>', 'Reset password', 'Enter the code and choose a new password.');
