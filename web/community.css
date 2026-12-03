@@ -1,0 +1,43 @@
+/* Community page. Scoped to #v-community, using the site's own tokens so it matches the
+   features and Telegram pages in both themes. */
+#v-community{display:block}
+#v-community .cm-head{max-width:1040px;margin:14px auto 0}
+#v-community .cm-head p{margin:0;color:var(--text-2);font-size:14.5px;line-height:1.65}
+#v-community .cm-tabs{max-width:1040px;margin:14px auto 0;display:flex;gap:6px;padding:4px;background:var(--elevated);border:1px solid var(--border);border-radius:12px}
+#v-community .cm-tabs button{flex:1;border:0;background:none;color:var(--text-2);padding:9px 10px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
+#v-community .cm-tabs button.on{background:var(--accent);color:#fff}
+#v-community #cm-pane{max-width:1040px;margin:16px auto 0;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px 22px}
+#v-community h3{margin:20px 0 8px;font:700 15px var(--display);color:var(--text)}
+#v-community h3:first-child{margin-top:0}
+#v-community .cm-l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#v-community .cm-p{display:flex;gap:10px;align-items:center;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--bg)}
+#v-community .cm-p.unread{border-color:var(--accent)}
+#v-community .cm-a{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--elevated);border:1px solid var(--border);color:var(--accent);font-weight:700;font-size:13px}
+#v-community .cm-n{flex:1;min-width:0;font-size:14px;color:var(--text);overflow-wrap:anywhere}
+#v-community .cm-h{color:var(--text-2);font-size:12.5px}
+#v-community .cm-b{display:flex;gap:6px;flex-wrap:wrap}
+#v-community .cm-me{display:flex;gap:12px;align-items:center;margin:0 0 14px}
+#v-community .cm-check{display:flex;gap:8px;align-items:center;margin:10px 0;font-size:14px;color:var(--text)}
+#v-community .cm-check input{width:auto;margin:0}
+#v-community label:not(.cm-check){display:block;margin:12px 0;font-size:13px;color:var(--text-2)}
+#v-community .cm-post{display:grid;gap:4px;margin:12px 0;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--bg)}
+#v-community .cm-post[hidden]{display:none}
+#v-community textarea,#v-community input[type=text],#v-community input:not([type]){width:100%;box-sizing:border-box}
+#v-community .cm-tl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+#v-community .cm-tb{width:100%;text-align:start;display:grid;gap:3px;padding:12px 14px;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font:inherit;cursor:pointer}
+#v-community .cm-tb:hover,#v-community .cm-tb:focus-visible{border-color:var(--accent)}
+#v-community .cm-topic{margin:10px 0 0}
+#v-community .cm-topic h3{margin:6px 0 2px;font-size:18px}
+#v-community .cm-body{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;font-size:14px;color:var(--text)}
+#v-community .cm-r{padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--bg)}
+#v-community .msg{margin:12px 0 0;font-size:13px;min-height:18px}
+#v-community .msg.ok{color:var(--c-ok)}
+#v-community .msg.err{color:var(--c-err)}
+#v-community .btn.danger{color:var(--c-err)}
+@media (max-width:520px){
+  #v-community .cm-tabs{flex-wrap:wrap}
+  #v-community .cm-tabs button{flex:1 1 44%;white-space:normal;text-align:center;line-height:1.25;padding:8px 6px;font-size:13px}
+  #v-community #cm-pane{padding:16px 14px;border-radius:16px}
+  #v-community .cm-p{flex-wrap:wrap}
+  #v-community .cm-b{width:100%}
+}

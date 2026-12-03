@@ -1,0 +1,40 @@
+/* How to use page. Uses the site tokens so it matches the features and Telegram pages.
+   Scoped to #v-how: nothing here touches another page. */
+#v-how .panel.how{max-width:1040px;margin:14px auto 0}
+#v-how .panel.how p{margin:0;color:var(--text-2);font-size:14.5px;line-height:1.65}
+#v-how #how-cta{margin:16px 0 2px}
+
+#v-how .how-steps{list-style:none;max-width:1040px;margin:16px auto 0;padding:0;display:grid;gap:14px;counter-reset:none}
+#v-how .how-step{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px 22px}
+#v-how .how-step h3{margin:0 0 8px;display:flex;align-items:flex-start;gap:11px;font:700 17px var(--display);color:var(--text);line-height:1.35}
+#v-how .how-n{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--elevated);border:1px solid var(--border);color:var(--accent);font:700 13px var(--mono);margin-top:-1px}
+#v-how .how-step p{margin:0;color:var(--text-2);font-size:14px;line-height:1.7}
+#v-how .how-code{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+#v-how .how-code code{font-size:12px;padding:3px 8px;border-radius:6px;background:var(--elevated);color:var(--accent-2);border:1px solid var(--border);white-space:nowrap}
+
+#v-how .how-two{max-width:1040px;margin:16px auto 0;display:grid;gap:14px}
+#v-how .how-two .panel{max-width:none;margin:0}
+#v-how .how-two h2{font-size:19px}
+#v-how .how-two .list li:last-child{border-bottom:0;padding-bottom:0}
+#v-how .how-two .row{margin:4px 0 0}
+
+#v-how #how-watch{margin-top:16px}
+#v-how .how-grid{margin-top:16px}
+
+@media (min-width:860px){
+  #v-how .how-steps{grid-template-columns:1fr 1fr;gap:16px}
+  #v-how .how-step{padding:22px 24px}
+  #v-how .how-two{grid-template-columns:1.35fr 1fr}
+}
+@media (max-width:520px){
+  #v-how .panel.how{padding:18px 16px;border-radius:16px}
+  #v-how .how-step{padding:17px 16px;border-radius:16px}
+  #v-how .how-step h3{font-size:16px}
+  #v-how .how-step p{font-size:13.5px;line-height:1.65}
+  #v-how #how-cta .btn{width:100%;justify-content:center}
+}
+
+/* Light theme: the amber used in dark mode is too pale on a light card, so the code chips
+   switch to a darker amber with the same meaning. */
+html[data-theme="light"] #v-how .how-code code{color:#B45309;background:#FBF7EF;border-color:#E7E0D4}
+html[data-theme="light"] #v-how .how-n{background:#F1ECE4;border-color:#E3DCD0;color:#1D4ED8}

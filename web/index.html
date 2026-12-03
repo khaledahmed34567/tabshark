@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://tabshark-otp.khaledahmedelbrbary80.workers.dev; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; media-src 'self' https://files.catbox.moe">
+<title>TabShark</title>
+<link rel="preload" href="fonts/Azer-Regular.otf" as="font" type="font/otf" crossorigin>
+<meta name="description" content="TabShark: a packet analyzer for Windows that runs on your device. محلل حزم لويندوز يعمل على جهازك.">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="styles.css?v=46">
+<link rel="stylesheet" href="how.css?v=1">
+<link rel="stylesheet" href="community.css?v=2">
+</head>
+<body>
+<div id="splash" role="status" aria-live="polite">
+  <div class="splash-inner">
+<svg class="radar" viewBox="0 0 240 240" aria-hidden="true">
+      <defs>
+        <linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#14B8A6" stop-opacity="0"/>
+          <stop offset="1" stop-color="#14B8A6" stop-opacity=".55"/>
+        </linearGradient>
+        <clipPath id="radarClip"><circle cx="120" cy="120" r="104"/></clipPath>
+      </defs>
+      <g fill="none" stroke="#2E2E2E" stroke-width="1.5">
+        <circle cx="120" cy="120" r="104"/>
+        <circle cx="120" cy="120" r="72"/>
+        <circle cx="120" cy="120" r="40"/>
+        <path d="M120 16v208M16 120h208"/>
+      </g>
+      <g clip-path="url(#radarClip)">
+        <g class="sweep"><path d="M120 120 L224 120 A104 104 0 0 0 190 46 Z" fill="url(#sweepGrad)" transform="rotate(-0 120 120)"/><path d="M120 120H224" stroke="#14B8A6" stroke-width="1.5"/></g>
+      </g>
+      <g class="pulses" fill="none" stroke="#38BDF8" stroke-width="1.5">
+        <circle cx="120" cy="120" r="6"/><circle cx="120" cy="120" r="6"/><circle cx="120" cy="120" r="6"/>
+      </g>
+      <g fill="#14B8A6">
+        <circle class="blip b1" cx="168" cy="82" r="3.5"/>
+        <circle class="blip b2" cx="82" cy="150" r="3.5"/>
+        <circle class="blip b3" cx="150" cy="170" r="3.5"/>
+        <circle class="blip b4" cx="96" cy="64" r="3.5"/>
+      </g>
+      <circle cx="120" cy="120" r="4" fill="#F3F4F6"/>
+    </svg>
+    <img class="splash-logo" src="splash-logo.png" alt="TabShark" width="330">
+    <div class="splash-stream" id="splash-hex" aria-hidden="true">00 00 00 00 00 00 00 00 00 00 00 00</div>
+    <div class="splash-bar"><i id="splash-fill"></i></div>
+    <div class="splash-note" id="splash-note">Loading TabShark...</div>
+  </div>
+</div>
+<header class="top">
+  <a class="brand" href="#/"><img src="logo.png" alt="TabShark" height="26"></a>
+  <nav>
+    <a href="#/" data-i18n="nav_home">Home</a>
+    <a href="/app/" data-i18n="nav_web">Use in browser</a>
+    <a href="#/how" data-i18n="nav_how">How to use</a>
+    <a href="#/features" data-i18n="nav_features">Features</a>
+    <a href="#/link" data-i18n="nav_link">Telegram</a>
+    <a href="#/community" id="nav-community" data-i18n="nav_community">Community</a>
+    <a href="#/support" data-i18n="nav_support">Support</a>
+    <a href="#/contact" data-i18n="nav_contact">Contact</a>
+    <a href="#/account" id="nav-account" data-i18n="nav_account" hidden>Account</a>
+    <a class="btn ghost sm" href="#/" id="nav-out" data-i18n="nav_out" hidden>Sign out</a>
+    <a class="btn ghost sm" href="#/auth" id="nav-signin" data-i18n="sign_in">Sign in</a>
+    <a class="btn sm" href="#/signup" id="nav-signup" data-i18n="sign_up">Create account</a>
+    <button id="lang" class="chip" type="button" aria-label="Language">العربية</button>
+  </nav>
+</header>
+<main>
+  <section id="v-home" class="view">
+    <div class="hero">
+      <div class="hero-copy"><span class="hero-pill" data-i18n="hero_pill">Packet analyzer for Windows and the web</span><h1 data-i18n="hero_title">See what is inside your network captures</h1>
+      <p class="lead" data-i18n="hero_lead">TabShark opens packet capture files and shows you packets, protocols and conversations, fast, on your own computer.</p>
+      <div class="cta"><a class="badge" id="store-link" href="#" rel="noopener" target="_blank" aria-label="Get it from Microsoft"><img class="badge-en" src="badges/ms-store-en.svg" alt="Get it from Microsoft" height="56"><img class="badge-ar" src="badges/ms-store-ar.svg" alt="احصل عليه من Microsoft" height="56"></a><a class="btn sm" id="dl-win" href="https://github.com/khaledahmed34567/TabShark-Desktop/releases/download/desktop-v1.1.42/TabShark-Setup-1.1.42-x64.exe" download="TabShark-Setup-1.1.42-x64.exe" rel="noopener" data-i18n="dl_win">Direct download for Windows</a><a class="btn ghost" href="#/auth" data-i18n="make_account">Create a free account</a></div>
+      <p class="web-line" id="dl-unix-label"><span data-i18n="dl_unix">Also for Linux and macOS:</span></p><p class="web-line" id="dl-unix"><a class="btn sm" id="dl-linux" href="https://github.com/khaledahmed34567/TabShark-Desktop/releases/download/desktop-v1.1.42/TabShark-1.1.42-linux-x86_64.AppImage" rel="noopener" data-i18n="dl_linux">Linux (.AppImage)</a><a class="btn ghost sm" id="dl-linux-deb" href="https://github.com/khaledahmed34567/TabShark-Desktop/releases/download/desktop-v1.1.42/TabShark-1.1.42-linux-amd64.deb" rel="noopener" data-i18n="dl_linux_deb">Linux (.deb)</a><a class="btn sm" id="dl-mac" href="https://github.com/khaledahmed34567/TabShark-Desktop/releases/download/desktop-v1.1.42/TabShark-1.1.42-mac-arm64.dmg" rel="noopener" data-i18n="dl_mac_arm">macOS (Apple Silicon)</a><a class="btn ghost sm" id="dl-mac-intel" href="https://github.com/khaledahmed34567/TabShark-Desktop/releases/download/desktop-v1.1.42/TabShark-1.1.42-mac-x64.dmg" rel="noopener" data-i18n="dl_mac_intel">macOS (Intel)</a></p><p class="web-line" id="dl-mac-note"><span data-i18n="dl_mac_note">The macOS app is not signed or notarized yet, so the first time you open it, right-click the app and choose Open.</span></p><p class="web-line"><span data-i18n="web_line">Prefer the web? Use TabShark in your browser.</span> <a class="btn ghost sm" href="/app/" data-i18n="web_btn">Open TabShark on the web</a></p><p class="web-line" id="dl-win-note"><span data-i18n="dl_warn">Windows will show a warning because the installer is not code-signed yet. Choose "More info", then "Run anyway".</span></p></div>
+      <svg class="radar" role="img" aria-label="TabShark" viewBox="0 0 240 240" aria-hidden="true">
+      <defs>
+        <linearGradient id="sweepGrad2" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#14B8A6" stop-opacity="0"/>
+          <stop offset="1" stop-color="#14B8A6" stop-opacity=".55"/>
+        </linearGradient>
+        <clipPath id="radarClip2"><circle cx="120" cy="120" r="104"/></clipPath>
+      </defs>
+      <g fill="none" stroke="#2E2E2E" stroke-width="1.5">
+        <circle cx="120" cy="120" r="104"/>
+        <circle cx="120" cy="120" r="72"/>
+        <circle cx="120" cy="120" r="40"/>
+        <path d="M120 16v208M16 120h208"/>
+      </g>
+      <g clip-path="url(#radarClip2)">
+        <g class="sweep"><path d="M120 120 L224 120 A104 104 0 0 0 190 46 Z" fill="url(#sweepGrad2)" transform="rotate(-0 120 120)"/><path d="M120 120H224" stroke="#14B8A6" stroke-width="1.5"/></g>
+      </g>
+      <g class="pulses" fill="none" stroke="#38BDF8" stroke-width="1.5">
+        <circle cx="120" cy="120" r="6"/><circle cx="120" cy="120" r="6"/><circle cx="120" cy="120" r="6"/>
+      </g>
+      <g fill="#14B8A6">
+        <circle class="blip b1" cx="168" cy="82" r="3.5"/>
+        <circle class="blip b2" cx="82" cy="150" r="3.5"/>
+        <circle class="blip b3" cx="150" cy="170" r="3.5"/>
+        <circle class="blip b4" cx="96" cy="64" r="3.5"/>
+      </g>
+      <circle cx="120" cy="120" r="4" fill="#F3F4F6"/>
+    </svg>
+    </div>
+    <div class="grid">
+      <div class="card"><span class="fic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><h3 data-i18n="f1_t">Private by design</h3><p data-i18n="f1_p">Your captures are read on your device and never uploaded. An account keeps only your email, saved filters and language.</p></div>
+      <div class="card"><span class="fic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span><h3 data-i18n="f2_t">One free account, app and web</h3><p data-i18n="f2_p">The Windows app and the web analyzer at tabshark.qd.je/app use the same free account. Sign in with a verified email. Your captures are still read on your device and never uploaded.</p></div>
+      <div class="card"><span class="fic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg></span><h3 data-i18n="f3_t">Arabic and English</h3><p data-i18n="f3_p">A full interface in both languages, including right-to-left.</p></div>
+      <div class="card"><span class="fic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><h3 data-i18n="f4_t">Safe sign-in on every device</h3><p data-i18n="f4_p">A new device must confirm a short code sent to your email before it gets in.</p></div>
+    </div>
+  </section>
+
+  <section id="v-auth" class="view" hidden>
+    <div class="xg-wrap">
+      <aside class="xg-brand">
+        <img class="xlogo" src="logo.png" alt="TabShark">
+        <svg class="xg-radar" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="30"/><circle cx="120" cy="120" r="60"/><circle cx="120" cy="120" r="90"/><circle cx="120" cy="120" r="118"/><path d="M120 120 L120 2 A118 118 0 0 1 203 37 Z" class="xg-sweep"/><circle cx="120" cy="120" r="5" class="xg-dot"/><circle cx="165" cy="72" r="5" class="xg-blip"/><circle cx="82" cy="52" r="4" class="xg-blip b2"/></svg>
+        <ul class="xg-points">
+          <li><b data-i18n="au_p1">Your captures never leave your device</b><span data-i18n="au_p1d">Packets are analysed on your computer. Only your account details are stored.</span></li>
+          <li><b data-i18n="au_p2">Safe on every device</b><span data-i18n="au_p2d">A short emailed code confirms each new device.</span></li>
+          <li><b data-i18n="au_p3">Arabic and English</b><span data-i18n="au_p3d">A full interface in both languages, including right-to-left.</span></li>
+        </ul>
+      </aside>
+      <div class="panel xg-card">
+        <img class="xg-minilogo" src="logo.png" alt="TabShark">
+        <h2 class="xtitle" id="au-title">Welcome back</h2>
+        <p class="xg-sub" id="au-sub">Sign in to your TabShark account.</p>
+        <div class="xg-tabs"><a class="xg-tab on" id="au-tab-in" href="#/auth" data-i18n="sign_in">Sign in</a><a class="xg-tab" id="au-tab-up" href="#/signup" data-i18n="sign_up">Create account</a></div>
+        <form id="auth-form" novalidate>
+          <label><span data-i18n="email">Email</span><input id="a-email" type="email" autocomplete="email" dir="ltr"></label>
+          <label><span data-i18n="password">Password</span><span class="xg-pw"><input id="a-pass" type="password" autocomplete="current-password" dir="ltr"><button type="button" class="xg-eye" id="a-eye">Show</button></span></label>
+          <div id="signup-extra" hidden>
+            <label><span data-i18n="name">Name</span><input id="a-name" maxlength="80" autocomplete="name"></label>
+            <label><span data-i18n="phone">Phone number (optional)</span><input id="a-phone" type="tel" maxlength="20" autocomplete="tel" dir="ltr"></label>
+            <label class="check"><input id="a-consent" type="checkbox"><span data-i18n="consent">I agree to join the TabShark app channel (news and updates). You can change this later.</span></label>
+          </div>
+          <p class="xnote" id="up-hint" role="status"></p>
+          <button class="btn xg-go" id="a-in" type="submit" data-i18n="sign_in">Sign in</button>
+          <button class="btn xg-go" id="a-up" type="button" data-i18n="sign_up" hidden>Create account</button>
+          <button class="link" id="a-forgot" type="button" data-i18n="forgot">Forgot password?</button>
+          <p class="msg" id="auth-msg" role="status"></p>
+        </form>
+        <p class="xnote" data-i18n="au_note">Only your email, and the saved filters and language you choose to sync, are stored. Packet captures and their contents never leave your device.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-verify" class="view" hidden>
+    <div class="panel">
+      <h2 data-i18n="ver_t">Email verification</h2>
+      <p class="tag" id="ver-state" hidden></p>
+      <p class="xnote" id="ver-who"></p>
+      <p class="msg" id="ver-msg" role="status"></p>
+      <div class="row">
+        <button class="btn" id="ver-check" type="button" data-i18n="check_again">Check again</button>
+        <button class="btn ghost" id="ver-send" type="button" data-i18n="ver_send">Send the link again</button>
+        <a class="btn ghost" id="ver-acc" href="#/account" data-i18n="ver_acc">Go to my account</a>
+        <a class="btn ghost" id="ver-in" href="#/auth" data-i18n="sign_in">Sign in</a>
+        <a class="btn ghost" href="#/" data-i18n="nav_home">Home</a>
+      </div>
+    </div>
+  </section>
+
+ <section id="v-reset" class="view" hidden>
+    <div class="panel">
+      <h2 data-i18n="rst_t">Reset your password</h2>
+      <p data-i18n="rst_p">We emailed you a 6-digit code. Enter it with your new password.</p>
+      <label><span data-i18n="code">6-digit code</span><input id="r-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr"></label>
+      <label><span data-i18n="new_pass">New password</span><input id="r-pass" type="password" autocomplete="new-password" dir="ltr"></label>
+      <div class="row"><button class="btn" id="r-ok" type="button" data-i18n="rst_btn">Change password</button><button class="btn ghost" id="r-send" type="button" data-i18n="resend_code">Resend code</button><button class="btn ghost" id="r-back" type="button" data-i18n="back">Back</button></div>
+      <p class="msg" id="rst-msg" role="status"></p>
+    </div>
+  </section>
+
+  <section id="v-device" class="view" hidden>
+    <div class="panel">
+      <h2 data-i18n="dev_t">Confirm this device</h2>
+      <p data-i18n="dev_p">This is a new device. We will email a 6-digit code to confirm it is you.</p>
+      <div class="row"><button class="btn ghost" id="d-send" type="button" data-i18n="send_code">Send code</button></div>
+      <label><span data-i18n="code">6-digit code</span><input id="d-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr"></label>
+      <div class="row"><button class="btn" id="d-ok" type="button" data-i18n="verify">Verify</button><button class="btn ghost" id="d-out" type="button" data-i18n="sign_out">Sign out</button></div>
+      <p class="msg" id="dev-msg" role="status"></p>
+    </div>
+  </section>
+
+  <section id="v-account" class="view" hidden>
+    <div class="panel wide">
+      <h2 data-i18n="acc_t">Your account</h2>
+      <p><span data-i18n="signed_as">Signed in as</span> <b dir="ltr" id="acc-email"></b> <span id="acc-ver" class="tag"></span></p>
+      <div class="row"><button class="btn ghost sm" id="acc-sendver" type="button" data-i18n="send_ver">Send verification email</button><button class="btn ghost sm" id="acc-chk" type="button" data-i18n="check_again">Check again</button></div>
+      <a class="btn ghost sm" id="acc-page" href="/app/account" data-i18n="acc_page">Account and Telegram page</a>
+      <div class="card" id="tg-card">
+        <h3 data-i18n="tg_t">Telegram</h3>
+        <p class="note" id="tg-note" data-i18n="tg_off_note">Link your TabShark account to the Telegram bot to get sign-in codes and news there.</p>
+        <p class="tg-code" id="tg-code" dir="ltr" hidden></p>
+        <div class="row">
+          <button class="btn ghost sm" id="tg-get" type="button" data-i18n="tg_get">Link my account</button>
+          <a class="btn ghost sm" id="tg-open" href="https://t.me/tabshark_bot" target="_blank" rel="noopener noreferrer" data-i18n="tg_open">Open the bot</a>
+          <button class="btn ghost sm" id="tg-unlink" type="button" data-i18n="tg_unlink" hidden>Unlink Telegram</button>
+        </div>
+        <p class="msg" id="tg-msg" role="status"></p>
+      </div>
+      <h3 data-i18n="profile">Your details</h3>
+      <form id="prof-form" novalidate>
+        <label><span data-i18n="name">Name</span><input id="p-name" maxlength="80" autocomplete="name"></label>
+        <label><span data-i18n="phone">Phone number (optional)</span><input id="p-phone" type="tel" maxlength="20" autocomplete="tel" dir="ltr"></label>
+        <label class="check"><input id="p-consent" type="checkbox"><span data-i18n="consent">I agree to join the TabShark app channel (news and updates). You can change this later.</span></label>
+        <div class="row"><button class="btn ghost sm" id="p-save" type="submit" data-i18n="save">Save</button></div>
+      </form>
+      <h3 data-i18n="devices">Verified devices</h3><ul class="list" id="acc-devices"></ul>
+      <h3 data-i18n="events">Recent activity</h3><ul class="list" id="acc-events"></ul>
+      <h3 data-i18n="tickets">Your support messages</h3><ul class="list" id="acc-tickets"></ul>
+      <div class="row"><button class="btn ghost sm" id="acc-out" type="button" data-i18n="sign_out">Sign out</button><button class="btn ghost sm danger" id="acc-del" type="button" data-i18n="delete_acc">Delete my account</button></div>
+      <p class="note" data-i18n="privacy">We keep only your email, your saved filters and language, the devices you verified, a short activity log and your support messages. Packet captures never leave your device.</p>
+      <p class="msg" id="acc-msg" role="status"></p>
+    </div>
+  </section>
+
+  <section id="v-share" class="view" hidden>
+    <div class="panel wide" id="sh-root"></div>
+  </section>
+
+  <section id="v-contact" class="view" hidden>
+    <div class="card">
+      <h2 data-i18n="contact_t">Contact the team</h2>
+      <p data-i18n="contact_p">Write to us. You will get an automatic receipt by email, and we reply as soon as we can. Please do not send packet contents or passwords.</p>
+      <form id="ct-form" novalidate>
+        <label><span data-i18n="name">Name</span><input id="c-name" maxlength="80" autocomplete="name"></label>
+        <label><span data-i18n="email">Email</span><input id="c-email" type="email" maxlength="120" autocomplete="email" dir="ltr"></label>
+        <label><span data-i18n="message">Message</span><textarea id="c-msg" rows="6" maxlength="3000"></textarea></label>
+        <div class="hp" aria-hidden="true"><label>Website<input id="c-hp" tabindex="-1" autocomplete="off"></label></div>
+        <div class="row"><button class="btn" id="c-send" type="submit" data-i18n="send">Send</button></div>
+        <p class="msg" id="ct-msg" role="status"></p>
+      </form>
+      <p class="note"><span data-i18n="or_mail">You can also write to</span> <a dir="ltr" id="ct-mail" href="#"></a> &middot; <a dir="ltr" href="https://www.linkedin.com/in/khaled-ahmed-abdelrazek" target="_blank" rel="noopener noreferrer">LinkedIn</a> &middot; <a dir="ltr" href="https://t.me/tabshark_bot" target="_blank" rel="noopener noreferrer" data-i18n="tg_support">Ask on Telegram</a></p>
+    </div>
+  </section>
+
+  <section id="v-how" class="view" hidden>
+    <div class="panel how">
+      <h2 data-i18n="how_t">How to use TabShark</h2>
+      <p id="how-lead"></p>
+      <div class="row" id="how-cta"></div>
+    </div>
+    <ol class="how-steps" id="how-steps"></ol>
+    <div class="how-two">
+      <div class="panel">
+        <h2 id="how-need-t"></h2>
+        <ul class="list" id="how-need"></ul>
+      </div>
+      <div class="panel">
+        <h2 id="how-more-t"></h2>
+        <div class="row" id="how-more"></div>
+      </div>
+    </div>
+    <div class="panel how" id="how-watch">
+      <h2 id="how-v-t"></h2>
+      <p id="how-v-p"></p>
+      <div class="how-grid">
+        <figure class="vp" data-src="/v/tabshark-explainer-v3-ar.mp4" data-title="how_ar"></figure>
+        <figure class="vp" data-src="/v/tabshark-explainer-v3-en.mp4" data-title="how_en"></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-community" class="view" hidden>
+    <div id="cm-tabs-root"></div>
+  </section>
+
+  <section id="v-support" class="view" hidden>
+    <div class="panel">
+      <h2 data-i18n="sup_t">Contact support</h2>
+      <p data-i18n="sup_p">Tell us what happened. Please do not paste packet contents or passwords.</p>
+      <form id="sup-form" novalidate>
+        <label><span data-i18n="subject">Subject</span><input id="s-subject" maxlength="200"></label>
+        <label><span data-i18n="message">Message</span><textarea id="s-msg" rows="6" maxlength="4000"></textarea></label>
+        <div class="row"><button class="btn" id="s-send" type="submit" data-i18n="send">Send</button></div>
+        <p class="msg" id="sup-msg" role="status"></p>
+      </form>
+      <p class="note"><span data-i18n="or_mail">You can also write to</span> <a dir="ltr" id="sup-mail" href="#"></a> &middot; <a dir="ltr" href="https://t.me/tabshark_bot" target="_blank" rel="noopener noreferrer" data-i18n="tg_support">Ask on Telegram</a></p>
+    </div>
+  </section>
+  <section id="v-features" class="view" hidden>
+    <div class="panel wide">
+      <h2 data-i18n="ft_t">What TabShark does today</h2>
+      <p data-i18n="ft_p">Every line below is in the app now. Nothing here is planned or promised.</p>
+    </div>
+    <div class="grid" id="ft-grid"></div>
+    <p class="note" data-i18n="ft_lim">The limits, plainly: TabShark reads capture files you already have. It does not capture live traffic, it does not upload your captures, and nothing is analysed on a server. The team's own admin tools are not part of the app.</p>
+  </section>
+
+  <section id="v-link" class="view" hidden>
+    <div class="panel wide">
+      <h2 data-i18n="ln_t">Link your account to Telegram</h2>
+      <p data-i18n="ln_p">The bot @tabshark_bot can send you sign-in codes and TabShark news in Telegram. Linking is optional and you can undo it at any time.</p>
+      <p><span class="tag" id="ln-state" hidden></span></p>
+      <div class="row">
+        <a class="btn" id="ln-open" href="https://t.me/tabshark_bot" target="_blank" rel="noopener noreferrer" data-i18n="ln_open">Open @tabshark_bot</a>
+        <button class="btn ghost" id="ln-code" type="button" data-i18n="ln_get" hidden>Get a code</button>
+        <a class="btn ghost" id="ln-acc" href="#/account" data-i18n="ln_acc">Go to my account</a>
+      </div>
+      <p class="tg-code" id="ln-shown" dir="ltr" hidden></p>
+      <p class="msg" id="ln-msg" role="status"></p>
+    </div>
+    <div class="grid" id="ln-grid"></div>
+    <p class="note" data-i18n="ln_small">A code works once, for your account only, and lasts ten minutes. Do not share it. The bot never asks for your password and never sees your capture files.</p>
+  </section>
+</main>
+<footer><img src="logo.png" alt="" height="16"> <span data-i18n="foot">A packet analyzer that runs on your device.</span> <a dir="ltr" id="foot-mail" href="#"></a> &middot; <a dir="ltr" href="https://www.linkedin.com/in/khaled-ahmed-abdelrazek" target="_blank" rel="noopener noreferrer">LinkedIn</a> &middot; <a href="#/features" data-i18n="nav_features">Features</a> &middot; <a href="#/link" data-i18n="ln_foot">Link to Telegram</a></footer>
+<script src="theme.js?v=43"></script>
+<script src="protect.js?v=43"></script>
+<script src="splash.js?v=43"></script>
+<script src="config.js?v=43"></script>
+<script src="info-content.js?v=1"></script>
+<script src="app.js?v=50"></script>
+<script src="share.js?v=43"></script>
+<script src="howto.js?v=44"></script>
+<script src="how-content.js?v=1"></script>
+<script src="community-page.js?v=4"></script>
+</body>
+</html>
