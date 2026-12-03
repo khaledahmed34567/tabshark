@@ -160,11 +160,11 @@
     if (s.rec && s.rec.filter) {
       h += '<p><b>' + esc(tr('Suggested filter')) + ':</b> <code dir="ltr">' + esc(s.rec.filter) + '</code></p>';
     }
+    h += '<p class="note">' + esc(tr('Everything on this page is read from the capture on this device.')) + '</p>';
     h += '<p><button class="btn ghost sm" type="button" data-gx-prev' + (step <= 0 ? ' disabled' : '') + '>' + esc(tr('Back')) + '</button> ' +
       (step < steps.length - 1
         ? '<button class="btn" type="button" data-gx-next>' + esc(tr('Next')) + '</button>'
-        : (s.rec && s.rec.filter ? '<button class="btn" type="button" data-gx-apply="' + esc(s.rec.filter) + '">' + esc(tr('Apply filter')) + '</button>' : '')) +
-      ' <span class="note">' + esc(tr('Everything on this page is read from the capture on this device.')) + '</span></p>';
+        : (s.rec && s.rec.filter ? '<button class="btn" type="button" data-gx-apply="' + esc(s.rec.filter) + '">' + esc(tr('Apply filter')) + '</button>' : '')) + '</p>';
     return h;
   };
 
@@ -228,5 +228,6 @@
     STEP = Math.max(0, STEP + (b.hasAttribute('data-gx-next') ? 1 : -1));
     var main = b.closest('.xtbmain'); if (!main) return;
     var out = main.querySelector('.xtbout'); if (out) out.innerHTML = T.panel();
+    var nf = main.querySelector(b.hasAttribute('data-gx-next') ? '[data-gx-next]' : '[data-gx-prev]:not([disabled])') || main.querySelector('[data-gx-prev]:not([disabled])'); if (nf) nf.focus();
   });
 })();
