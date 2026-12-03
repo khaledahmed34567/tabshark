@@ -679,3 +679,9 @@ html[data-theme="light"] { --accent-fill: #2563EB; }
 .xdev { padding: 8px 0; border-top: 1px solid var(--border, #2a2a2a);}
 .xdev .xrow { margin-top: 6px;}
 .xdev .xlast { font-size: 12.5px; color: var(--text-2, #9aa); margin-top: 2px;}
+/* the splitter hit areas hung past the page edge and made it scroll sideways (4 px at desktop width, 5 px when the panes stack) */
+.split.h::after { left: 0; right: 0; }
+@media (max-width: 980px) {
+  .split.v::after { left: 0; right: 0; }
+  html #split-v::before { inset: -5px 0; cursor: row-resize; }
+}
