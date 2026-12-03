@@ -33,7 +33,8 @@
     '#ts79-lang.ts79-on{display:inline-flex;}',
     '#ts79-lang:hover{border-color:var(--accent-2,#38bdf8);}',
     '#ts79-lang:focus-visible{outline:2px solid var(--accent-2,#38bdf8);outline-offset:2px;}',
-    '#ts79-lang .globe{font-size:15px;line-height:1;}'
+    '#ts79-lang .globe{display:inline-flex;width:15px;height:15px;line-height:1;}',
+    '#ts79-lang .globe svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;}'
   ].join('');
 
   function style() {
@@ -47,7 +48,11 @@
   function label(b) {
     var ar = current() === 'ar';
     b.textContent = '';
-    var g = document.createElement('span'); g.className = 'globe'; g.setAttribute('aria-hidden', 'true'); g.textContent = '🌐';
+    var g = document.createElement('span'); g.className = 'globe'; g.setAttribute('aria-hidden', 'true'); var NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg');
+    sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('aria-hidden', 'true');
+    var c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', '12'); c.setAttribute('cy', '12'); c.setAttribute('r', '9');
+    var pth = document.createElementNS(NS, 'path'); pth.setAttribute('d', 'M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18');
+    sv.appendChild(c); sv.appendChild(pth); g.appendChild(sv);
     var t = document.createElement('span'); t.textContent = ar ? 'English' : 'العربية';
     if (ar) { t.setAttribute('lang', 'en'); t.setAttribute('dir', 'ltr'); }
     else { t.setAttribute('lang', 'ar'); t.setAttribute('dir', 'rtl'); }

@@ -287,3 +287,13 @@ html[data-theme="light"] { --accent-fill: #2563EB; }
   #nav-signin,#nav-signup,#lang,#xb-theme{order:-1}
   html[dir="rtl"] .top nav{-webkit-mask-image:none;mask-image:none}
 }
+/* 360 fixes: the hero glow no longer makes the page scroll sideways, and the footer stacks instead of wrapping inline */
+#v-home .hero{position:relative;overflow-x:clip}
+footer .foot-brand,footer .foot-links{display:contents}
+@media (max-width:600px){
+footer .foot-brand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px}
+footer .foot-brand img{margin:0}
+footer .foot-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 18px;margin-top:12px}
+footer .foot-links a{margin:0}
+footer .foot-links .dot{display:none}
+}
