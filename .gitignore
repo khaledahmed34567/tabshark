@@ -1,0 +1,9 @@
+
+# secrets and key material never belong in the repo
+.env
+.env.*
+*.pem
+*.key
+*.p12
+service-account*.json
+*serviceAccount*.json
