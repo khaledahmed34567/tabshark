@@ -55,3 +55,13 @@ html.ar .xtbout { direction: rtl; }
 html.ar .xtbout .xtable td[dir="ltr"], html.ar .xtbout .xtable td:first-child { direction: ltr; text-align: end; }
 html.ar .xtbout input[type="search"] { direction: rtl; }
 html.ar .xtbmain > :not(.xtbout) { direction: rtl; }
+
+/* Wide result tables: wrap the button text, break long cells, and scroll inside the pane on narrow screens */
+.xtbout { overflow-x: auto; }
+.xtbout .xtable td:last-child:has(button) { min-width: 7.5em; }
+.xtbout .xtable td:last-child:has(button) .btn { white-space: normal; text-align: center; line-height: 1.25; }
+@media (min-width: 700px) { .xtbout .xtable td { overflow-wrap: anywhere; } }
+@media (max-width: 699px) {
+  .xtbout .xtable { width: max-content; min-width: 100%; }
+  .xtbout .xtable td:last-child:has(button) .btn { white-space: nowrap; }
+}
