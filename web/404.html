@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>404 | TabShark</title>
+<style>
+@font-face{font-family:"Azer";src:url("/fonts/Azer-Regular.otf") format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:"Azer";src:url("/fonts/Azer-Bold.otf") format("opentype");font-weight:700;font-display:swap}
+@font-face{font-family:"Azal Display";src:url("/fonts/AzalDisplay.ttf") format("truetype");font-weight:400 700;font-display:swap}
+@font-face{font-family:"RB";src:url("/fonts/RB-Regular.ttf") format("truetype");font-weight:100 500;font-display:swap}
+@font-face{font-family:"RB";src:url("/fonts/RB-Bold.ttf") format("truetype");font-weight:600 900;font-display:swap}
+@font-face{font-family:"Khalaya";src:url("/fonts/Khalaya.ttf") format("truetype");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+:root{--bg:#262335;--surface:#312D44;--border:#4B4565;--accent:#60A5FA;--on-accent:#0F172A;--text:#F3F1FA;--text-2:#B4AECB;color-scheme:dark}
+[data-theme="light"]{--bg:#FAF7F2;--surface:#FFFFFF;--border:#E3DCD0;--accent:#2563EB;--on-accent:#FFFFFF;--text:#1F2937;--text-2:#5B6472;color-scheme:light}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:"RB","Azer","Segoe UI",system-ui,-apple-system,Tahoma,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;-webkit-font-smoothing:antialiased}
+main{width:100%;max-width:520px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px}
+.logo{height:34px;max-width:80%;width:auto;display:block}
+[data-theme="light"] .logo{filter:invert(1) hue-rotate(180deg)}
+.code{font-family:"Azal Display","RB","Azer",sans-serif;font-size:clamp(72px,22vw,120px);font-weight:700;line-height:1;color:var(--accent)}
+h1{font-family:"Azal Display","RB","Azer",sans-serif;font-size:clamp(22px,5vw,28px);font-weight:700;line-height:1.5}
+p{color:var(--text-2);font-size:16px;line-height:1.7}
+.en{direction:ltr}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 28px;border-radius:7px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:700;font-size:16px;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.rule{width:48px;height:2px;background:var(--border)}
+</style>
+<script>try{var t=localStorage.getItem('ts.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+</head>
+<body>
+<main>
+<img class="logo" src="/logo.png" alt="TabShark">
+<div class="code" aria-hidden="true">404</div>
+<div class="rule"></div>
+<div><h1>الصفحة غير موجودة</h1><p>الرابط غير صحيح أو تم نقل الصفحة.</p></div>
+<div class="en" lang="en" dir="ltr"><h1>Page not found</h1><p>The link is wrong or the page has moved.</p></div>
+<a class="btn" href="/"><span>الرئيسية</span><span aria-hidden="true">&nbsp;&nbsp;|&nbsp;&nbsp;</span><span lang="en" dir="ltr">Back to home</span></a>
+</main>
+</body>
+</html>
