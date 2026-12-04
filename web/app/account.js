@@ -12,6 +12,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   var $ = function (id) { return document.getElementById(id); };
   var lang = function () { try { return localStorage.getItem(LKEY) === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; } };
   var AR = {
+    'Caps Lock is on.': 'مفتاح Caps Lock مفعّل.',
     'Profile': 'الملف الشخصي',
     'Account': 'الحساب', 'Sign in': 'تسجيل الدخول', 'Create account': 'إنشاء حساب', 'Sign out': 'تسجيل الخروج',
     'Email': 'البريد الإلكتروني', 'Password': 'كلمة المرور', 'At least 8 characters': '8 أحرف على الأقل',
@@ -1149,6 +1150,25 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     wrap.appendChild(b);
   }
   addButton();
+  /* Caps Lock warning under any password box. One listener for every password field (the sign-in
+     dialog, the gate, reset and change screens), so a screen added later gets it with no extra code.
+     It reads the key event's own CapsLock state, never guesses, and clears when the box loses focus. */
+  function capsNote(input, on) {
+    var host = input.closest ? (input.closest('label') || input.parentNode) : input.parentNode; if (!host) return;
+    var n = host.querySelector('.xcaps');
+    if (!on) { if (n) n.remove(); return; }
+    if (n) { n.textContent = t('Caps Lock is on.'); return; }
+    n = document.createElement('small'); n.className = 'xcaps'; n.setAttribute('role', 'status');
+    n.style.cssText = 'display:block;margin-top:4px;font-size:12px;font-weight:600;color:#b45309';
+    n.textContent = t('Caps Lock is on.'); host.appendChild(n);
+  }
+  function capsKey(e) {
+    var el = e.target; if (!el || el.tagName !== 'INPUT' || el.type !== 'password' || !e.getModifierState) return;
+    capsNote(el, !!e.getModifierState('CapsLock'));
+  }
+  document.addEventListener('keydown', capsKey, true);
+  document.addEventListener('keyup', capsKey, true);
+  document.addEventListener('focusout', function (e) { var el = e.target; if (el && el.tagName === 'INPUT') capsNote(el, false); }, true);
   /* Profile button in the top bar: always visible, shows the first letter of the signed-in email. */
   function profileButton() {
     var help = $('btn-help'); if (!help || !help.parentNode) return;
