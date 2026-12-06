@@ -53,7 +53,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     'Unknown device': 'جهاز غير معروف', 'Never signed in': 'لم يسجل الدخول بعد', 'Remove {device}': 'إزالة {device}', 'this device': 'هذا الجهاز',
     'Remove {device}? It will need a new code the next time it signs in.': 'إزالة {device}؟ سيحتاج إلى رمز جديد في المرة القادمة التي يسجل فيها الدخول.',
     'You cannot remove the device you are using. Sign out instead.': 'لا يمكنك إزالة الجهاز الذي تستخدمه. سجّل الخروج بدلاً من ذلك.',
-    'Device removed.': 'تمت إزالة الجهاز.', 'No devices to show yet.': 'لا توجد أجهزة لعرضها بعد.', 'Could not load the devices. Try again.': 'تعذر تحميل الأجهزة. حاول مرة أخرى.',
+    'Device removed.': 'تمت إزالة الجهاز.', 'Device removed. This is the only device signed in now.': 'تمت إزالة الجهاز. هذا هو الجهاز الوحيد المسجل للدخول الآن.', 'No devices to show yet.': 'لا توجد أجهزة لعرضها بعد.', 'Could not load the devices. Try again.': 'تعذر تحميل الأجهزة. حاول مرة أخرى.',
     'Download my data': 'تنزيل بياناتي', 'Preparing your data...': 'جارٍ تجهيز بياناتك...', 'My data': 'بياناتي', 'Created': 'تاريخ الإنشاء', 'Nothing saved.': 'لا يوجد شيء محفوظ.', 'Could not be read.': 'تعذرت القراءة.',
     'Sign-in record': 'سجل تسجيل الدخول', 'Devices': 'الأجهزة', 'Account events': 'أحداث الحساب', 'Support messages': 'رسائل الدعم', 'Shared reports': 'التقارير المشاركة', 'Not in this file': 'غير موجود في هذا الملف',
     'Saved filters': 'الفلاتر المحفوظة', 'Language': 'اللغة', 'created': 'أُنشئ', 'expires': 'ينتهي', 'recipients': 'المستلمون',
@@ -470,9 +470,46 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     if (!res.ok) throw fail(mapError(d && d.error && d.error.status), '');
     return (d.documents || []).map(plainDoc);
   }
+  /* A removal that the Worker accepted is final: that device can no longer sign in, even when its list record
+     could not be deleted (a dropped connection, or a record the rules will not let the page delete). The ids
+     removed here are kept locally so a device that is already signed out is never shown again as if it were
+     still signed in, and the leftover record is retried quietly the next time the list is read. */
+  var REMKEY = 'tabshark.devrem.';
+  function removedIds() {
+    var s = session(); if (!s) return [];
+    try { var v = JSON.parse(localStorage.getItem(REMKEY + s.uid) || '[]'); return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string' && x; }).slice(-50) : []; } catch (e) { return []; }
+  }
+  function markRemoved(id) {
+    var s = session(); if (!s || !id) return;
+    var l = removedIds(), x = String(id); if (l.indexOf(x) < 0) l.push(x);
+    try { localStorage.setItem(REMKEY + s.uid, JSON.stringify(l.slice(-50))); } catch (e) { /* this session only */ }
+  }
+  function unmarkRemoved(id) {
+    var s = session(); if (!s) return;
+    try { localStorage.setItem(REMKEY + s.uid, JSON.stringify(removedIds().filter(function (x) { return x !== String(id); }))); } catch (e) { /* none */ }
+  }
+  /* drop records of devices this device already removed; used by the list and by the export, so both agree */
+  function dropRemoved(devs) {
+    var gone = removedIds(); if (!gone.length) return devs;
+    return devs.filter(function (d) { return gone.indexOf(String(d.id)) < 0; });
+  }
+  /* try once more to delete a record that outlived its removal; silent either way */
+  function retryDeleteRecord(id) {
+    var s = session(); if (!s) return;
+    Promise.resolve().then(function () { return token(); }).then(function (tk) {
+      return call(devDoc(s.uid, id), { method: 'DELETE', headers: { Authorization: 'Bearer ' + tk } });
+    }).then(function () { unmarkRemoved(id); }, function () { /* stays filtered, tried again next time */ });
+  }
   async function listDevices() {
     await requireDevice();
     var cur = deviceId(), list = await listSub('devices');
+    var gone = removedIds();
+    if (gone.length) {
+      var leftover = list.filter(function (d) { return gone.indexOf(String(d.id)) >= 0; });
+      list = list.filter(function (d) { return gone.indexOf(String(d.id)) < 0; });
+      leftover.forEach(function (d) { retryDeleteRecord(d.id); });
+      if (!leftover.length) gone.forEach(unmarkRemoved);
+    }
     list.forEach(function (d) { d.current = d.id === cur; });
     if (cur && !list.some(function (d) { return d.current; })) list.unshift({ id: cur, label: deviceLabel(), verifiedAt: '', lastSeen: new Date().toISOString(), current: true });
     list.sort(function (a, b) { return (b.current ? 1 : 0) - (a.current ? 1 : 0) || String(b.lastSeen || '').localeCompare(String(a.lastSeen || '')); });
@@ -485,7 +522,9 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     if (!target || target === id) throw fail('You cannot remove the device you are using. Sign out instead.', 'self');
     var tok = ''; try { tok = localStorage.getItem(devTokKey(s.uid)) || ''; } catch (e) { /* none */ }
     await deviceCall('/device/revoke', { deviceId: id, deviceToken: tok, target: String(target) });
-    try { await call(devDoc(s.uid, target), { method: 'DELETE', headers: { Authorization: 'Bearer ' + await token() } }); } catch (e) { /* the device is already signed out; the list record can be gone or stale */ }
+    /* the revoke worked, so the device is signed out from here on; remember that even if the record delete fails */
+    markRemoved(target);
+    try { await call(devDoc(s.uid, target), { method: 'DELETE', headers: { Authorization: 'Bearer ' + await token() } }); unmarkRemoved(target); } catch (e) { /* the record outlives it; the list keeps it out and retries the delete */ }
   }
   /* Writing to support from inside the app: the same Worker route the website's contact form uses, which
      stores the message for the team and mails the person a receipt. The account email travels with it, so a
@@ -582,7 +621,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
       if (pr) { out.push('  ' + t('Saved filters') + ' (' + (pr.filters || []).length + '):'); (pr.filters || []).forEach(function (f) { out.push('    ' + f); }); out.push('  ' + t('Language') + ': ' + pr.lang); }
     });
     await part('Devices', async function () {
-      var devs = await listSub('devices'); if (!devs.length) { out.push('  ' + t('Nothing saved.')); return; }
+      var devs = dropRemoved(await listSub('devices')); if (!devs.length) { out.push('  ' + t('Nothing saved.')); return; }
       devs.forEach(function (x) { out.push('  - ' + (showLabel(x.label) || t('Unknown device')) + (x.id === deviceId() ? ' (' + t('This device') + ')' : '')); kv(x, ['label']).forEach(function (l) { out.push('  ' + l); }); });
     });
     await part('Account events', async function () {
@@ -1164,7 +1203,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
       note.textContent = t('The cloud copy is in {lang}. This device stays as it is until you switch.').replace('{lang}', langName(want));
       var sw = document.createElement('button'); sw.type = 'button'; sw.className = 'btn ghost sm'; sw.id = 'xa-langswitch';
       sw.textContent = t('Switch to {lang}').replace('{lang}', langName(want));
-      sw.addEventListener('click', function () { try { if (window.TabSharkI18n && window.TabSharkI18n.pick) window.TabSharkI18n.pick(want); } catch (e) { /* none */ } });
+      sw.addEventListener('click', function () { switchLanguage(want); });
       row.appendChild(note); row.appendChild(sw);
       el.querySelector('.xmsg').before(row);
     };
@@ -1230,12 +1269,12 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     var devBox = el.querySelector('#xa-devs');
     var drawDevices = function () {
       devBox.textContent = t('Loading your devices...');
-      listDevices().then(function (list) {
+      return listDevices().then(function (list) {
         devBox.innerHTML = '';
         /* The note explains what Remove does, so it only earns its place when there is something to remove. */
         var dn = el.querySelector('#xa-devnote');
         if (dn) dn.style.display = list.some(function (d) { return !d.current; }) ? '' : 'none';
-        if (!list.length) { devBox.textContent = t('No devices to show yet.'); return; }
+        if (!list.length) { devBox.textContent = t('No devices to show yet.'); return list; }
         list.forEach(function (d) {
           var row = document.createElement('div'); row.className = 'xdev';
           row.innerHTML = '<div><b>' + esc(t('Signed in from')) + ': <bdi>' + esc(showLabel(d.label) || t('Unknown device')) + '</bdi></b>' + (d.current ? ' <span class="xver ok">' + esc(t('This device')) + '</span>' : '') + '</div>' +
@@ -1249,10 +1288,16 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
             /* name the device the person is about to remove; the label is isolated so a Latin name cannot flip an Arabic sentence */
             var q = nm ? t('Remove {device}? It will need a new code the next time it signs in.').replace('{device}', '\u2068' + nm + '\u2069') : t('Remove this device?');
             if (!window.confirm(q)) return;
-            run(el, b, function () { return removeDevice(d.id); }, 'Device removed.').then(drawDevices, function () {});
+            run(el, b, function () { return removeDevice(d.id); }, 'Device removed.').then(function () {
+              /* after the redraw, say so plainly when that was the last other device, so the person knows the list is now complete */
+              return drawDevices().then(function (list) {
+                if (list && !list.some(function (x) { return !x.current; })) msg(el, t('Device removed. This is the only device signed in now.'), true);
+              });
+            }, function () {});
           });
           devBox.appendChild(row);
         });
+        return list;
       }, function () {
         devBox.innerHTML = '<div class="xlast">' + esc(t('Could not load the devices. Try again.')) + '</div>';
         var dn2 = el.querySelector('#xa-devnote'); if (dn2) dn2.style.display = 'none';
@@ -1614,7 +1659,16 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   document.addEventListener('tabshark:unlocked', profileButton);
   setInterval(profileButton, 2000);
   if (enabled() && cfg.requireAccount !== false) { lock(true); }
-  window.TabSharkAccount = { enabled: enabled, session: session, signUp: signUp, signIn: signIn, signOut: signOut, resetPassword: resetPassword, confirmReset: confirmReset, sendVerification: sendVerification, isVerified: isVerified, upload: upload, download: download, deleteAccount: deleteAccount, syncState: syncState, listDevices: listDevices, removeDevice: removeDevice, buildExport: buildExport, downloadData: downloadData, sendSupport: sendSupport, touchDevice: touchDevice, changePasswordStart: changePasswordStart, changePasswordFinish: changePasswordFinish, deviceTrusted: deviceTrusted, verified: verified, sendDeviceCode: sendDeviceCode, checkDeviceCode: checkDeviceCode, deviceId: deviceId, when: { ago: fmtAgo, at: fmtWhen }, workerCall: function (path, body) { return deviceCall(path, body); }, tg: { call: tgCall, devTok: devTok }, otp: { cleanCode: cleanCode, cdText: cdText, resetIssue: resetIssue }, show: show, localPrefs: localPrefs, cfg: cfg, gate: gate, gateState: gateState, signUpFull: signUpFull, required: required };
+  /* One way to switch language from inside the app: pick it, tell anyone listening, keep the capture, reload.
+     Picking alone leaves what is already on screen in the old language, which is how a half-translated panel
+     would happen; the app's own toggle reloads for the same reason. */
+  function switchLanguage(want) {
+    try { if (window.TabSharkI18n && window.TabSharkI18n.pick) window.TabSharkI18n.pick(want); } catch (e) { /* none */ }
+    try { document.dispatchEvent(new window.CustomEvent('tabshark:lang-switch', { detail: { lang: want } })); } catch (e) { /* none */ }
+    var go = function () { try { location.reload(); } catch (e) { /* none */ } };
+    try { if (window.TabSharkKeep && window.TabSharkKeep.beforeReload) window.TabSharkKeep.beforeReload().then(go, go); else go(); } catch (e) { go(); }
+  }
+  window.TabSharkAccount = { switchLanguage: switchLanguage, enabled: enabled, session: session, signUp: signUp, signIn: signIn, signOut: signOut, resetPassword: resetPassword, confirmReset: confirmReset, sendVerification: sendVerification, isVerified: isVerified, upload: upload, download: download, deleteAccount: deleteAccount, syncState: syncState, listDevices: listDevices, removeDevice: removeDevice, buildExport: buildExport, downloadData: downloadData, sendSupport: sendSupport, touchDevice: touchDevice, changePasswordStart: changePasswordStart, changePasswordFinish: changePasswordFinish, deviceTrusted: deviceTrusted, verified: verified, sendDeviceCode: sendDeviceCode, checkDeviceCode: checkDeviceCode, deviceId: deviceId, when: { ago: fmtAgo, at: fmtWhen }, workerCall: function (path, body) { return deviceCall(path, body); }, tg: { call: tgCall, devTok: devTok }, otp: { cleanCode: cleanCode, cdText: cdText, resetIssue: resetIssue }, show: show, localPrefs: localPrefs, cfg: cfg, gate: gate, gateState: gateState, signUpFull: signUpFull, required: required };
   if (required()) gate().catch(function () { gateLogin(false); }); /* runs at startup */
 })();
 
