@@ -2155,9 +2155,10 @@
       const sec = dv.getUint32(p, le), frac = dv.getUint32(p + 4, le);
       let incl = dv.getUint32(p + 8, le);
       const orig = dv.getUint32(p + 12, le);
-      if (incl > 0x1000000) { cap.warnings.push('Stopped at packet ' + (no + 1) + ': implausible captured length.'); break; }
+      if (incl > 0x1000000) { cap.incomplete = true; cap.warnings.push('Stopped at packet ' + (no + 1) + ': implausible captured length.'); break; }
       if (p + 16 + incl > buf.byteLength) {
         incl = buf.byteLength - p - 16;
+        cap.incomplete = true;
         cap.warnings.push('The final packet is truncated in the file.');
       }
       cap.packets.push({
@@ -2165,6 +2166,12 @@
         data: new Uint8Array(buf, p + 16, incl), link: cap.linkType, fileOffset: p
       });
       p += 16 + incl;
+    }
+    /* Whatever is left is shorter than one record header. The old reader walked past it without a word,
+       which turned a file that stopped mid-record into a file that looked finished. */
+    if (p < buf.byteLength) {
+      cap.incomplete = true;
+      cap.warnings.push('The file ends in the middle of a packet header.');
     }
     return cap;
   }
@@ -2184,7 +2191,7 @@
         type = 0x0a0d0d0a;
       }
       const blen = dv.getUint32(p + 4, le);
-      if (blen < 12 || blen % 4 || p + blen > total) { cap.warnings.push('Stopped at a damaged block at byte ' + p + '.'); break; }
+      if (blen < 12 || blen % 4 || p + blen > total) { cap.incomplete = true; cap.warnings.push('Stopped at a damaged block at byte ' + p + '.'); break; }
       const b = p + 8;
       if (type === 1) {
         const link = dv.getUint16(b, le), snap = dv.getUint32(b + 4, le);
@@ -2214,6 +2221,10 @@
         cap.packets.push({ no: ++no, sec: 0, nsec: 0, capLen: incl, origLen: orig, data: new Uint8Array(buf, b + 4, incl), link: itf.link, fileOffset: p });
       }
       p += blen;
+    }
+    if (p < total) {
+      cap.incomplete = true;
+      cap.warnings.push('The file ends in the middle of a block.');
     }
     if (cap.linkType < 0) cap.linkType = 1;
     return cap;
@@ -2533,6 +2544,7 @@
     $('fi-name').textContent = name;
     $('fi-format').textContent = (cap.format === 'pcapng' ? 'pcapng' : 'pcap ' + (cap.nano ? 'ns' : 'us') + ', ' + (cap.littleEndian ? 'little' : 'big') + '-endian') + ', ' + fmtBytes(cap.size);
     $('fi-link').textContent = TS.LINKTYPES[cap.linkType] || 'Link type ' + cap.linkType;
+    setFileWarn(cap.incomplete ? 'This file is incomplete: it stops in the middle of a record, so anything after that point is missing.' : null);
     state.animate = true;
     applyFilter($('filter').value, true);
     renderChips();
@@ -2544,10 +2556,29 @@
     return true;
   }
 
+  /* A file that stopped early is a fact about the capture, not a passing toast. The note sits in the file
+     strip for as long as that capture is open, so a cut-off file is never read as the whole story. */
+  function setFileWarn(msg) {
+    const box = $('fileinfo');
+    if (!box) return;
+    let el = $('fi-warn');
+    if (!msg) { if (el) el.hidden = true; return; }
+    if (!el) {
+      el = document.createElement('span');
+      el.id = 'fi-warn';
+      el.className = 'chip-static';
+      el.style.cssText = 'background:rgba(214,69,69,.16);color:#ffb4b4;border-color:rgba(214,69,69,.55)';
+      box.appendChild(el);
+    }
+    el.textContent = msg;
+    el.hidden = false;
+  }
+
   function closeCapture() {
     state.cap = null; state.raw = null; state.packets = []; state.view = []; state.sel = -1; state.selNode = null;
     $('workspace').hidden = true; $('filterbar').hidden = true; $('empty').hidden = false;
     $('fileinfo').hidden = true; $('btn-clear').hidden = true;
+    setFileWarn(null);
     $('filter').value = ''; $('find').value = '';
     treeEl.innerHTML = '<div class="pane-empty">Select a packet to inspect its layers.</div>';
     hexEl.innerHTML = '<div class="pane-empty">Bytes appear here.</div>';
