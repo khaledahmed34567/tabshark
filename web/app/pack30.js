@@ -7,6 +7,9 @@
     var H = {}, order = [];
     P.forEach(function (p, i) {
       var m = p.m || {}; if (!m.method) return;
+      /* A retransmission repeats a request milliseconds after the first copy. Counted here it becomes the
+         fastest gap on the server, which reads as a poll or a retry loop that never happened. */
+      if (m.retrans) return;
       var k = String(m.host ? String(m.host).replace(/:\d+$/, '') : (m.ipDst || 'unknown')).toLowerCase(), h = H[k];
       if (!h) { h = H[k] = { k: k, ts: [], idx: i, no: p.no }; order.push(k); }
       h.ts.push(p.rel_t || 0);
