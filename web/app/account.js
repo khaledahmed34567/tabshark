@@ -13,15 +13,23 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   var lang = function () { try { return localStorage.getItem(LKEY) === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; } };
   var AR = {
     'Caps Lock is on.': 'مفتاح Caps Lock مفعّل.',
+    'Just now': 'الآن',
+    'Contact the team': 'تواصل مع الفريق',
+    'Switch to Arabic': 'التبديل إلى العربية',
+    'Your session ended. Sign in again to keep your filters synced.': 'انتهت جلستك. سجّل الدخول مرة أخرى لمتابعة مزامنة الفلاتر.',
+    'Not you? Use another email': 'ليس حسابك؟ استخدم بريداً آخر',
+    'Send again in': 'إعادة الإرسال خلال',
+    'Hide password': 'إخفاء كلمة المرور',
+    'Copy': 'نسخ', 'Copied.': 'تم النسخ.', 'Could not copy. Select the address and copy it yourself.': 'تعذّر النسخ. حدّد العنوان وانسخه بنفسك.',
+    'The code works for 10 minutes.': 'الرمز صالح لمدة \u206810\u2069 دقائق.',
     'Strength:': 'القوة:',
     'Weak': 'ضعيفة', 'Fair': 'مقبولة', 'Good': 'جيدة', 'Strong': 'قوية',
     'Profile': 'الملف الشخصي',
     'Account': 'الحساب', 'Sign in': 'تسجيل الدخول', 'Create account': 'إنشاء حساب', 'Sign out': 'تسجيل الخروج',
     'Email': 'البريد الإلكتروني', 'Password': 'كلمة المرور', 'At least 8 characters': '8 أحرف على الأقل',
     'Forgot password?': 'نسيت كلمة المرور؟', 'Reset email sent. Check your inbox.': 'تم إرسال رمز إعادة التعيين. افحص بريدك.',
-    'Saved.': 'Saved.',
     'Enter your email first.': 'اكتب بريدك الإلكتروني أولاً.', 'Enter your password.': 'اكتب كلمة المرور.', 'This account is turned off. Contact support.': 'هذا الحساب موقوف. تواصل مع الدعم.', 'If this email has an account, we emailed a 6-digit code to': 'إذا كان لهذا البريد حساب، أرسلنا رمزاً من 6 أرقام إلى',
-    'Signed in as': 'مسجّل الدخول باسم', 'Email verified': 'البريد مفعّل', 'Email not verified yet': 'البريد غير مفعّل بعد',
+    'Signed in as': 'مسجّل الدخول باسم', 'Email verified': 'البريد مفعّل', 'Email not verified yet': 'البريد غير مفعّل بعد', 'Checking email...': 'جارٍ التحقق من البريد...',
     'Send verification email': 'إرسال رسالة التفعيل', 'Check again': 'تحقق مرة أخرى',
     'Verification email sent. Open the link in it, then press Check again.': 'تم إرسال رسالة التفعيل. افتح الرابط فيها ثم اضغط تحقق مرة أخرى.',
     'Sync saved filters and language': 'مزامنة الفلاتر المحفوظة واللغة', 'Upload now': 'رفع الآن', 'Download now': 'تنزيل الآن',
@@ -29,16 +37,21 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     'Current password': 'كلمة المرور الحالية', 'Confirm new password': 'تأكيد كلمة المرور الجديدة', 'The two passwords do not match.': 'كلمتا المرور غير متطابقتين.', 'Send me a code': 'أرسل لي رمزاً', 'Enter your current password first.': 'اكتب كلمة المرور الحالية أولاً.',
     'Choose a different password from the current one.': 'اختر كلمة مرور مختلفة عن الحالية.',
     'Password changed. Sign in again with the new password. On your other devices you may be asked to sign in again too.': 'تم تغيير كلمة المرور. سجّل الدخول مجدداً بكلمة المرور الجديدة. وقد يُطلب منك تسجيل الدخول مجدداً على أجهزتك الأخرى أيضاً.',
+    'Changing your password signs you out on this device. You will sign in again with the new password and a code we email you.': 'تغيير كلمة المرور يسجل خروجك على هذا الجهاز. ستسجل الدخول مجدداً بكلمة المرور الجديدة ورمز نرسله إلى بريدك.',
     'Last synced': 'آخر مزامنة', 'Not synced yet.': 'لم تتم المزامنة بعد.',
-    'The cloud copy is different. Press Download or Merge first.': 'النسخة السحابية مختلفة. اضغط تنزيل أو دمج أولاً.',
-    'The cloud copy is different. Open Account and press Download or Merge first.': 'النسخة السحابية مختلفة. افتح الحساب واضغط تنزيل أو دمج أولاً.',
+    'The cloud copy is different. Press Download now, then choose Merge.': 'النسخة السحابية مختلفة. اضغط تنزيل الآن ثم اختر دمج.',
+    'The cloud copy is different. Open Account and press Download now, then choose Merge.': 'النسخة السحابية مختلفة. افتح الحساب واضغط تنزيل الآن ثم اختر دمج.',
     'This device has filters the cloud does not have. What should happen?': 'على هذا الجهاز فلاتر ليست في السحابة. ماذا تريد؟',
-    'Merge (recommended)': 'دمج (موصى به)', 'Use cloud copy': 'استخدام النسخة السحابية', 'Keep this device\'s copy': 'الإبقاء على نسخة هذا الجهاز',
+    'Account page': 'صفحة الحساب', 'Copied': 'تم النسخ',
+    'Replace the filters on this device with the cloud copy? Anything saved only on this device is lost.': 'استبدال الفلاتر على هذا الجهاز بالنسخة السحابية؟ سيضيع كل ما هو محفوظ على هذا الجهاز فقط.',
+    'Replace the cloud copy with the filters on this device? The cloud copy is lost.': 'استبدال النسخة السحابية بفلاتر هذا الجهاز؟ ستضيع النسخة السحابية.', 'Merge (recommended)': 'دمج (موصى به)', 'Use cloud copy': 'استخدام النسخة السحابية', 'Keep this device\'s copy': 'الإبقاء على نسخة هذا الجهاز',
     'Merged. {n} filters were left out because only 30 can be saved.': 'تم الدمج. تم استبعاد {n} فلتر لأن الحد الأقصى المحفوظ 30.',
     'Merged. {n} filter was left out because only 30 can be saved.': 'تم الدمج. تم استبعاد فلتر واحد لأن الحد الأقصى المحفوظ 30.',
     'Merged.': 'تم الدمج.',
     'Your devices': 'أجهزتك', 'Removing a device signs it out. It will need a new code the next time it signs in.': 'إزالة الجهاز تسجل خروجه. سيحتاج إلى رمز جديد في المرة القادمة التي يسجل فيها الدخول.',
     'Signed in from': 'تم تسجيل الدخول من', 'Last seen': 'آخر ظهور', 'This device': 'هذا الجهاز', 'Remove': 'إزالة', 'Remove this device?': 'إزالة هذا الجهاز؟',
+    'Unknown device': 'جهاز غير معروف', 'Never signed in': 'لم يسجل الدخول بعد', 'Remove {device}': 'إزالة {device}', 'this device': 'هذا الجهاز',
+    'Remove {device}? It will need a new code the next time it signs in.': 'إزالة {device}؟ سيحتاج إلى رمز جديد في المرة القادمة التي يسجل فيها الدخول.',
     'You cannot remove the device you are using. Sign out instead.': 'لا يمكنك إزالة الجهاز الذي تستخدمه. سجّل الخروج بدلاً من ذلك.',
     'Device removed.': 'تمت إزالة الجهاز.', 'No devices to show yet.': 'لا توجد أجهزة لعرضها بعد.', 'Could not load the devices. Try again.': 'تعذر تحميل الأجهزة. حاول مرة أخرى.',
     'Download my data': 'تنزيل بياناتي', 'My data': 'بياناتي', 'Created': 'تاريخ الإنشاء', 'Nothing saved.': 'لا يوجد شيء محفوظ.', 'Could not be read.': 'تعذرت القراءة.',
@@ -65,6 +78,8 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     'Confirm this device again.': 'أكّد هذا الجهاز مرة أخرى.', 'Wait a minute and try again.': 'انتظر دقيقة ثم حاول مرة أخرى.', 'Try again in a moment.': 'حاول بعد لحظات.',
     'Confirm your email first.': 'أكّد بريدك أولاً.', 'Sign in again.': 'سجّل الدخول مرة أخرى.', 'Enter this code in the bot within ten minutes.': 'اكتب هذا الرمز في البوت خلال عشر دقائق.', 'Telegram is unlinked.': 'تم فصل تيليجرام.', 'Saved.': 'تم الحفظ.',
     'Too many tries. Wait a few minutes.': 'محاولات كثيرة. انتظر بضع دقائق.',
+    'Email sign-in is turned off for now. Try again later or contact the team.': 'تسجيل الدخول بالبريد متوقف حالياً. حاول لاحقاً أو تواصل مع الفريق.',
+    'This account no longer exists. Create a new one or contact the team.': 'هذا الحساب لم يعد موجوداً. أنشئ حساباً جديداً أو تواصل مع الفريق.',
     'Confirm your sign-in': 'تأكيد تسجيل الدخول', 'To sign in, we email you a 6-digit code to confirm it is you.': 'لتسجيل الدخول سنرسل رمزاً من 6 أرقام على بريدك للتأكد أنه أنت.',
     'Send code': 'إرسال الرمز', 'Resend code': 'إعادة إرسال الرمز', 'Verify': 'تأكيد', '6-digit code': 'الرمز (6 أرقام)',
     'Code sent to': 'تم إرسال الرمز إلى', 'Verify this device first.': 'أكّد هذا الجهاز أولاً.',
@@ -93,14 +108,13 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     'Your data is deleted. For security, sign in again, then press Delete my account to finish.': 'تم حذف بياناتك. لأسباب أمنية سجّل الدخول مرة أخرى ثم اضغط حذف حسابي لإكمال الحذف.',
     'Your data is deleted, but the account itself was not. Sign in again and press Delete my account to finish.': 'تم حذف بياناتك، لكن الحساب نفسه لم يُحذف. سجّل الدخول مرة أخرى واضغط حذف حسابي لإكمال الحذف.', 'Loading your devices...': 'جارٍ تحميل أجهزتك...', 'Could not check right now.': 'تعذر التحقق الآن.',
     'Press Upload now to save your filters and language to the cloud.': 'اضغط رفع الآن لحفظ فلاترك ولغتك في السحابة.',
-    'Delete your account? This removes the account and the copy in the cloud. Captures on this device stay.': 'حذف حسابك؟ سيُحذف الحساب والنسخة السحابية. ملفات الالتقاط على هذا الجهاز تبقى.',
+    'Delete your account? This removes the account and the copy in the cloud. Captures on this device stay. This cannot be undone.': 'حذف حسابك؟ سيُحذف الحساب والنسخة السحابية. ملفات الالتقاط على هذا الجهاز تبقى. لا يمكن التراجع عن هذا.', 'Account deleted. Your captures are still on this device.': 'تم حذف الحساب. ملفات الالتقاط ما زالت على هذا الجهاز.', 'You are signed out. Your captures stay on this device.': 'تم تسجيل خروجك. ملفات الالتقاط تبقى على هذا الجهاز.',
     'We send a code to the new address. The change happens only after you enter that code. We also email the old address to tell it the email was changed.': 'نرسل رمزاً إلى العنوان الجديد. لا يتم التغيير إلا بعد كتابة ذلك الرمز. ونرسل أيضاً إلى العنوان القديم لنخبره بأن البريد تغيّر.',
     'That is already the email on your account.': 'هذا هو بريد حسابك بالفعل.', 'That address already has an account. Use another one.': 'هذا العنوان لديه حساب بالفعل. استخدم عنواناً آخر.',
     'The current password is not right.': 'كلمة المرور الحالية غير صحيحة.', 'Too many wrong tries. Try again later.': 'محاولات خاطئة كثيرة. حاول لاحقاً.',
     'Wait a minute before asking for another code.': 'انتظر دقيقة قبل طلب رمز آخر.', 'This is not available right now. Try again later.': 'هذا غير متاح الآن. حاول لاحقاً.',
     'Email changed. Sign in again with the new address. We also told the old address about the change.': 'تم تغيير البريد. سجّل الدخول مجدداً بالعنوان الجديد. وأخبرنا العنوان القديم بالتغيير أيضاً.',
     'Enter the 6-digit code.': 'اكتب الرمز المكوّن من 6 أرقام.',
-    'Confirm this device again.': 'أكّد هذا الجهاز مرة أخرى.', 'Sign in again.': 'سجّل الدخول مرة أخرى.',
     'Please wait...': 'يرجى الانتظار...', 'Close': 'إغلاق', 'Cancel': 'إلغاء', 'Yes, delete': 'نعم، احذف'
   };
   var t = function (s) { return lang() === 'ar' && AR[s] ? AR[s] : s; };
@@ -116,7 +130,14 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     INVALID_LOGIN_CREDENTIALS: 'Wrong email or password.', INVALID_PASSWORD: 'Wrong email or password.', EMAIL_NOT_FOUND: 'Wrong email or password.',
     INVALID_EMAIL: 'Enter a valid email address.', MISSING_EMAIL: 'Enter a valid email address.',
     WEAK_PASSWORD: 'Password must be at least 8 characters.', MISSING_PASSWORD: 'Password must be at least 8 characters.',
-    TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many tries. Wait a few minutes.', USER_DISABLED: 'This account is turned off. Contact support.'
+    TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many tries. Wait a few minutes.', USER_DISABLED: 'This account is turned off. Contact support.',
+    /* States a person can understand and act on. Without these the app said "Something went wrong. Try again.",
+       which invites retrying something that cannot work until the account side changes. */
+    OPERATION_NOT_ALLOWED: 'Email sign-in is turned off for now. Try again later or contact the team.',
+    PASSWORD_LOGIN_DISABLED: 'Email sign-in is turned off for now. Try again later or contact the team.',
+    TOKEN_EXPIRED: 'Your session ended. Sign in again to keep your filters synced.',
+    INVALID_ID_TOKEN: 'Your session ended. Sign in again to keep your filters synced.',
+    USER_NOT_FOUND: 'This account no longer exists. Create a new one or contact the team.'
   };
   function fail(msg, code) { var e = new Error(msg); e.code = code || ''; return e; }
   /* How many tries are left on a code. The Worker counts down to 0, so the sentence has to read
@@ -155,6 +176,14 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     try { var em = String(d.email || email || '').trim(); if (em) localStorage.setItem('tabshark.email', em); } catch (e) { /* none */ }
   }
   function lastEmail() { try { return localStorage.getItem('tabshark.email') || ''; } catch (e) { return ''; } }
+  /* An expired session used to look like a first visit: the gate said "Welcome back" and nothing
+     explained why syncing stopped. Note that the session ended, say so once on the gate, then forget it. */
+  var EXKEY = 'ts.expired';
+  function expiredTake() { try { var v = localStorage.getItem(EXKEY) || ''; if (v) localStorage.removeItem(EXKEY); return v; } catch (e) { return ''; } }
+  function expiredNote() {
+    if (!expiredTake()) return '';
+    return '<p class="xnote xexpired" role="status">' + esc(t('Your session ended. Sign in again to keep your filters synced.')) + '</p>';
+  }
   async function token() {
     var s = session(); if (!s) throw fail('Sign in', 'nosession');
     if (idToken && Date.now() < idExp) return idToken;
@@ -187,7 +216,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   var memNeed = false;
   function needCode(on) { if (on) memNeed = true; else if (on === false) memNeed = false; else if (memNeed) return true; try { if (on) sessionStorage.setItem('ts.needcode', '1'); else if (on === false) sessionStorage.removeItem('ts.needcode'); else return sessionStorage.getItem('ts.needcode') === '1'; } catch (e) { /* none */ } return false; }
   function deviceLabel() { var u = navigator.userAgent || '', b = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'Browser', o = /Windows/.test(u) ? 'Windows' : /Android/.test(u) ? 'Android' : /iPhone|iPad|iOS/.test(u) ? 'iOS' : /Mac OS/.test(u) ? 'macOS' : /Linux/.test(u) ? 'Linux' : ''; return b + (o ? ' on ' + o : ''); }
-  function signOut() { try { var s0 = session(), a0 = idToken; if (s0 && a0 && Date.now() < idExp && cfg.otpUrl) { window.fetch(cfg.otpUrl.replace(/\/$/, '') + '/auth/signout', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a0 }, body: JSON.stringify({ deviceId: deviceId(), deviceToken: devTok(), label: deviceLabel() }) }).catch(function () {}); } } catch (e) { /* notice is best effort */ } idToken = ''; idExp = 0; devOk = false; setSession(null); }
+  function signOut() { try { var s0 = session(), a0 = idToken; if (s0 && a0 && Date.now() < idExp && cfg.otpUrl) { window.fetch(cfg.otpUrl.replace(/\/$/, '') + '/auth/signout', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a0 }, body: JSON.stringify({ deviceId: deviceId(), deviceToken: devTok(), label: deviceLabel() }) }).catch(function () {}); } } catch (e) { /* notice is best effort */ } idToken = ''; idExp = 0; devOk = false; setSession(null); try { localStorage.removeItem(EXKEY); } catch (e) { /* none */ } }
   async function resetPassword(email) {
     email = String(email || '').trim(); validate(email, '', false);
     await publicCall('/reset/send', { email: email });
@@ -351,7 +380,15 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   }
   async function requireDevice() { if (!(await deviceTrusted())) throw fail('Verify this device first.', 'device'); }
   function sendDeviceCode() { return deviceCall('/device/send', { deviceId: devIdOrFail(), lang: lang() }); }
-  function cleanCode(v) { return String(v || '').replace(/\D/g, '').slice(0, 6); }
+  /* Arabic and Persian keyboards send their own digits (٠-٩ and ۰-۹). A code typed on one of those is still
+     the same six numbers, so they are read as numbers instead of being thrown away. */
+  function asciiDigits(v) {
+    return String(v || '').replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (c) {
+      var base = c.charCodeAt(0) >= 0x06F0 ? 0x06F0 : 0x0660;
+      return String.fromCharCode(48 + (c.charCodeAt(0) - base));
+    });
+  }
+  function cleanCode(v) { return asciiDigits(v).replace(/\D/g, '').slice(0, 6); }
   /* Pasting a whole code email into a 6-digit box: keep the six digits, drop the rest. One delegated
      listener for every one-time-code box (device check, change password, gate reset), so a screen
      added later gets it with no extra code. A short paste is left to the box's own clean-up. */
@@ -359,7 +396,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     var el = e.target;
     if (!el || el.tagName !== 'INPUT' || !el.getAttribute || el.getAttribute('autocomplete') !== 'one-time-code') return;
     var d = e.clipboardData || window.clipboardData; if (!d || !d.getData) return;
-    var dig = String(d.getData('text') || '').replace(/\D/g, '');
+    var dig = asciiDigits(d.getData('text') || '').replace(/\D/g, '');
     if (dig.length < 6) return;
     e.preventDefault();
     el.value = dig.slice(0, 6);
@@ -370,7 +407,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     if (String(pw || '').length < 8) return 'Password must be at least 8 characters.';
     return '';
   }
-  function cdText(sec) { return sec > 0 ? t('Resend in') + ' ' + sec + ' ' + t('s') : t('Resend code'); }
+  function cdText(sec) { return sec > 0 ? t('Resend in') + ' ' + isoNum(sec) + ' ' + t('s') : t('Resend code'); }
   async function checkDeviceCode(code) {
     var s = session(); if (!s) throw fail('Sign in', 'nosession');
     var d = await deviceCall('/device/check', { deviceId: devIdOrFail(), code: cleanCode(code), label: deviceLabel() });
@@ -466,6 +503,36 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     var d = typeof v === 'number' ? new Date(v) : new Date(String(v)); if (isNaN(d.getTime())) return String(v || '');
     return d.toLocaleString(lang() === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
   }
+  /* "2 hours ago" for anything from the last week, the full date and time for anything older. The exact
+     time stays in the title, so nothing is lost. Arabic has its own one/two/few/many forms, and the
+     digits are isolated so a number inside an Arabic sentence cannot flip the direction. */
+  function isoNum(n) { return '\u2068' + n + '\u2069'; }
+  function arCount(n, one, two, few, many) {
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (n >= 3 && n <= 10) return few.replace('{n}', isoNum(n));
+    return many.replace('{n}', isoNum(n));
+  }
+  function agoText(n, unit) {
+    if (lang() === 'ar') {
+      if (unit === 'm') return arCount(n, 'منذ دقيقة', 'منذ دقيقتين', 'منذ {n} دقائق', 'منذ {n} دقيقة');
+      if (unit === 'h') return arCount(n, 'منذ ساعة', 'منذ ساعتين', 'منذ {n} ساعات', 'منذ {n} ساعة');
+      return arCount(n, 'منذ يوم', 'منذ يومين', 'منذ {n} أيام', 'منذ {n} يوماً');
+    }
+    var u = unit === 'm' ? (n === 1 ? 'minute' : 'minutes') : unit === 'h' ? (n === 1 ? 'hour' : 'hours') : (n === 1 ? 'day' : 'days');
+    return n + ' ' + u + ' ago';
+  }
+  function fmtAgo(v) {
+    var d = typeof v === 'number' ? new Date(v) : new Date(String(v));
+    if (isNaN(d.getTime())) return String(v || '');
+    var ms = Date.now() - d.getTime(); if (ms < 0) ms = 0;
+    var min = Math.floor(ms / 60000);
+    if (min < 1) return t('Just now');
+    if (min < 60) return agoText(min, 'm');
+    var h = Math.floor(min / 60); if (h < 24) return agoText(h, 'h');
+    var day = Math.floor(h / 24); if (day < 7) return agoText(day, 'd');
+    return fmtWhen(v);
+  }
   function kv(o, skip) { return Object.keys(o).filter(function (k) { return k !== 'id' && !(skip || []).includes(k); }).sort().map(function (k) {
     var v = o[k]; if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v)) v = v + '  (' + fmtWhen(v) + ')'; else if (v && typeof v === 'object') v = JSON.stringify(v);
     return '  ' + k + ': ' + v; }); }
@@ -503,7 +570,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     });
     await part('Devices', async function () {
       var devs = await listSub('devices'); if (!devs.length) { out.push('  ' + t('Nothing saved.')); return; }
-      devs.forEach(function (x) { out.push('  - ' + showLabel(x.label) + (x.id === deviceId() ? ' (' + t('This device') + ')' : '')); kv(x, ['label']).forEach(function (l) { out.push('  ' + l); }); });
+      devs.forEach(function (x) { out.push('  - ' + (showLabel(x.label) || t('Unknown device')) + (x.id === deviceId() ? ' (' + t('This device') + ')' : '')); kv(x, ['label']).forEach(function (l) { out.push('  ' + l); }); });
     });
     await part('Account events', async function () {
       var evs = await listSub('events'); if (!evs.length) { out.push('  ' + t('Nothing saved.')); return; }
@@ -569,7 +636,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     await requireDevice();
     if (!(opts && opts.force)) {
       var r = await fetchRemote();
-      if (r && r.updatedAt !== lget(SEEN)) throw fail('The cloud copy is different. Press Download or Merge first.', 'conflict');
+      if (r && r.updatedAt !== lget(SEEN)) throw fail('The cloud copy is different. Press Download now, then choose Merge.', 'conflict');
     }
     var now = new Date().toISOString();
     var body = { fields: { prefs: { stringValue: JSON.stringify(localPrefs()) }, updatedAt: { stringValue: now } } };
@@ -610,7 +677,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     autoTimer = window.setTimeout(async function () {
       autoTimer = null; autoState = '';
       try { await upload(); } catch (e) {
-        if (e && e.code === 'conflict') { autoState = 'conflict'; try { if (window.TabSharkInternals && window.TabSharkInternals.toast) window.TabSharkInternals.toast(t('The cloud copy is different. Open Account and press Download or Merge first.'), true); } catch (x) { /* none */ } }
+        if (e && e.code === 'conflict') { autoState = 'conflict'; try { if (window.TabSharkInternals && window.TabSharkInternals.toast) window.TabSharkInternals.toast(t('The cloud copy is different. Open Account and press Download now, then choose Merge.'), true); } catch (x) { /* none */ } }
       }
       try { document.dispatchEvent(new window.CustomEvent('tabshark:synced')); } catch (e) { /* none */ }
     }, 1500);
@@ -729,6 +796,11 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   }
   /* Show/Hide on every password box in this dialog, the same control the full-page gate already has.
      One pass over the dialog's fields, so a screen added later gets it with no extra code. */
+  /* Show/Hide changes the box, so a screen reader has to hear the state change too, not just a new word. */
+  function eyeState(btn, on) {
+    if (!btn) return;
+    try { btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.setAttribute('aria-label', t(on ? 'Hide password' : 'Show password')); } catch (e) { /* none */ }
+  }
   function pwEye(inp) {
     if (!inp || !inp.parentNode || (inp.parentNode.classList && inp.parentNode.classList.contains('xg-pw'))) return;
     var wrap = document.createElement('span'); wrap.className = 'xg-pw';
@@ -738,7 +810,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     b.addEventListener('click', function () {
       var on = inp.type === 'password';
       inp.type = on ? 'text' : 'password';
-      b.textContent = t(on ? 'Hide' : 'Show');
+      b.textContent = t(on ? 'Hide' : 'Show'); eyeState(b, on);
     });
     wrap.appendChild(b);
   }
@@ -753,12 +825,12 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     st.textContent = 'html.ar .xg-pw input,html[dir="rtl"] .xg-pw input{padding-inline-start:64px;padding-inline-end:10px}';
     (document.head || document.documentElement).appendChild(st);
   })();
-  function dlg(body) {
+  function dlg(body, name) {
     var old = $('xaccount'); if (old) old.remove();
     else { var ae = document.activeElement; xOpener = (ae && ae !== document.body) ? ae : null; }
     var el = document.createElement('div');
     el.id = 'xaccount'; el.className = 'xdlg';
-    el.innerHTML = '<div class="scrim" data-xclose></div><div class="dialog xdialog xaccount" role="dialog" aria-modal="true" aria-label="' + esc(t('Account')) + '">' +
+    el.innerHTML = '<div class="scrim" data-xclose></div><div class="dialog xdialog xaccount" role="dialog" aria-modal="true" aria-label="' + esc(t(name || 'Account')) + '">' +
       '<button class="x close" type="button" data-xclose aria-label="' + esc(t('Close')) + '"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
       '<img class="xlogo" src="wordmark.png" alt="TabShark" height="28">' +
       '<h2 class="xtitle">' + esc(t('Account')) + '</h2>' + body + '</div>';
@@ -769,7 +841,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     if (!xKeys) { window.addEventListener('keydown', xOnKey, true); xKeys = true; }
     if (!xWatch && window.MutationObserver) { xWatch = new MutationObserver(function () { Promise.resolve().then(xRestore); }); xWatch.observe(document.body, { childList: true }); }
     if (bx && !el.contains(document.activeElement)) { try { bx.focus(); } catch (e) { /* none */ } }
-    setTimeout(function () { if ($('xaccount') !== el || el.contains(document.activeElement) && document.activeElement !== bx) return; var g = el.querySelector('input:not([type=hidden]), .x.close'); if (g) { try { g.focus(); } catch (e) { /* none */ } } }, 80);
+    setTimeout(function () { if ($('xaccount') !== el || el.contains(document.activeElement) && document.activeElement !== bx) return; var g = el.querySelector('input:not([type=hidden])') || el.querySelector('.x.close'); if (g) { try { g.focus(); } catch (e) { /* none */ } } }, 80);
     return el;
   }
   var NOTE = function () { return '<p class="xnote">' + esc(t('Only your email, and the saved filters and language you choose to sync, are stored. Packet captures and their contents never leave your device.')) + (required() ? '' : '<br>' + esc(t('The app works fully without an account.'))) + '</p>'; };
@@ -785,17 +857,31 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     if (session()) showAccount(); else showForm();
   }
   function showForm() {
-    var el = dlg('<form class="xform" novalidate>' +
-      '<label>' + esc(t('Email')) + '<input id="xa-email" type="email" autocomplete="email" dir="ltr"></label>' +
+    var el = dlg(expiredNote() + '<form class="xform" novalidate>' +
+      '<label>' + esc(t('Email')) + '<input id="xa-email" type="email" autocomplete="email" dir="ltr"></label>' +'<button type="button" class="xg-notyou" id="xa-notyou" hidden>' + esc(t('Not you? Use another email')) + '</button>' +
       '<label>' + esc(t('Password')) + '<input id="xa-pass" type="password" autocomplete="current-password" dir="ltr" placeholder="' + esc(t('At least 8 characters')) + '"></label>' +
       '<div class="xrow"><button class="btn" id="xa-in" type="submit">' + esc(t('Sign in')) + '</button><button class="btn ghost" id="xa-up" type="button">' + esc(t('Create account')) + '</button></div>' +
       '<button class="mini" id="xa-forgot" type="button">' + esc(t('Forgot password?')) + '</button>' +
       '<div class="xmsg" role="status"></div></form>' + NOTE());
     var email = el.querySelector('#xa-email'), pass = el.querySelector('#xa-pass');
     var last = lastEmail(); if (last) email.value = last;
+    /* The dialog focuses the first box; when the address is already there the cursor belongs in the password,
+       the same rule the full-page gate follows. */
+    if (last) setTimeout(function () { try { if (el.isConnected && document.activeElement === email) pass.focus({ preventScroll: true }); } catch (e) { /* none */ } }, 130);
+    /* Same escape as the gate: a remembered address on someone else's machine is one press from gone. */
+    var nu2 = el.querySelector('#xa-notyou');
+    if (last) nu2.hidden = false;
+    nu2.addEventListener('click', function () {
+      try { localStorage.removeItem('tabshark.email'); } catch (e) { /* none */ }
+      email.value = ''; nu2.hidden = true; try { email.focus(); } catch (e2) { /* none */ }
+    });
     el.querySelector('form').addEventListener('submit', function (e) {
       e.preventDefault();
-      run(el, el.querySelector('#xa-in'), function () { return signIn(email.value, pass.value); }).then(showAccount, function () {});
+      run(el, el.querySelector('#xa-in'), function () { return signIn(email.value, pass.value); }).then(showAccount, function (e) {
+        /* Put the cursor back where the fix has to happen, the same way the gate does. */
+        var m = { INVALID_EMAIL: email, MISSING_EMAIL: email, MISSING_PASSWORD: pass }, f = m[String(e && e.code || '').split(' ')[0]] || pass;
+        try { f.focus(); } catch (x) { /* none */ }
+      });
     });
     el.querySelector('#xa-up').addEventListener('click', function () {
       run(el, el.querySelector('#xa-up'), function () { return signUp(email.value, pass.value); }).then(function () { showAccount(true); }, function () {});
@@ -807,17 +893,23 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   }
   /* One one-time-code flow, used by both device screens (the in-app dialog and the full-page gate),
      so digits-only, auto-verify, Enter, focus and the 60 s / 30 s countdown cannot drift apart. */
+  /* A wait belongs to the tab, not to the screen: reloading inside a countdown must not hand it back, and
+     the code screen sends a code when it opens, so a reload that forgot the wait would mail one every time. */
+  function coolKey(k) { return 'ts.cool.' + k; }
+  function coolLeft(k) { try { var d = Number(sessionStorage.getItem(coolKey(k)) || 0) - Date.now(); return d > 0 ? Math.ceil(d / 1000) : 0; } catch (e) { return 0; } }
+  function coolMark(k, sec) { try { sessionStorage.setItem(coolKey(k), String(Date.now() + sec * 1000)); } catch (e) { /* session only */ } }
+  function coolClear(k) { try { sessionStorage.removeItem(coolKey(k)); } catch (e) { /* none */ } }
   function otpFlow(el, o) {
-    var timer = 0, left = 0, busy = false;
+    var timer = 0, left = 0, busy = false, K = o.key || 'code';
     function stopTimer() { if (timer) { clearInterval(timer); timer = 0; } }
     function tick() {
-      if (left <= 0) { stopTimer(); o.send.disabled = false; o.send.textContent = t('Resend code'); return; }
+      if (left <= 0) { stopTimer(); o.send.disabled = false; o.send.textContent = t('Resend code'); coolClear(K); return; }
       left--; o.send.textContent = cdText(left);
     }
     function cool(sec) {
       stopTimer();
-      if (!(sec > 0)) { o.send.disabled = false; o.send.textContent = t('Resend code'); return; }
-      left = sec; o.send.disabled = true; o.send.textContent = cdText(left);
+      if (!(sec > 0)) { o.send.disabled = false; o.send.textContent = t('Resend code'); coolClear(K); return; }
+      left = sec; o.send.disabled = true; o.send.textContent = cdText(left); coolMark(K, sec);
       timer = setInterval(tick, 1000);
     }
     function verify() {
@@ -840,24 +932,27 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     o.code.addEventListener('input', function () { var v = cleanCode(o.code.value); if (v !== o.code.value) o.code.value = v; if (v.length === 6) verify(); });
     o.code.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); verify(); } });
     try { o.code.focus(); } catch (e) { /* none */ }
+    var held = coolLeft(K); if (held > 0) cool(held);
     return { ask: ask, verify: verify, cool: cool, stop: stopTimer };
   }
   function showDevice(justCreated) {
     var el = dlg('<div class="xform"><h3>' + esc(t('Confirm your sign-in')) + '</h3><p>' + esc(t('To sign in, we email you a 6-digit code to confirm it is you.')) + '</p>' +
       '<div class="xrow"><button class="btn ghost sm" id="xa-dsend" type="button">' + esc(t('Send code')) + '</button></div>' +
       '<label>' + esc(t('6-digit code')) + '<input id="xa-code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" dir="ltr" aria-label="' + esc(t('6-digit code')) + '"></label>' +
-      '<p class="xnote">' + esc(t('Enter the 6-digit code from the email.')) + '</p>' +
+      '<p class="xnote">' + esc(t('Enter the 6-digit code from the email.')) + ' ' + esc(t('The code works for 10 minutes.')) + '</p>' +
       '<div class="xrow"><button class="btn" id="xa-dok" type="button">' + esc(t('Verify')) + '</button><button class="btn ghost sm" id="xa-out" type="button">' + esc(t('Sign out')) + '</button></div>' +
-      '<div class="xmsg" role="status"></div></div>');
+      '<div class="xmsg" role="status"></div></div>', 'Confirm your sign-in');
     var send = el.querySelector('#xa-dsend'), code = el.querySelector('#xa-code'), ok = el.querySelector('#xa-dok');
-    var flow = otpFlow(el, { send: send, code: code, ok: ok, sendFn: sendDeviceCode, checkFn: checkDeviceCode, onDone: function () { showAccount(); msg($('xaccount'), t('Device verified.'), true); } });
+    var flow = otpFlow(el, { send: send, code: code, ok: ok, key: 'device', sendFn: sendDeviceCode, checkFn: checkDeviceCode, onDone: function () { showAccount(); msg($('xaccount'), t('Device verified.'), true); } });
     setTimeout(function () { if (send.isConnected && !el.querySelector('.xmsg.ok')) flow.ask(); }, 150);
     el.querySelector('#xa-out').addEventListener('click', function () { flow.stop(); signOut(); showForm(); });
   }
   var PWDONE = 'Password changed. Sign in again with the new password. On your other devices you may be asked to sign in again too.';
+  var PWNOTE = 'Changing your password signs you out on this device. You will sign in again with the new password and a code we email you.';
   function showChangePassword() {
     var s = session(); if (!s) { showForm(); return; }
     var el = dlg('<div class="xform"><h3>' + esc(t('Change password')) + '</h3>' +
+      '<p class="xnote">' + esc(t(PWNOTE)) + '</p>' +
       '<label>' + esc(t('Current password')) + '<input id="xa-cur" type="password" autocomplete="current-password" dir="ltr"></label>' +
       '<div class="xrow"><button class="btn ghost sm" id="xa-pwsend" type="button">' + esc(t('Send me a code')) + '</button></div>' +
       '<div id="xa-pwstep" hidden><p>' + esc(t('We emailed a 6-digit code to')) + ' <b dir="ltr">' + esc(s.email) + '</b></p>' +
@@ -865,11 +960,25 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
       '<label>' + esc(t('New password')) + '<input id="xa-pwnew" type="password" autocomplete="new-password" dir="ltr" placeholder="' + esc(t('At least 8 characters')) + '"></label>' +
       '<label>' + esc(t('Confirm new password')) + '<input id="xa-pwnew2" type="password" autocomplete="new-password" dir="ltr" placeholder="' + esc(t('At least 8 characters')) + '"></label>' +
       '<div class="xrow"><button class="btn" id="xa-pwok" type="button">' + esc(t('Change password')) + '</button></div></div>' +
-      '<div class="xrow"><button class="btn ghost sm" id="xa-pwback" type="button">' + esc(t('Back')) + '</button></div><div class="xmsg" role="status"></div></div>');
+      '<div class="xrow"><button class="btn ghost sm" id="xa-pwback" type="button">' + esc(t('Back')) + '</button></div><div class="xmsg" role="status"></div></div>', 'Change password');
     var cur = el.querySelector('#xa-cur');
+    /* One code at a time: the send button waits a minute after a send, and the wait lives in the tab so a reload
+       does not hand it back. Same key scheme as the code screens, so the words match. */
+    var sendBtn = el.querySelector('#xa-pwsend'), pwTimer = 0, pwLeft = 0;
+    var pwCool = function (sec) {
+      if (pwTimer) { clearInterval(pwTimer); pwTimer = 0; }
+      if (!(sec > 0)) { sendBtn.disabled = false; sendBtn.textContent = t('Send me a code'); coolClear('pw'); return; }
+      pwLeft = sec; sendBtn.disabled = true; sendBtn.textContent = cdText(pwLeft); coolMark('pw', sec);
+      pwTimer = setInterval(function () {
+        if (pwLeft <= 0) { clearInterval(pwTimer); pwTimer = 0; sendBtn.disabled = false; sendBtn.textContent = t('Send me a code'); coolClear('pw'); return; }
+        pwLeft--; sendBtn.textContent = cdText(pwLeft);
+      }, 1000);
+    };
+    pwCool(coolLeft('pw'));
     el.querySelector('#xa-pwback').addEventListener('click', function () { showAccount(); });
     el.querySelector('#xa-pwsend').addEventListener('click', function () {
-      run(el, el.querySelector('#xa-pwsend'), function () { return changePasswordStart(cur.value); }).then(function () { el.querySelector('#xa-pwstep').hidden = false; msg(el, t('Reset email sent. Check your inbox.'), true); }, function () {});
+      if (sendBtn.disabled) return;
+      run(el, sendBtn, function () { return changePasswordStart(cur.value); }).then(function () { el.querySelector('#xa-pwstep').hidden = false; msg(el, t('Reset email sent. Check your inbox.'), true); pwCool(60); }, function () {});
     });
     el.querySelector('#xa-pwok').addEventListener('click', function () {
       if (el.querySelector('#xa-pwnew2').value !== el.querySelector('#xa-pwnew').value) { msg(el, t('The two passwords do not match.'), false); return; }
@@ -889,7 +998,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
       '<div id="xa-estep" hidden><p>' + esc(t('We emailed a 6-digit code to')) + ' <b dir="ltr" id="xa-emask"></b></p>' +
       '<label>' + esc(t('6-digit code')) + '<input id="xa-ecode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr"></label>' +
       '<div class="xrow"><button class="btn" id="xa-eok" type="button">' + esc(t('Change email')) + '</button></div></div>' +
-      '<div class="xrow"><button class="btn ghost sm" id="xa-eback" type="button">' + esc(t('Back')) + '</button></div><div class="xmsg" role="status"></div></div>');
+      '<div class="xrow"><button class="btn ghost sm" id="xa-eback" type="button">' + esc(t('Back')) + '</button></div><div class="xmsg" role="status"></div></div>', 'Change email');
     var ne = el.querySelector('#xa-ne'), cur = el.querySelector('#xa-ecur');
     el.querySelector('#xa-eback').addEventListener('click', function () { showAccount(); });
     el.querySelector('#xa-esend').addEventListener('click', function () {
@@ -909,42 +1018,71 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   async function showAccount(justCreated) {
     var s = session(); if (!s) { showForm(); return; }
     if (cfg.otpUrl) { var ok = true; try { ok = await deviceTrusted(); } catch (e) { ok = !needCode() && e && e.code === 'offline'; } if (!ok) { showDevice(justCreated); return; } }
-    var el = dlg('<h3>' + esc(t('Email')) + '</h3><p>' + esc(t('Signed in as')) + ' <b dir="ltr">' + esc(s.email) + '</b></p>' +
+    var el = dlg('<h3>' + esc(t('Email')) + '</h3><p>' + esc(t('Signed in as')) + ' <b dir="ltr">' + esc(s.email) + '</b> '
+      + '<button class="btn ghost sm" id="xa-copy" type="button">' + esc(t('Copy')) + '</button></p>' +
       '<p id="xa-ver" class="xver"></p>' +
       '<div class="xrow"><button class="btn ghost sm" id="xa-send" type="button">' + esc(t('Send verification email')) + '</button><button class="btn ghost sm" id="xa-check" type="button">' + esc(t('Check again')) + '</button></div>' +
       '<h3>' + esc(t('Sync saved filters and language')) + '</h3><p id="xa-last" class="xver"></p>' +
       '<div class="xrow"><button class="btn ghost sm" id="xa-up2" type="button">' + esc(t('Upload now')) + '</button><button class="btn ghost sm" id="xa-down" type="button">' + esc(t('Download now')) + '</button></div>' +
-      '<h3>' + esc(t('Your devices')) + '</h3><p class="xnote">' + esc(t('Removing a device signs it out. It will need a new code the next time it signs in.')) + '</p><div id="xa-devs" class="xdevs"></div>' +
+      '<h3>' + esc(t('Your devices')) + '</h3><p class="xnote" id="xa-devnote">' + esc(t('Removing a device signs it out. It will need a new code the next time it signs in.')) + '</p><div id="xa-devs" class="xdevs"></div>' +
       '<h3>' + esc(t('Your account')) + '</h3><div class="xrow"><button class="btn ghost sm" id="xa-pw" type="button">' + esc(t('Change password')) + '</button><button class="btn ghost sm" id="xa-em" type="button">' + esc(t('Change email')) + '</button><button class="btn ghost sm" id="xa-data" type="button">' + esc(t('Download my data')) + '</button></div>' +
       '<div class="xrow"><button class="btn ghost sm" id="xa-out" type="button">' + esc(t('Sign out')) + '</button><button class="btn ghost sm xdanger" id="xa-del" type="button">' + esc(t('Delete my account')) + '</button></div>' +
       '<h3>' + esc(t('Telegram')) + '</h3>' +
       '<div id="xa-tg" class="xtg"><p class="xnote" id="xa-tg-note">' + esc(t('Checking Telegram...')) + '</p>' +
       '<p id="xa-tg-codebox" class="xtgcode" dir="ltr" hidden></p>' +
       '<div class="xrow"><button class="btn ghost sm" id="xa-tg-code" type="button" hidden>' + esc(t('Get a link code')) + '</button>' +
-      '<a class="btn ghost sm" id="xa-tg-page" href="/app/account">' + esc(t('Account page')) + '</a>' +
+      '<a class="btn ghost sm" id="xa-tg-page" href="/app/account" target="_blank" rel="noopener">' + esc(t('Account page')) + '</a>' +
       '<a class="btn ghost sm" id="xa-tg-open" target="_blank" rel="noopener" hidden>' + esc(t('Open the bot')) + '</a>' +
       '<button class="btn ghost sm xdanger" id="xa-tg-unlink" type="button" hidden>' + esc(t('Unlink Telegram')) + '</button></div>' +
       '<label class="xcheck" id="xa-tg-prefs" hidden><input id="xa-tg-codes" type="checkbox"> <span>' + esc(t('Codes by Telegram')) + '</span></label>' +
       '<label class="xcheck" id="xa-tg-news-wrap" hidden><input id="xa-tg-news" type="checkbox"> <span>' + esc(t('News')) + '</span></label></div>' +
       '<div class="xmsg" role="status"></div>' + NOTE());
+    /* Copying your own address is the one thing people need from this panel most often. */
+    var cp = el.querySelector('#xa-copy');
+    if (cp) cp.addEventListener('click', function () {
+      /* The address and the button sit at the top of a long panel; a message at the bottom is off-screen on a
+         phone, so the button itself says it worked and goes back after a moment. */
+      var done = function () { cp.textContent = t('Copied'); setTimeout(function () { if (cp.isConnected) cp.textContent = t('Copy'); }, 1800); };
+      var bad = function () { msg(el, t('Could not copy. Select the address and copy it yourself.'), false); };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s.email).then(done, bad);
+        else bad();
+      } catch (e) { bad(); }
+    });
     var ver = el.querySelector('#xa-ver');
     var setVer = function (v) { ver.textContent = v ? t('Email verified') : t('Email not verified yet'); ver.className = 'xver ' + (v ? 'ok' : 'warn'); el.querySelector('#xa-send').hidden = v; el.querySelector('#xa-check').hidden = v; };
-    setVer(false);
+    /* Until the first answer comes back the panel must not claim the address is unverified: a slow check
+       would flash a warning at someone whose address is fine. */
+    var setVerChecking = function () { ver.textContent = t('Checking email...'); ver.className = 'xver'; el.querySelector('#xa-send').hidden = true; el.querySelector('#xa-check').hidden = true; };
+    setVerChecking();
     /* a check that cannot reach the service is not the person's fault and does not mean the email is unverified: say so, keep the buttons */
+    /* A check that fails says so and hands the buttons back, whatever the reason: leaving the panel on
+       "Checking email..." with nothing to press would strand the person on a screen that never finishes. */
     var check = function () {
       var btn = el.querySelector('#xa-check');
       return run(el, btn, isVerified).then(setVer, function (e) {
-        if (!e || e.code === 'offline' || e.code === 'net') { ver.textContent = t('Could not check right now.'); ver.className = 'xver warn'; msg(el, t('No internet connection. The app still works offline.'), false); }
+        ver.textContent = t('Could not check right now.'); ver.className = 'xver warn';
+        el.querySelector('#xa-send').hidden = false; el.querySelector('#xa-check').hidden = false;
+        if (!e || e.code === 'offline' || e.code === 'net') msg(el, t('No internet connection. The app still works offline.'), false);
       });
     };
     el.querySelector('#xa-check').addEventListener('click', check);
-    el.querySelector('#xa-send').addEventListener('click', function () { run(el, el.querySelector('#xa-send'), sendVerification, 'Verification email sent. Open the link in it, then press Check again.').catch(function () {}); });
+    /* One verification mail at a time: pressing again inside the minute would only stack mails in the inbox. */
+    var sendBtn = el.querySelector('#xa-send'), sendTimer = null, sendLeft = 0;
+    function sendTick() {
+      if (!sendBtn.isConnected) { if (sendTimer) { clearInterval(sendTimer); sendTimer = null; } return; }
+      if (sendLeft <= 0) { if (sendTimer) { clearInterval(sendTimer); sendTimer = null; } sendBtn.disabled = false; sendBtn.textContent = t('Send verification email'); coolClear('verif'); return; }
+      sendBtn.textContent = cdText(sendLeft); sendLeft -= 1;
+    }
+    function sendCool(sec) { sendLeft = sec; sendBtn.disabled = true; coolMark('verif', sec); if (sendTimer) clearInterval(sendTimer); sendTimer = setInterval(sendTick, 1000); sendTick(); }
+    var heldVerif = coolLeft('verif'); if (heldVerif > 0) sendCool(heldVerif);
+    sendBtn.addEventListener('click', function () { run(el, sendBtn, sendVerification, 'Verification email sent. Open the link in it, then press Check again.').then(function () { sendCool(60); }, function () {}); });
     var lastEl = el.querySelector('#xa-last');
     var showLast = function () {
-      var v = lastSynced(), when = v ? new Date(v).toLocaleString(lang() === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '';
-      lastEl.innerHTML = v ? esc(t('Last synced')) + ': <bdi>' + esc(when) + '</bdi>' : esc(t('Not synced yet.')) + '<br>' + esc(t('Press Upload now to save your filters and language to the cloud.'));
+      var v = lastSynced(), when = v ? fmtAgo(v) : '';
+      lastEl.innerHTML = v ? esc(t('Last synced')) + ': <bdi title="' + esc(fmtWhen(v)) + '">' + esc(when) + '</bdi>' : esc(t('Not synced yet.')) + '<br>' + esc(t('Press Upload now to save your filters and language to the cloud.'));
       lastEl.className = 'xver ' + (v && autoState !== 'conflict' ? 'ok' : 'warn');
-      if (autoState === 'conflict') lastEl.innerHTML += '<br>' + esc(t('The cloud copy is different. Press Download or Merge first.'));
+      if (autoState === 'conflict') lastEl.innerHTML += '<br>' + esc(t('The cloud copy is different. Press Download now, then choose Merge.'));
     };
     showLast();
     var onSynced = function () { if (document.body.contains(el)) showLast(); else document.removeEventListener('tabshark:synced', onSynced); };
@@ -966,12 +1104,24 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
         if (!st.canAsk) { run(el, el.querySelector('#xa-down'), function () { return download(); }).then(finishDown, function () {}); return; }
         msg(el, t('This device has filters the cloud does not have. What should happen?'), false);
         var row = document.createElement('div'); row.className = 'xrow'; row.id = 'xa-ask';
-        row.innerHTML = '<button class="btn sm" id="xa-merge" type="button">' + esc(t('Merge (recommended)')) + '</button><button class="btn ghost sm" id="xa-cloud" type="button">' + esc(t('Use cloud copy')) + '</button><button class="btn ghost sm" id="xa-local" type="button">' + esc(t('Keep this device\'s copy')) + '</button>';
+        /* The labels are long in Arabic and buttons do not wrap their text by default, so the row overflowed the
+           panel. Each choice shares the width, wraps its own label, and the row stays inside the dialog. */
+        row.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;min-width:0';
+        var askBtn = 'white-space:normal;text-align:center;justify-content:center;height:auto;min-height:32px;padding:6px 10px;min-width:0';
+        row.innerHTML = '<button class="btn sm" id="xa-merge" type="button" style="' + askBtn + '">' + esc(t('Merge (recommended)')) + '</button><button class="btn ghost sm" id="xa-cloud" type="button" style="' + askBtn + '">' + esc(t('Use cloud copy')) + '</button><button class="btn ghost sm" id="xa-local" type="button" style="' + askBtn + '">' + esc(t('Keep this device\'s copy')) + '</button>';
         el.querySelector('.xmsg').before(row);
         var go = function (fn, done) { askRow(); run(el, el.querySelector('#xa-down'), fn).then(done, function () {}); };
         row.querySelector('#xa-merge').addEventListener('click', function () { go(function () { return download('merge'); }, finishDown); });
-        row.querySelector('#xa-cloud').addEventListener('click', function () { go(function () { return download('cloud'); }, finishDown); });
-        row.querySelector('#xa-local').addEventListener('click', function () { go(function () { return upload({ force: true }); }, function () { msg(el, t('Synced.'), true); showLast(); }); });
+        /* Both of these throw one copy away, and the person may be reading the labels on a phone in a hurry.
+           Merge is the safe one and stays a single press. */
+        row.querySelector('#xa-cloud').addEventListener('click', function () {
+          if (!window.confirm(t('Replace the filters on this device with the cloud copy? Anything saved only on this device is lost.'))) return;
+          go(function () { return download('cloud'); }, finishDown);
+        });
+        row.querySelector('#xa-local').addEventListener('click', function () {
+          if (!window.confirm(t('Replace the cloud copy with the filters on this device? The cloud copy is lost.'))) return;
+          go(function () { return upload({ force: true }); }, function () { msg(el, t('Synced.'), true); showLast(); });
+        });
       }, function () {});
     });
     el.querySelector('#xa-pw').addEventListener('click', function () { showChangePassword(); });
@@ -989,21 +1139,30 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
       devBox.textContent = t('Loading your devices...');
       listDevices().then(function (list) {
         devBox.innerHTML = '';
+        /* The note explains what Remove does, so it only earns its place when there is something to remove. */
+        var dn = el.querySelector('#xa-devnote');
+        if (dn) dn.style.display = list.some(function (d) { return !d.current; }) ? '' : 'none';
         if (!list.length) { devBox.textContent = t('No devices to show yet.'); return; }
         list.forEach(function (d) {
           var row = document.createElement('div'); row.className = 'xdev';
-          row.innerHTML = '<div><b>' + esc(t('Signed in from')) + ': <bdi>' + esc(showLabel(d.label) || '?') + '</bdi></b>' + (d.current ? ' <span class="xver ok">' + esc(t('This device')) + '</span>' : '') + '</div>' +
-            '<div class="xlast">' + esc(t('Last seen')) + ': <bdi>' + esc(d.lastSeen ? fmtWhen(d.lastSeen) : '-') + '</bdi></div>' +
+          row.innerHTML = '<div><b>' + esc(t('Signed in from')) + ': <bdi>' + esc(showLabel(d.label) || t('Unknown device')) + '</bdi></b>' + (d.current ? ' <span class="xver ok">' + esc(t('This device')) + '</span>' : '') + '</div>' +
+            '<div class="xlast">' + esc(t('Last seen')) + ': <bdi title="' + esc(d.lastSeen ? fmtWhen(d.lastSeen) : '') + '">' + esc(d.lastSeen ? fmtAgo(d.lastSeen) : t('Never signed in')) + '</bdi></div>' +
             (d.current ? '' : '<div class="xrow"><button class="btn ghost sm xdanger" type="button" data-rm="1">' + esc(t('Remove')) + '</button></div>');
           var b = row.querySelector('[data-rm]');
+          var nm = showLabel(d.label) || '';
+          /* the button says Remove for every row, so it names its own device for anyone using a screen reader */
+          if (b) b.setAttribute('aria-label', t('Remove {device}').replace('{device}', nm || t('this device')));
           if (b) b.addEventListener('click', function () {
-            if (!window.confirm(t('Remove this device?'))) return;
+            /* name the device the person is about to remove; the label is isolated so a Latin name cannot flip an Arabic sentence */
+            var q = nm ? t('Remove {device}? It will need a new code the next time it signs in.').replace('{device}', '\u2068' + nm + '\u2069') : t('Remove this device?');
+            if (!window.confirm(q)) return;
             run(el, b, function () { return removeDevice(d.id); }, 'Device removed.').then(drawDevices, function () {});
           });
           devBox.appendChild(row);
         });
       }, function () {
         devBox.innerHTML = '<div class="xlast">' + esc(t('Could not load the devices. Try again.')) + '</div>';
+        var dn2 = el.querySelector('#xa-devnote'); if (dn2) dn2.style.display = 'none';
         var again = document.createElement('button');
         again.type = 'button'; again.className = 'btn ghost sm'; again.textContent = t('Try again');
         again.addEventListener('click', function () { drawDevices(); });
@@ -1011,10 +1170,10 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
       });
     };
     drawDevices();
-    el.querySelector('#xa-out').addEventListener('click', function () { signOut(); if (required()) { var d = $('xaccount'); if (d) d.remove(); gate(); } else showForm(); });
+    el.querySelector('#xa-out').addEventListener('click', function () { signOut(); if (required()) { var d = $('xaccount'); if (d) d.remove(); Promise.resolve(gate()).then(function () { if ($('xgate')) msg($('xgate'), t('You are signed out. Your captures stay on this device.'), true); }); } else showForm(); });
     el.querySelector('#xa-del').addEventListener('click', function () {
-      if (!window.confirm(t('Delete your account? This removes the account and the copy in the cloud. Captures on this device stay.'))) return;
-      run(el, el.querySelector('#xa-del'), deleteAccount).then(function () { if (required()) { var d = $('xaccount'); if (d) d.remove(); gate(); } else { showForm(); msg($('xaccount'), t('Account deleted.'), true); } }, function (e) { if (e && e.code === 'reauth') { signOut(); showForm(); msg($('xaccount'), t(e.message), false); } });
+      if (!window.confirm(t('Delete your account? This removes the account and the copy in the cloud. Captures on this device stay. This cannot be undone.'))) return;
+      run(el, el.querySelector('#xa-del'), deleteAccount).then(function () { if (required()) { var d = $('xaccount'); if (d) d.remove(); Promise.resolve(gate()).then(function () { if ($('xgate')) msg($('xgate'), t('Account deleted. Your captures are still on this device.'), true); }); } else { showForm(); msg($('xaccount'), t('Account deleted.'), true); } }, function (e) { if (e && e.code === 'reauth') { signOut(); showForm(); msg($('xaccount'), t(e.message), false); } });
     });
     wireTg(el);
     if (justCreated) msg(el, t('Verification email sent. Open the link in it, then press Check again.'), true); else check();
@@ -1048,7 +1207,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   /* 'ok' | 'login' | 'device' | 'offline' */
   async function gateState() {
     var s = session(); if (!s) return 'login';
-    try { await token(); } catch (e) { if (e.code === 'offline' || e.code === 'down') return withinGrace() ? 'ok' : (e.code === 'down' ? 'down' : 'offline'); signOut(); return 'login'; }
+    try { await token(); } catch (e) { if (e.code === 'offline' || e.code === 'down') return withinGrace() ? 'ok' : (e.code === 'down' ? 'down' : 'offline'); var ex0 = ''; try { var sx = session(); ex0 = (sx && sx.email) || ''; } catch (e2) { /* none */ } signOut(); try { if (ex0) localStorage.setItem(EXKEY, ex0); } catch (e3) { /* none */ } return 'login'; }
     try { if (!(await deviceTrusted())) return 'device'; } catch (e) { if (e.code === 'offline') return withinGrace() ? 'ok' : 'offline'; if (e.code === 'nodevice') return 'nodevice'; if (e.code === 'device' || e.code === 'auth') return 'device'; return 'unchecked'; }
     if (!reviewAcct) { try { if (!(await isVerified())) return 'activate'; } catch (e) { if (e.code === 'offline' || e.code === 'down') return withinGrace() ? 'ok' : (e.code === 'down' ? 'down' : 'offline'); return 'activate'; } }
     markOk(); return 'ok';
@@ -1090,20 +1249,38 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     var m = { INVALID_EMAIL: 'xg-email', MISSING_EMAIL: 'xg-email', WEAK_PASSWORD: 'xg-pass', MISSING_PASSWORD: 'xg-pass', NAME: 'xg-name', PHONE: 'xg-phone' };
     var id = m[String(e && e.code || '').split(' ')[0]]; var f = id && el.querySelector('#' + id); if (f) { try { f.focus(); } catch (x) { /* none */ } }
   }
-  (function () { var st = document.createElement('style'); st.textContent = '@media (max-width:560px){.xgate{padding-top:64px}}.xgate .xg-eye{min-height:36px;min-width:44px}.xgate #xg-forgot{min-height:40px}.xgate .xg-tab{min-height:40px}'; (document.head || document.documentElement).appendChild(st); })();
+  (function () { var st = document.createElement('style'); st.textContent = '@media (max-width:560px){.xgate{padding-top:64px}}.xgate .xg-eye{min-height:36px;min-width:44px}.xgate #xg-forgot{min-height:40px}.xgate .xg-tab{min-height:40px}.xgate .xg-help{display:block;margin:12px 0 0;text-align:center;font-size:12.5px;line-height:1.4;color:var(--text-2);text-decoration:underline;text-underline-offset:3px}.xgate .xg-help:hover{color:var(--text)}.xdlg .dialog .close{right:auto;inset-inline-end:12px}.xgate .xg-card{position:relative;max-height:calc(100vh - 40px);overflow-y:auto;overscroll-behavior:contain}.xgate .xg-lang{position:absolute;top:10px;inset-inline-end:12px;padding:4px 9px;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:transparent;color:var(--text-2);font:inherit;font-size:12px;line-height:1.25;cursor:pointer}.xgate .xg-lang:hover{color:var(--text);border-color:rgba(255,255,255,.34)}.xg-notyou{display:block;margin:-4px 0 12px;padding:2px 0;background:none;border:0;color:var(--text-2);font:inherit;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.xg-notyou:hover{color:var(--text)}.xexpired{margin:0 0 12px;padding:9px 11px;border-inline-start:3px solid #e0a63c;background:rgba(224,166,60,.12);border-radius:6px;font-size:12.5px;line-height:1.45;color:var(--text)}'; (document.head || document.documentElement).appendChild(st); })();
+  /* A language switch on the gate. The gate is the first thing a locked-out visitor sees and it
+     covers the top bar, so without this an Arabic reader stuck on the English gate has no way over.
+     English to Arabic re-renders the card at once; back to English reloads the page, which is how
+     the top bar's own button does it. A typed email survives either way. */
+  function gateLangSwitch() {
+    var g = $('xgate'), box = g ? g.querySelector('#xg-email') : null, typed = box ? String(box.value || '').trim() : '';
+    if (typed) { try { localStorage.setItem('tabshark.email', typed); } catch (e) { /* none */ } }
+    var to = lang() === 'ar' ? 'en' : 'ar';
+    try { localStorage.setItem(LKEY, to); } catch (e) { /* none */ }
+    if (window.TabSharkI18n && window.TabSharkI18n.pick) { try { window.TabSharkI18n.pick(to); } catch (e) { /* none */ } }
+    if (to === 'ar' && box) { gateLogin(!!g.querySelector('#xg-extra:not([hidden])'), typed || undefined); return; }
+    location.reload();
+  }
   function gateShell(body, title, sub) {
     var old = $('xgate'), had = !!(old && old.contains(document.activeElement)); if (old) old.remove();
-    var el = document.createElement('div'); el.id = 'xgate'; el.className = 'xgate'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', t('Sign in to use TabShark'));
-    el.innerHTML = '<div class="xg-wrap">' + BRAND() + '<section class="dialog xdialog xaccount xg-card"><img class="xlogo xg-minilogo" src="wordmark.png" alt="TabShark" height="26"><h2 class="xtitle">' + esc(t(title || 'Sign in to use TabShark')) + '</h2>' +
-      '<p class="xg-sub">' + esc(t(sub || 'An account is required to use the app. Packet captures still stay on your device.')) + '</p>' + (body.indexOf('<form') < 0 ? '<div class="xform">' + body + '</div>' : body) + '</section></div>';
-    document.body.appendChild(el); lock(true); gateFocus(el, had); return el;
+    var isAr = lang() === 'ar', lsw = t(isAr ? 'Switch to English' : 'Switch to Arabic');
+    var lswitch = '<button type="button" class="xg-lang" id="xg-lang" lang="' + (isAr ? 'en' : 'ar') + '" aria-label="' + esc(lsw) + '" title="' + esc(lsw) + '">' + (isAr ? 'English' : 'العربية') + '</button>';
+    var el = document.createElement('div'); el.id = 'xgate'; el.className = 'xgate'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', t(title || 'Sign in to use TabShark'));
+    el.innerHTML = '<div class="xg-wrap">' + BRAND() + '<section class="dialog xdialog xaccount xg-card"><img class="xlogo xg-minilogo" src="wordmark.png" alt="TabShark" height="26">' + lswitch + '<h2 class="xtitle">' + esc(t(title || 'Sign in to use TabShark')) + '</h2>' +
+      '<p class="xg-sub">' + esc(t(sub || 'An account is required to use the app. Packet captures still stay on your device.')) + '</p>' + (body.indexOf('<form') < 0 ? '<div class="xform">' + body + '</div>' : body) + '<a class="xg-help" href="https://tabshark.qd.je/#/contact" target="_blank" rel="noopener">' + esc(t('Contact the team')) + '</a>' + '</section></div>';
+    document.body.appendChild(el); lock(true); gateFocus(el, had);
+    var lswBtn = el.querySelector('#xg-lang'); if (lswBtn) lswBtn.addEventListener('click', gateLangSwitch);
+    return el;
   }
   function gateDone() { var g = $('xgate'); if (g) g.remove(); lock(false); var ev; try { ev = new window.CustomEvent('tabshark:unlocked'); document.dispatchEvent(ev); } catch (e) { /* ok */ } }
+  var tabKeep = null;
   function gateLogin(up, pre) {
     var tab = function (isUp) { var cur = isUp === up; return '<button type="button" class="xg-tab' + (cur ? ' on' : '') + '" id="' + (cur ? 'xg-tab-cur' : 'xg-toggle') + '"' + (cur ? ' aria-current="true"' : '') + '>' + esc(t(isUp ? 'Create account' : 'Sign in')) + '</button>'; };
-    var el = gateShell('<div class="xg-tabs" role="group">' + tab(false) + tab(true) + '</div><form class="xform" novalidate>' +
-      '<label>' + esc(t('Email')) + '<input id="xg-email" type="email" autocomplete="email" dir="ltr"></label>' +
-      '<label>' + esc(t('Password')) + '<span class="xg-pw"><input id="xg-pass" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" dir="ltr" placeholder="' + esc(t('At least 8 characters')) + '"><button type="button" class="xg-eye" id="xg-eye" aria-label="' + esc(t('Show password')) + '">' + esc(t('Show')) + '</button></span></label>' +
+    var el = gateShell(expiredNote() + '<div class="xg-tabs" role="group">' + tab(false) + tab(true) + '</div><form class="xform" novalidate>' +
+      '<label>' + esc(t('Email')) + '<input id="xg-email" type="email" autocomplete="email" dir="ltr"></label>' +'<button type="button" class="xg-notyou" id="xg-notyou" hidden>' + esc(t('Not you? Use another email')) + '</button>' +
+      '<label>' + esc(t('Password')) + '<span class="xg-pw"><input id="xg-pass" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" dir="ltr" placeholder="' + esc(t('At least 8 characters')) + '"><button type="button" class="xg-eye" id="xg-eye" aria-pressed="false" aria-label="' + esc(t('Show password')) + '">' + esc(t('Show')) + '</button></span></label>' +
       '<div id="xg-extra"' + (up ? '' : ' hidden') + '>' +
       '<label>' + esc(t('Name')) + '<input id="xg-name" maxlength="80" autocomplete="name"></label>' +
       '<label>' + esc(t('Phone number (optional)')) + '<input id="xg-phone" type="tel" maxlength="20" autocomplete="tel" dir="ltr"></label>' +
@@ -1112,9 +1289,35 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
       (up ? '' : '<button class="mini" id="xg-forgot" type="button">' + esc(t('Forgot password?')) + '</button>') + '<div class="xmsg" role="status"></div></form>' + NOTE(),
       up ? 'Create your free account' : 'Welcome back', up ? 'It takes a minute. Then open any capture.' : 'Sign in to your TabShark account.');
     var email = el.querySelector('#xg-email'), pass = el.querySelector('#xg-pass'), go = el.querySelector('#xg-in');
+    if (up && tabKeep) {
+      var kn = el.querySelector('#xg-name'), kp = el.querySelector('#xg-phone');
+      if (kn && tabKeep.name) kn.value = tabKeep.name;
+      if (kp && tabKeep.phone) kp.value = tabKeep.phone;
+    }
     if (pre) email.value = pre; else { var last = lastEmail(); if (last) email.value = last; }
-    el.querySelector('#xg-toggle').addEventListener('click', function () { gateLogin(!up); });
-    el.querySelector('#xg-eye').addEventListener('click', function (e) { var on = pass.type === 'password'; pass.type = on ? 'text' : 'password'; e.currentTarget.textContent = t(on ? 'Hide' : 'Show'); });
+    /* On a returning browser the address is already there, so the cursor belongs in the password box.
+       Touch screens keep the heading, so no keyboard opens on its own. */
+    if (email.value) { try { if (document.activeElement === email || document.activeElement === document.body) pass.focus({ preventScroll: true }); } catch (e) { /* none */ } }
+    /* A remembered address is a convenience on your own machine and a nuisance on someone else's. The line
+       belongs only to the address this device kept: an address the person typed themselves gets no such line. */
+    var notyou = el.querySelector('#xg-notyou'), savedEm = lastEmail().trim().toLowerCase();
+    if (savedEm && String(email.value || '').trim().toLowerCase() === savedEm) notyou.hidden = false;
+    notyou.addEventListener('click', function () {
+      try { localStorage.removeItem('tabshark.email'); } catch (e) { /* none */ }
+      email.value = ''; notyou.hidden = true; try { email.focus(); } catch (e2) { /* none */ }
+    });
+    /* Switching between the two tabs keeps the address you already typed: it is the same person either way.
+       The password is never carried across. */
+    el.querySelector('#xg-toggle').addEventListener('click', function () {
+      /* Nothing you typed is thrown away when you change your mind about which tab you need. The name and
+         phone stay in memory for this visit only; they are never written to storage. */
+      if (up) {
+        var n0 = el.querySelector('#xg-name'), p0 = el.querySelector('#xg-phone');
+        tabKeep = { name: n0 ? String(n0.value || '') : '', phone: p0 ? String(p0.value || '') : '' };
+      }
+      gateLogin(!up, String(email.value || '').trim() || undefined);
+    });
+    el.querySelector('#xg-eye').addEventListener('click', function (e) { var on = pass.type === 'password'; pass.type = on ? 'text' : 'password'; e.currentTarget.textContent = t(on ? 'Hide' : 'Show'); eyeState(e.currentTarget, on); });
     el.querySelector('form').addEventListener('submit', function (e) {
       e.preventDefault();
       var job = up ? function () { return signUpFull(email.value, pass.value, { name: el.querySelector('#xg-name').value, phone: el.querySelector('#xg-phone').value, consent: el.querySelector('#xg-consent').checked }); } : function () { return signIn(email.value, pass.value); };
@@ -1129,13 +1332,14 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   function gateReset(email) {
     var el = gateShell('<p>' + esc(t('If this email has an account, we emailed a 6-digit code to')) + ' <b dir="ltr">' + esc(email) + '</b></p>' +
       '<label>' + esc(t('6-digit code')) + '<input id="xg-rcode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr"></label>' +
-      '<label>' + esc(t('New password')) + '<span class="xg-pw"><input id="xg-rpass" type="password" autocomplete="new-password" dir="ltr" placeholder="' + esc(t('At least 8 characters')) + '"><button type="button" class="xg-eye" id="xg-reye" aria-label="' + esc(t('Show password')) + '">' + esc(t('Show')) + '</button></span></label>' +
-      '<label>' + esc(t('Confirm new password')) + '<span class="xg-pw"><input id="xg-rpass2" type="password" autocomplete="new-password" dir="ltr" placeholder="' + esc(t('At least 8 characters')) + '"><button type="button" class="xg-eye" id="xg-reye2" aria-label="' + esc(t('Show password')) + '">' + esc(t('Show')) + '</button></span></label>' +
+      '<p class="xnote">' + esc(t('The code works for 10 minutes.')) + '</p>' +
+      '<label>' + esc(t('New password')) + '<span class="xg-pw"><input id="xg-rpass" type="password" autocomplete="new-password" dir="ltr" placeholder="' + esc(t('At least 8 characters')) + '"><button type="button" class="xg-eye" id="xg-reye" aria-pressed="false" aria-label="' + esc(t('Show password')) + '">' + esc(t('Show')) + '</button></span></label>' +
+      '<label>' + esc(t('Confirm new password')) + '<span class="xg-pw"><input id="xg-rpass2" type="password" autocomplete="new-password" dir="ltr" placeholder="' + esc(t('At least 8 characters')) + '"><button type="button" class="xg-eye" id="xg-reye2" aria-pressed="false" aria-label="' + esc(t('Show password')) + '">' + esc(t('Show')) + '</button></span></label>' +
       '<div class="xrow"><button class="btn primary" id="xg-rok" type="button">' + esc(t('Change password')) + '</button><button class="btn ghost sm" id="xg-rsend" type="button">' + esc(t('Resend code')) + '</button><button class="btn ghost sm" id="xg-rback" type="button">' + esc(t('Back')) + '</button></div><div class="xmsg" role="status"></div>', 'Reset password', 'Enter the code and choose a new password.');
     var code = el.querySelector('#xg-rcode'), pw = el.querySelector('#xg-rpass'), pw2 = el.querySelector('#xg-rpass2'), ok = el.querySelector('#xg-rok'), send = el.querySelector('#xg-rsend');
     code.addEventListener('input', function () { var c = cleanCode(code.value); if (c !== code.value) code.value = c; });
-    el.querySelector('#xg-reye').addEventListener('click', function (e) { var on = pw.type === 'password'; pw.type = on ? 'text' : 'password'; e.currentTarget.textContent = t(on ? 'Hide' : 'Show'); });
-    el.querySelector('#xg-reye2').addEventListener('click', function (e) { var on = pw2.type === 'password'; pw2.type = on ? 'text' : 'password'; e.currentTarget.textContent = t(on ? 'Hide' : 'Show'); });
+    el.querySelector('#xg-reye').addEventListener('click', function (e) { var on = pw.type === 'password'; pw.type = on ? 'text' : 'password'; e.currentTarget.textContent = t(on ? 'Hide' : 'Show'); eyeState(e.currentTarget, on); });
+    el.querySelector('#xg-reye2').addEventListener('click', function (e) { var on = pw2.type === 'password'; pw2.type = on ? 'text' : 'password'; e.currentTarget.textContent = t(on ? 'Hide' : 'Show'); eyeState(e.currentTarget, on); });
     el.querySelector('#xg-rback').addEventListener('click', function () { gateLogin(false, email); });
     var left = 0, timer = null;
     function tick() { if (left <= 0) { if (timer) { clearInterval(timer); timer = null; } send.disabled = false; send.textContent = t('Resend code'); return; } send.textContent = cdText(left); left -= 1; }
@@ -1159,11 +1363,11 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   function gateDevice() {
     var el = gateShell(
       '<div class="xform"><label>' + esc(t('6-digit code')) + '<input id="xg-code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" dir="ltr" aria-label="' + esc(t('6-digit code')) + '"></label>' +
-      '<p class="xnote">' + esc(t('Enter the 6-digit code from the email.')) + '</p>' +
+      '<p class="xnote">' + esc(t('Enter the 6-digit code from the email.')) + ' ' + esc(t('The code works for 10 minutes.')) + '</p>' +
       '<div class="xrow"><button class="btn primary" id="xg-dok" type="button">' + esc(t('Verify')) + '</button><button class="btn ghost sm" id="xg-dsend" type="button">' + esc(t('Send code')) + '</button><button class="btn ghost sm" id="xg-out" type="button">' + esc(t('Sign out')) + '</button></div><div class="xmsg" role="status"></div></div>',
       'Confirm your sign-in', 'To sign in, we email you a 6-digit code to confirm it is you.');
     var send = el.querySelector('#xg-dsend'), code = el.querySelector('#xg-code'), ok = el.querySelector('#xg-dok');
-    var flow = otpFlow(el, { send: send, code: code, ok: ok, sendFn: sendDeviceCode, checkFn: checkDeviceCode, onDone: function () { gate(); } });
+    var flow = otpFlow(el, { send: send, code: code, ok: ok, key: 'gatecode', sendFn: sendDeviceCode, checkFn: checkDeviceCode, onDone: function () { gate(); } });
     el.querySelector('#xg-out').addEventListener('click', function () { flow.stop(); signOut(); gate(); });
     setTimeout(function () { if (send.isConnected && !el.querySelector('.xmsg.ok')) flow.ask(); }, 150);
   }
@@ -1171,10 +1375,36 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     var s0 = session(), em = s0 ? s0.email : '';
     var el = gateShell('<p>' + esc(t('We sent an activation email to')) + ' <b dir="ltr">' + esc(em) + '</b>. ' + esc(t('Open the link in it, then press Continue.')) + '</p>' +
       '<div class="xrow"><button class="btn primary" id="xg-act" type="button">' + esc(t('Continue')) + '</button><button class="btn ghost sm" id="xg-resend" type="button">' + esc(t('Send again')) + '</button><button class="btn ghost sm" id="xg-out" type="button">' + esc(t('Sign out')) + '</button></div><div class="xmsg" role="status"></div>', 'Activate your email', 'An account is required to use the app. Packet captures still stay on your device.');
-    el.querySelector('#xg-act').addEventListener('click', function () {
-      run(el, el.querySelector('#xg-act'), async function () { if (!(await isVerified())) throw fail('Email not activated yet. Open the link in the email.', 'unverified'); }).then(function () { gate(); }, function () {});
-    });
-    el.querySelector('#xg-resend').addEventListener('click', function () { run(el, el.querySelector('#xg-resend'), sendVerification, 'Activation email sent.').catch(function () {}); });
+    /* One check, shared by the button and by coming back to the tab: opening the activation link in the mail app
+       leaves this screen open behind it, so returning to the tab is the moment the check is worth running again. */
+    var actBtn = el.querySelector('#xg-act'), checking = false, wasHidden = false;
+    function checkOnce() {
+      if (checking || !el.isConnected) return;
+      checking = true;
+      run(el, actBtn, async function () { if (!(await isVerified())) throw fail('Email not activated yet. Open the link in the email.', 'unverified'); })
+        .then(function () { gate(); }, function () {}).then(function () { checking = false; });
+    }
+    actBtn.addEventListener('click', checkOnce);
+    function onVis() {
+      if (!el.isConnected) { document.removeEventListener('visibilitychange', onVis); return; }
+      if (document.visibilityState === 'hidden') { wasHidden = true; return; }
+      if (wasHidden) { wasHidden = false; checkOnce(); }
+    }
+    document.addEventListener('visibilitychange', onVis);
+    /* The reset screen already waits a minute between codes; this screen used to send on every press. */
+    var resend = el.querySelector('#xg-resend'), rleft = 0, rtimer = null;
+    var RKEY = 'ts.resenduntil';
+    function rget() { try { var v = Number(sessionStorage.getItem(RKEY) || 0); return isFinite(v) ? v : 0; } catch (e) { return 0; } }
+    function rset(v) { try { if (v) sessionStorage.setItem(RKEY, String(v)); else sessionStorage.removeItem(RKEY); } catch (e) { /* session only */ } }
+    function rtick() {
+      if (rleft <= 0) { if (rtimer) { clearInterval(rtimer); rtimer = null; } resend.disabled = false; resend.textContent = t('Send again'); rset(0); return; }
+      resend.textContent = t('Send again in') + ' ' + '\u2068' + rleft + '\u2069 ' + t('s'); rleft -= 1;
+    }
+    function rstart(sec) { rleft = sec; resend.disabled = true; rset(Date.now() + sec * 1000); if (rtimer) clearInterval(rtimer); rtimer = setInterval(rtick, 1000); rtick(); }
+    /* A reload inside the minute must not hand the minute back: the wait is kept for the tab, not for the screen. */
+    var until = rget();
+    if (until > Date.now()) rstart(Math.ceil((until - Date.now()) / 1000));
+    resend.addEventListener('click', function () { run(el, resend, sendVerification, 'Activation email sent.').then(function () { rstart(60); }, function () {}); });
     el.querySelector('#xg-out').addEventListener('click', function () { signOut(); gate(); });
   }
   function gateOffline() {
@@ -1291,7 +1521,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   document.addEventListener('tabshark:unlocked', profileButton);
   setInterval(profileButton, 2000);
   if (enabled() && cfg.requireAccount !== false) { lock(true); }
-  window.TabSharkAccount = { enabled: enabled, session: session, signUp: signUp, signIn: signIn, signOut: signOut, resetPassword: resetPassword, confirmReset: confirmReset, sendVerification: sendVerification, isVerified: isVerified, upload: upload, download: download, deleteAccount: deleteAccount, syncState: syncState, listDevices: listDevices, removeDevice: removeDevice, buildExport: buildExport, downloadData: downloadData, sendSupport: sendSupport, touchDevice: touchDevice, changePasswordStart: changePasswordStart, changePasswordFinish: changePasswordFinish, deviceTrusted: deviceTrusted, verified: verified, sendDeviceCode: sendDeviceCode, checkDeviceCode: checkDeviceCode, deviceId: deviceId, workerCall: function (path, body) { return deviceCall(path, body); }, tg: { call: tgCall, devTok: devTok }, otp: { cleanCode: cleanCode, cdText: cdText, resetIssue: resetIssue }, show: show, localPrefs: localPrefs, cfg: cfg, gate: gate, gateState: gateState, signUpFull: signUpFull, required: required };
+  window.TabSharkAccount = { enabled: enabled, session: session, signUp: signUp, signIn: signIn, signOut: signOut, resetPassword: resetPassword, confirmReset: confirmReset, sendVerification: sendVerification, isVerified: isVerified, upload: upload, download: download, deleteAccount: deleteAccount, syncState: syncState, listDevices: listDevices, removeDevice: removeDevice, buildExport: buildExport, downloadData: downloadData, sendSupport: sendSupport, touchDevice: touchDevice, changePasswordStart: changePasswordStart, changePasswordFinish: changePasswordFinish, deviceTrusted: deviceTrusted, verified: verified, sendDeviceCode: sendDeviceCode, checkDeviceCode: checkDeviceCode, deviceId: deviceId, when: { ago: fmtAgo, at: fmtWhen }, workerCall: function (path, body) { return deviceCall(path, body); }, tg: { call: tgCall, devTok: devTok }, otp: { cleanCode: cleanCode, cdText: cdText, resetIssue: resetIssue }, show: show, localPrefs: localPrefs, cfg: cfg, gate: gate, gateState: gateState, signUpFull: signUpFull, required: required };
   if (required()) gate().catch(function () { gateLogin(false); }); /* runs at startup */
 })();
 
