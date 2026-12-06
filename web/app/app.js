@@ -3237,17 +3237,61 @@
     loadFile(e.dataTransfer.files[0]);
   });
 
+  /* Every shortcut the app offers, in one table: the guide is drawn from it and the tests press each key
+     in it, so the help cannot drift away from what the keys actually do. */
+  const SHORTCUTS = [
+    { keys: ['/', 'f'], key: 'f', where: 'filter', label: 'Filter box' },
+    { keys: ['l'], key: 'l', where: 'list', label: 'Packet list' },
+    { keys: ['d'], key: 'd', where: 'tree', label: 'Detail pane' },
+    { keys: ['↑', '↓'], key: 'ArrowDown', where: 'list', label: 'Move through the packets' },
+    { keys: ['PgUp', 'PgDn', 'Home', 'End'], key: 'Home', where: 'list', label: 'Jump through the list' },
+    { keys: ['?'], key: '?', where: 'guide', label: 'This guide' },
+    { keys: ['Esc'], key: 'Escape', where: 'guide', label: 'Close this guide' }
+  ];
+  function shortcutTarget(where) {
+    if (where === 'filter') return $('filter');
+    if (where === 'list') return $('plist');
+    if (where === 'tree') return $('tree');
+    return null;
+  }
+  function goShortcut(where) {
+    const el = shortcutTarget(where);
+    if (!el || !state.cap) {
+      toast('Open a capture first. The filter bar, the packet list and the detail pane appear once a capture is loaded.', true);
+      return false;
+    }
+    try { el.focus({ preventScroll: false }); } catch (e) { /* none */ }
+    if (where === 'filter') { try { el.select(); } catch (e) { /* none */ } }
+    return true;
+  }
+  function shortcutGuide() {
+    const m = $('modal'); if (!m) return;
+    let box = $('shortcut-list');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'shortcut-list';
+      box.className = 'xnote';
+      box.style.cssText = 'margin:14px auto 0;max-width:640px;text-align:left';
+      box.innerHTML = '<h3 style="margin:0 0 6px">Keyboard shortcuts</h3><ul style="margin:0;padding-inline-start:18px">' +
+        SHORTCUTS.map((x) => '<li><b dir="ltr">' + x.keys.join('</b> or <b dir="ltr">') + '</b> — ' + x.label + '</li>').join('') +
+        '</ul>';
+      (m.querySelector('.dialog') || m).appendChild(box);
+    }
+  }
   document.addEventListener('keydown', (e) => {
     const tag = (e.target.tagName || '').toLowerCase();
     if (e.key === 'Escape' && !$('modal').hidden) { closeModal(); return; }
     if (tag === 'input' || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === '/' && state.cap) { e.preventDefault(); $('filter').focus(); $('filter').select(); }
-    if (e.key === '?' ) openModal();
+    if (e.key === '/' && state.cap) { e.preventDefault(); $('filter').focus(); $('filter').select(); return; }
+    if (e.key === 'f') { e.preventDefault(); goShortcut('filter'); return; }
+    if (e.key === 'l') { e.preventDefault(); goShortcut('list'); return; }
+    if (e.key === 'd') { e.preventDefault(); goShortcut('tree'); return; }
+    if (e.key === '?' ) { openModal(); shortcutGuide(); }
   });
 
   /* cancelParse stops a parse at its next chunk: the workspace is left exactly as it was, and nothing
      half-parsed is ever shown as if it were a capture. */
-  window.TabSharkApp = { loadBuffer: loadBuffer, loadSample: loadSample, closeCapture: closeCapture, cancelParse: function () { parseSeq++; } };
+  window.TabSharkApp = { loadBuffer: loadBuffer, loadSample: loadSample, closeCapture: closeCapture, cancelParse: function () { parseSeq++; }, shortcuts: SHORTCUTS };
   showStep(0);
   renderChips();
 })();
