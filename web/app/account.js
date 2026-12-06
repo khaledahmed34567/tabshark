@@ -13,6 +13,8 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   var lang = function () { try { return localStorage.getItem(LKEY) === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; } };
   var AR = {
     'Caps Lock is on.': 'مفتاح Caps Lock مفعّل.',
+    'Strength:': 'القوة:',
+    'Weak': 'ضعيفة', 'Fair': 'مقبولة', 'Good': 'جيدة', 'Strong': 'قوية',
     'Profile': 'الملف الشخصي',
     'Account': 'الحساب', 'Sign in': 'تسجيل الدخول', 'Create account': 'إنشاء حساب', 'Sign out': 'تسجيل الخروج',
     'Email': 'البريد الإلكتروني', 'Password': 'كلمة المرور', 'At least 8 characters': '8 أحرف على الأقل',
@@ -1169,6 +1171,59 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   document.addEventListener('keydown', capsKey, true);
   document.addEventListener('keyup', capsKey, true);
   document.addEventListener('focusout', function (e) { var el = e.target; if (el && el.tagName === 'INPUT') capsNote(el, false); }, true);
+  /* Password strength hint under any new-password box (create account, reset, change password).
+     It keys off autocomplete="new-password" only, so a current password typed to sign in is never
+     scored. One delegated listener, so a screen added later gets the hint with no extra code. */
+  function pwScore(v) {
+    var s = String(v || ''); if (!s) return 0;
+    var n = s.length, kinds = 0;
+    if (/[a-z]/.test(s)) kinds++;
+    if (/[A-Z]/.test(s)) kinds++;
+    if (/[0-9]/.test(s)) kinds++;
+    if (/[^A-Za-z0-9]/.test(s)) kinds++;
+    var rep = /(.)\1\1/.test(s);
+    var seq = /(0123|1234|2345|3456|4567|6789|abcd|qwer|asdf|passw|letme|admin)/i.test(s);
+    var score = n < 8 ? 1 : (n < 12 ? 2 : 3);
+    if (kinds >= 3 && n >= 8) score++;
+    if (kinds <= 1) score = Math.min(score, n >= 16 ? 2 : 1);
+    if (rep || seq) score--;
+    if (score < 1) score = 1;
+    if (score > 4) score = 4;
+    return score;
+  }
+  var PWL = { 1: 'Weak', 2: 'Fair', 3: 'Good', 4: 'Strong' };
+  function pwHost(input) { return input.closest ? (input.closest('label') || input.parentNode) : input.parentNode; }
+  function pwIsNew(el) {
+    return !!(el && el.tagName === 'INPUT' && el.getAttribute && el.getAttribute('autocomplete') === 'new-password' && (el.type === 'password' || el.type === 'text'));
+  }
+  function pwDrop(input) { var h = pwHost(input), n = h && h.querySelector('.xpw'); if (n) n.remove(); }
+  function pwShow(input) {
+    var host = pwHost(input); if (!host) return;
+    if (!input.value) { pwDrop(input); return; }
+    var s = pwScore(input.value), n = host.querySelector('.xpw');
+    if (!n) {
+      n = document.createElement('div'); n.className = 'xpw'; n.setAttribute('role', 'status');
+      n.innerHTML = '<span class="xpw-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><small class="xpw-t"></small>';
+      host.appendChild(n);
+    }
+    n.setAttribute('data-s', String(s));
+    n.querySelector('.xpw-t').textContent = t('Strength:') + ' ' + t(PWL[s]);
+  }
+  document.addEventListener('input', function (e) { var el = e.target; if (pwIsNew(el)) pwShow(el); }, true);
+  document.addEventListener('focusin', function (e) { var el = e.target; if (pwIsNew(el) && el.value) pwShow(el); }, true);
+  document.addEventListener('focusout', function (e) { var el = e.target; if (pwIsNew(el)) pwDrop(el); }, true);
+  (function () {
+    var st = document.createElement('style'); st.id = 'xpw-style';
+    st.textContent = '.xpw{display:flex;align-items:center;gap:8px;margin-top:6px}' +
+      '.xpw-bars{display:flex;gap:3px;flex:0 0 auto}' +
+      '.xpw-bars i{display:block;width:22px;height:4px;border-radius:2px;background:var(--border,#d1d5db)}' +
+      '.xpw-t{font-size:12px;font-weight:600;color:var(--text-2,#6b7280)}' +
+      '.xpw[data-s="1"] .xpw-bars i:nth-child(1){background:#e5484d}' +
+      '.xpw[data-s="2"] .xpw-bars i:nth-child(-n+2){background:#f59e0b}' +
+      '.xpw[data-s="3"] .xpw-bars i:nth-child(-n+3){background:#14b8a6}' +
+      '.xpw[data-s="4"] .xpw-bars i{background:#22c55e}';
+    (document.head || document.documentElement).appendChild(st);
+  })();
   /* Profile button in the top bar: always visible, shows the first letter of the signed-in email. */
   function profileButton() {
     var help = $('btn-help'); if (!help || !help.parentNode) return;
@@ -1190,4 +1245,3 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   window.TabSharkAccount = { enabled: enabled, session: session, signUp: signUp, signIn: signIn, signOut: signOut, resetPassword: resetPassword, confirmReset: confirmReset, sendVerification: sendVerification, isVerified: isVerified, upload: upload, download: download, deleteAccount: deleteAccount, syncState: syncState, listDevices: listDevices, removeDevice: removeDevice, buildExport: buildExport, downloadData: downloadData, sendSupport: sendSupport, touchDevice: touchDevice, changePasswordStart: changePasswordStart, changePasswordFinish: changePasswordFinish, deviceTrusted: deviceTrusted, verified: verified, sendDeviceCode: sendDeviceCode, checkDeviceCode: checkDeviceCode, deviceId: deviceId, workerCall: function (path, body) { return deviceCall(path, body); }, tg: { call: tgCall, devTok: devTok }, otp: { cleanCode: cleanCode, cdText: cdText, resetIssue: resetIssue }, show: show, localPrefs: localPrefs, cfg: cfg, gate: gate, gateState: gateState, signUpFull: signUpFull, required: required };
   if (required()) gate().catch(function () { gateLogin(false); }); /* runs at startup */
 })();
-
