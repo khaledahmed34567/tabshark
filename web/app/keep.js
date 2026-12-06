@@ -252,7 +252,7 @@
       if (++tries > 1200) return clearInterval(iv);
       if (!a || !a.session || !a.session() || gate) return;
       clearInterval(iv);
-      receive(HM[1], HM[2]).then(function () { App.toast(TB ? TB.t('File received.') : 'File received.'); try { refreshBtn(); } catch (e) { /* none */ } }, function () { App.toast(TB ? TB.t('This link has expired or was already used.') : 'This link has expired or was already used.', true); });
+      receive(HM[1], HM[2]).then(function () { App.toast(TB ? TB.t('File received.') : 'File received.'); try { refreshBtn(); announce(); } catch (e) { /* none */ } }, function () { App.toast(TB ? TB.t('This link has expired or was already used.') : 'This link has expired or was already used.', true); });
     }, 500);
   }
   restore().catch(function () { /* none */ });
@@ -290,6 +290,15 @@
     refreshBtn();
     try { new MutationObserver(refreshBtn).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] }); } catch (e) { /* none */ }
   }
+  /* The count is a claim about storage, so it has to follow storage. IndexedDB fires no event across
+     tabs: a capture deleted in one tab would leave the other tab showing a number that is no longer
+     true. One channel carries the news, and a focus or a tab becoming visible asks again in case the
+     news was missed while the tab was asleep. */
+  var BC = null;
+  try { if (window.BroadcastChannel) { BC = new BroadcastChannel('tabshark-keep'); BC.onmessage = function () { refreshBtn(); }; } } catch (e) { BC = null; }
+  function announce() { try { if (BC) BC.postMessage('changed'); } catch (e) { /* none */ } }
+  try { window.addEventListener('focus', refreshBtn); } catch (e) { /* none */ }
+  try { document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshBtn(); }); } catch (e) { /* none */ }
   function landOnCapture() {
     try { var pl = document.getElementById('plist') || document.getElementById('pane-list'); if (pl) { pl.scrollIntoView({ block: 'start' }); if (!pl.hasAttribute('tabindex')) pl.setAttribute('tabindex', '-1'); pl.focus({ preventScroll: true }); } } catch (e) { /* none */ }
   }
@@ -311,7 +320,7 @@
       else if (a === 'send') { b.disabled = true; try { var r2 = await sendOther(); say(r2.ok ? t('We emailed you a link. It works once, for 10 minutes. Open it on your other device and sign in with the same account.') : t(r2.error === 'signin' ? 'Sign in first.' : r2.error === 'big' ? 'This capture is too large to send (over 14 MB).' : 'Could not send. Try again later.'), r2.ok); } catch (x) { say(t(x && x.code === 'rate' ? 'You can send up to 5 files a day.' : 'Could not send. Try again later.'), false); } b.disabled = false; return; }
       else if (a === 'del') await del(id);
       else if (a === 'open') { var got = await openSaved(id); if (!got) { say(t('This saved capture is incomplete. Delete it and save the file again.'), false); return; } document.querySelectorAll('.xdlg, .dialog').forEach(function (x) { if (x.classList.contains('xdlg')) x.remove(); }); landOnCapture(); try { App.toast(t('Opened') + (typeof got === 'string' ? ': ' + got : '')); } catch (e) { /* none */ } refreshBtn(); return; }
-      refreshBtn();
+      refreshBtn(); announce();
       var h = document.getElementById('xkp-list'); if (h) h.innerHTML = await listHtml();
     } catch (x) { say(t('Could not save on this device.'), false); }
   });
