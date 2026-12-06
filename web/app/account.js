@@ -855,10 +855,20 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   }
   var NOTE = function () { return '<p class="xnote">' + esc(t('Only your email, and the saved filters and language you choose to sync, are stored. Packet captures and their contents never leave your device.')) + (required() ? '' : '<br>' + esc(t('The app works fully without an account.'))) + '</p>'; };
   function msg(el, text, ok) { var m = el.querySelector('.xmsg'); if (m) { m.textContent = text; m.className = 'xmsg ' + (ok ? 'ok' : 'err'); m.setAttribute('role', ok ? 'status' : 'alert'); } }
+  /* The service can tell us the sign-in itself is dead (expired, revoked, account gone). Retrying cannot
+     fix that, so the dead account view must not stay up: sign out and land on the sign-in form with the
+     reason, where the remembered email makes coming back one password and one code. */
+  var DEADSESS = { auth: 1, nosession: 1, TOKEN_EXPIRED: 1, INVALID_ID_TOKEN: 1, INVALID_REFRESH_TOKEN: 1, USER_NOT_FOUND: 1, USER_DISABLED: 1 };
   async function run(el, btn, fn, okText) {
     btn.disabled = true; msg(el, t('Please wait...'), true);
     try { var r = await fn(); msg(el, okText ? t(okText) : '', true); return r; }
-    catch (e) { msg(el, t(e.message), false); throw e; }
+    catch (e) {
+      if (e && DEADSESS[String(e.code || '').split(' ')[0]] && el.querySelector('#xa-up2')) {
+        signOut(); showForm(); msg($('xaccount'), t(e.message), false);
+        throw e;
+      }
+      msg(el, t(e.message), false); throw e;
+    }
     finally { btn.disabled = false; }
   }
   function show() {
