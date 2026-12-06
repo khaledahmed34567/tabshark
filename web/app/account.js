@@ -26,7 +26,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     'Verification email sent. Open the link in it, then press Check again.': 'تم إرسال رسالة التفعيل. افتح الرابط فيها ثم اضغط تحقق مرة أخرى.',
     'Sync saved filters and language': 'مزامنة الفلاتر المحفوظة واللغة', 'Upload now': 'رفع الآن', 'Download now': 'تنزيل الآن',
     'Synced.': 'تمت المزامنة.', 'Nothing saved in the cloud yet.': 'لا يوجد شيء محفوظ في السحابة بعد.',
-    'Current password': 'كلمة المرور الحالية', 'Send me a code': 'أرسل لي رمزاً', 'Enter your current password first.': 'اكتب كلمة المرور الحالية أولاً.',
+    'Current password': 'كلمة المرور الحالية', 'Confirm new password': 'تأكيد كلمة المرور الجديدة', 'The two passwords do not match.': 'كلمتا المرور غير متطابقتين.', 'Send me a code': 'أرسل لي رمزاً', 'Enter your current password first.': 'اكتب كلمة المرور الحالية أولاً.',
     'Choose a different password from the current one.': 'اختر كلمة مرور مختلفة عن الحالية.',
     'Password changed. Sign in again with the new password. On your other devices you may be asked to sign in again too.': 'تم تغيير كلمة المرور. سجّل الدخول مجدداً بكلمة المرور الجديدة. وقد يُطلب منك تسجيل الدخول مجدداً على أجهزتك الأخرى أيضاً.',
     'Last synced': 'آخر مزامنة', 'Not synced yet.': 'لم تتم المزامنة بعد.',
@@ -863,6 +863,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
       '<div id="xa-pwstep" hidden><p>' + esc(t('We emailed a 6-digit code to')) + ' <b dir="ltr">' + esc(s.email) + '</b></p>' +
       '<label>' + esc(t('6-digit code')) + '<input id="xa-pwcode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr"></label>' +
       '<label>' + esc(t('New password')) + '<input id="xa-pwnew" type="password" autocomplete="new-password" dir="ltr" placeholder="' + esc(t('At least 8 characters')) + '"></label>' +
+      '<label>' + esc(t('Confirm new password')) + '<input id="xa-pwnew2" type="password" autocomplete="new-password" dir="ltr" placeholder="' + esc(t('At least 8 characters')) + '"></label>' +
       '<div class="xrow"><button class="btn" id="xa-pwok" type="button">' + esc(t('Change password')) + '</button></div></div>' +
       '<div class="xrow"><button class="btn ghost sm" id="xa-pwback" type="button">' + esc(t('Back')) + '</button></div><div class="xmsg" role="status"></div></div>');
     var cur = el.querySelector('#xa-cur');
@@ -871,6 +872,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
       run(el, el.querySelector('#xa-pwsend'), function () { return changePasswordStart(cur.value); }).then(function () { el.querySelector('#xa-pwstep').hidden = false; msg(el, t('Reset email sent. Check your inbox.'), true); }, function () {});
     });
     el.querySelector('#xa-pwok').addEventListener('click', function () {
+      if (el.querySelector('#xa-pwnew2').value !== el.querySelector('#xa-pwnew').value) { msg(el, t('The two passwords do not match.'), false); return; }
       run(el, el.querySelector('#xa-pwok'), function () { return changePasswordFinish(cur.value, el.querySelector('#xa-pwcode').value, el.querySelector('#xa-pwnew').value); })
         .then(function () { var d = $('xaccount'); if (d) d.remove(); if (required()) { Promise.resolve(gate()).then(function () { if ($('xgate')) msg($('xgate'), t(PWDONE), true); }); } else { showForm(); msg($('xaccount'), t(PWDONE), true); } }, function () {});
     });
@@ -1128,10 +1130,12 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     var el = gateShell('<p>' + esc(t('If this email has an account, we emailed a 6-digit code to')) + ' <b dir="ltr">' + esc(email) + '</b></p>' +
       '<label>' + esc(t('6-digit code')) + '<input id="xg-rcode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr"></label>' +
       '<label>' + esc(t('New password')) + '<span class="xg-pw"><input id="xg-rpass" type="password" autocomplete="new-password" dir="ltr" placeholder="' + esc(t('At least 8 characters')) + '"><button type="button" class="xg-eye" id="xg-reye" aria-label="' + esc(t('Show password')) + '">' + esc(t('Show')) + '</button></span></label>' +
+      '<label>' + esc(t('Confirm new password')) + '<span class="xg-pw"><input id="xg-rpass2" type="password" autocomplete="new-password" dir="ltr" placeholder="' + esc(t('At least 8 characters')) + '"><button type="button" class="xg-eye" id="xg-reye2" aria-label="' + esc(t('Show password')) + '">' + esc(t('Show')) + '</button></span></label>' +
       '<div class="xrow"><button class="btn primary" id="xg-rok" type="button">' + esc(t('Change password')) + '</button><button class="btn ghost sm" id="xg-rsend" type="button">' + esc(t('Resend code')) + '</button><button class="btn ghost sm" id="xg-rback" type="button">' + esc(t('Back')) + '</button></div><div class="xmsg" role="status"></div>', 'Reset password', 'Enter the code and choose a new password.');
-    var code = el.querySelector('#xg-rcode'), pw = el.querySelector('#xg-rpass'), ok = el.querySelector('#xg-rok'), send = el.querySelector('#xg-rsend');
+    var code = el.querySelector('#xg-rcode'), pw = el.querySelector('#xg-rpass'), pw2 = el.querySelector('#xg-rpass2'), ok = el.querySelector('#xg-rok'), send = el.querySelector('#xg-rsend');
     code.addEventListener('input', function () { var c = cleanCode(code.value); if (c !== code.value) code.value = c; });
     el.querySelector('#xg-reye').addEventListener('click', function (e) { var on = pw.type === 'password'; pw.type = on ? 'text' : 'password'; e.currentTarget.textContent = t(on ? 'Hide' : 'Show'); });
+    el.querySelector('#xg-reye2').addEventListener('click', function (e) { var on = pw2.type === 'password'; pw2.type = on ? 'text' : 'password'; e.currentTarget.textContent = t(on ? 'Hide' : 'Show'); });
     el.querySelector('#xg-rback').addEventListener('click', function () { gateLogin(false, email); });
     var left = 0, timer = null;
     function tick() { if (left <= 0) { if (timer) { clearInterval(timer); timer = null; } send.disabled = false; send.textContent = t('Resend code'); return; } send.textContent = cdText(left); left -= 1; }
@@ -1143,13 +1147,14 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     function submit() {
       var iss = resetIssue(code.value, pw.value);
       if (iss) { msg(el, t(iss), false); return; }
+      if (pw2.value !== pw.value) { msg(el, t('The two passwords do not match.'), false); try { pw2.focus(); } catch (e) { /* none */ } return; }
       run(el, ok, function () { return confirmReset(email, code.value, pw.value); }).then(function () {
         gateLogin(false, email);
         var g = $('xgate'); if (g) { msg(g, t('Password changed. Sign in with the new password.'), true); var f = g.querySelector('#xg-pass'); if (f) f.focus(); }
       }, function () {});
     }
     ok.addEventListener('click', submit);
-    [code, pw].forEach(function (i) { i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } }); });
+    [code, pw, pw2].forEach(function (i) { i.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } }); });
   }
   function gateDevice() {
     var el = gateShell(
