@@ -180,6 +180,9 @@
       const fr = new Node('Frame ' + pkt.no + ': ' + pkt.origLen + ' bytes on wire (' + pkt.origLen * 8 + ' bits), ' +
         pkt.capLen + ' bytes captured (' + pkt.capLen * 8 + ' bits)', '', 0, d.length);
       fr.parent = c.root;
+      if (pkt.showIface && pkt.iface !== undefined) {
+        fr.add('Interface', pkt.iface + ': ' + (LINKTYPES[pkt.link] || 'Link type ' + pkt.link), 0, 0);
+      }
       fr.add('Arrival Time', fmtAbs(pkt), 0, 0);
       fr.add('Epoch Time', pkt.sec + '.' + String(pkt.nsec).padStart(9, '0') + ' seconds', 0, 0);
       fr.add('Time since first packet', pkt.rel_t.toFixed(9) + ' seconds', 0, 0);
@@ -2178,7 +2181,7 @@
 
   function readPcapng(buf, dv) {
     const total = buf.byteLength;
-    const cap = { format: 'pcapng', littleEndian: true, nano: false, packets: [], warnings: [], size: total, linkType: -1, snaplen: 0, versionMajor: 1, versionMinor: 0 };
+    const cap = { format: 'pcapng', littleEndian: true, nano: false, packets: [], warnings: [], size: total, linkType: -1, snaplen: 0, versionMajor: 1, versionMinor: 0, links: [] };
     let p = 0, le = true, ifs = [], no = 0;
     while (p + 12 <= total) {
       let type = dv.getUint32(p, le);
@@ -2203,6 +2206,9 @@
           q += 4 + ((ol + 3) & ~3);
         }
         ifs.push({ link, snap, ups });
+        /* A pcapng file can carry several interfaces, and they need not share a link type. The strip used to
+           name only the first one, which quietly mislabelled every packet captured on another interface. */
+        if (cap.links.indexOf(link) < 0) cap.links.push(link);
         if (cap.linkType < 0) { cap.linkType = link; cap.snaplen = snap; }
       } else if (type === 6 && blen >= 32) {
         const id = dv.getUint32(b, le), hi = dv.getUint32(b + 4, le), lo = dv.getUint32(b + 8, le);
@@ -2213,12 +2219,12 @@
         const sec = Number(t / ub), rem = Number(t % ub);
         cap.packets.push({
           no: ++no, sec, nsec: Math.round(rem * 1e9 / itf.ups), capLen: incl, origLen: orig,
-          data: new Uint8Array(buf, b + 20, incl), link: itf.link, fileOffset: p
+          data: new Uint8Array(buf, b + 20, incl), link: itf.link, iface: id, fileOffset: p
         });
       } else if (type === 3 && blen >= 16) {
         const orig = dv.getUint32(b, le), itf = ifs[0] || { link: 1 };
         const incl = Math.min(orig, blen - 16);
-        cap.packets.push({ no: ++no, sec: 0, nsec: 0, capLen: incl, origLen: orig, data: new Uint8Array(buf, b + 4, incl), link: itf.link, fileOffset: p });
+        cap.packets.push({ no: ++no, sec: 0, nsec: 0, capLen: incl, origLen: orig, data: new Uint8Array(buf, b + 4, incl), link: itf.link, iface: 0, fileOffset: p });
       }
       p += blen;
     }
@@ -2511,6 +2517,9 @@
     try { cap = TS.readCapture(buf); }
     catch (e) { progress(null); toast(e.message, true); return false; }
     if (!cap.packets.length) { progress(null); toast('This capture contains no packets.', true); return false; }
+    /* A file with more than one interface says so on each packet, so the frame line can name where it came from. */
+    cap.multiIface = !!(cap.links && cap.links.length > 1);
+    if (cap.multiIface) for (let i = 0; i < cap.packets.length; i++) cap.packets[i].showIface = true;
 
     const ft = new TS.FlowTracker(), pk = cap.packets, first = pk[0];
     for (let i = 0; i < pk.length; i++) {
@@ -2543,7 +2552,18 @@
     $('fileinfo').hidden = false; $('btn-clear').hidden = false;
     $('fi-name').textContent = name;
     $('fi-format').textContent = (cap.format === 'pcapng' ? 'pcapng' : 'pcap ' + (cap.nano ? 'ns' : 'us') + ', ' + (cap.littleEndian ? 'little' : 'big') + '-endian') + ', ' + fmtBytes(cap.size);
-    $('fi-link').textContent = TS.LINKTYPES[cap.linkType] || 'Link type ' + cap.linkType;
+    const linkName = (l) => TS.LINKTYPES[l] || 'Link type ' + l;
+    const links = cap.links && cap.links.length ? cap.links : [cap.linkType];
+    const fi = $('fi-link');
+    fi.textContent = '';
+    if (links.length > 1) {
+      const lab = document.createElement('span');
+      lab.textContent = 'Interfaces';
+      fi.appendChild(lab);
+      fi.appendChild(document.createTextNode(': ' + links.map(linkName).join(', ')));
+    } else {
+      fi.textContent = linkName(cap.linkType);
+    }
     setFileWarn(cap.incomplete ? 'This file is incomplete: it stops in the middle of a record, so anything after that point is missing.' : null);
     state.animate = true;
     applyFilter($('filter').value, true);
