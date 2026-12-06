@@ -61,6 +61,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     'The service also keeps a security log (type of event, time, shortened network address) and copies of contact-form messages for the team. Only the service can read those, so they are not in this file.': 'تحتفظ الخدمة أيضاً بسجل أمان (نوع الحدث والوقت وعنوان شبكة مختصر) ونسخ من رسائل نموذج التواصل للفريق. الخدمة فقط تستطيع قراءتها، لذلك ليست في هذا الملف.',
     'Copy email address': 'نسخ عنوان البريد الإلكتروني', 'Email address copied': 'تم نسخ عنوان البريد الإلكتروني',
     'Data downloaded: {file}': 'تم تنزيل البيانات: {file}', 'Could not read: {list}. Those parts are marked in the file.': 'تعذّرت قراءة: {list}. الأجزاء غير المقروءة محدَّدة في الملف.',
+    'Your shared report links could not be revoked, so the account was not deleted. Try again in a few minutes.': 'تعذّر إلغاء روابط التقارير المشاركة، لذلك لم يُحذف الحساب. حاول مرة أخرى بعد بضع دقائق.',
     'Delete my account': 'حذف حسابي', 'Delete account and cloud data?': 'حذف الحساب والبيانات السحابية؟',
     'Account deleted.': 'تم حذف الحساب.', 'For security, sign in again, then delete your account.': 'لأسباب أمنية، سجّل الدخول مرة أخرى ثم احذف حسابك.',
     'Only your email, and the saved filters and language you choose to sync, are stored. Packet captures and their contents never leave your device.': 'نخزّن بريدك فقط، والفلاتر المحفوظة واللغة التي تختار مزامنتها. ملفات الالتقاط ومحتواها لا تغادر جهازك أبداً.',
@@ -680,12 +681,17 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   }
   /* Saving a filter uploads it by itself (upload only, never a download). If the cloud moved, nothing is written and the person is told once. */
   var autoTimer = null, autoState = '';
+  /* One cloud copy, one operation at a time. An auto-upload fired by a filter change and a press on
+     Upload or Download queue behind each other instead of interleaving on the same document. */
+  var syncChain = Promise.resolve();
+  function serial(fn) { var p = syncChain.then(fn); syncChain = p.then(function () {}, function () {}); return p; }
+  var syncBusy = false;   /* a sync operation is running or queued, so the two buttons wait */
   function autoUpload() {
     if (!enabled() || !session() || (cfg.otpUrl && !devOk)) return;
     if (autoTimer) window.clearTimeout(autoTimer);
     autoTimer = window.setTimeout(async function () {
       autoTimer = null; autoState = '';
-      try { await upload(); } catch (e) {
+      try { await serial(function () { return upload(); }); } catch (e) {
         if (e && e.code === 'conflict') { autoState = 'conflict'; try { if (window.TabSharkInternals && window.TabSharkInternals.toast) window.TabSharkInternals.toast(t('The cloud copy is different. Open Account and press Download now, then choose Merge.'), true); } catch (x) { /* none */ } }
       }
       try { document.dispatchEvent(new window.CustomEvent('tabshark:synced')); } catch (e) { /* none */ }
@@ -758,6 +764,31 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   async function deleteAccount() {
     var s = session(); if (!s) throw fail('Sign in', 'nosession');
     var tk = await token();
+    /* Shared report links live on the Worker, not in the account documents, so deleting the account never
+       touched them: a person who deleted everything still had working links out there. Revoke them first,
+       and if that cannot be done, stop before anything is deleted so the account can still be cleaned up. */
+    if (cfg.otpUrl) {
+      var base = cfg.otpUrl.replace(/\/$/, ''), shRes, shJson = {};
+      try { shRes = await window.fetch(base + '/share/list', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: '{}' }); }
+      catch (e) { throw fail('No internet connection. Your account is still here; press Delete my account again when you are online.', 'offline'); }
+      /* 404 and 501 are the Worker without the share routes: there is nothing to revoke. */
+      if (shRes.status !== 404 && shRes.status !== 501) {
+        try { shJson = await shRes.json(); } catch (e) { shJson = {}; }
+        var items = (shRes.ok && shJson && shJson.ok && shJson.items) ? shJson.items : [];
+        for (var si = 0; si < items.length; si++) {
+          var rv, rj = {};
+          try { rv = await window.fetch(base + '/share/revoke', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify({ id: items[si].id }) }); }
+          catch (e) { throw fail('No internet connection. Your account is still here; press Delete my account again when you are online.', 'offline'); }
+          try { rj = await rv.json(); } catch (e) { rj = {}; }
+          /* 404 and 501 mean the route is not deployed. A bare 5xx means it is not answering at all: neither
+             is a refusal, so the deletion goes on. A refusal that says so (403, or ok:false) means the link
+             may still be live, and that stops the deletion before anything is deleted. */
+          if (rv.status === 404 || rv.status === 501) continue;
+          if (rv.status >= 500 && !(rj && rj.ok === false)) continue;
+          if (!rv.ok || (rj && rj.ok === false)) throw fail('Your shared report links could not be revoked, so the account was not deleted. Try again in a few minutes.', 'shares');
+        }
+      }
+    }
     var del = async function (p) {
       var res;
       try { res = await window.fetch(p, { method: 'DELETE', headers: { Authorization: 'Bearer ' + tk } }); }
@@ -1108,14 +1139,13 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     document.addEventListener('tabshark:synced', onSynced);
     /* Upload and download share the one cloud copy, so only one runs at a time: while either is in flight
        the other button, and any answer to the merge question, waits instead of racing it. */
-    var syncBusy = false;
     var syncOp = function (btn, fn, okText) {
       if (syncBusy) { msg(el, t('Please wait...'), true); return Promise.reject(fail('Please wait...', 'busy')); }
       syncBusy = true;
       var upB = el.querySelector('#xa-up2'), dnB = el.querySelector('#xa-down');
       if (upB) upB.disabled = true; if (dnB) dnB.disabled = true;
       var free = function () { syncBusy = false; if (upB && upB.isConnected) upB.disabled = false; if (dnB && dnB.isConnected) dnB.disabled = false; };
-      return run(el, btn, fn, okText).then(function (r) { free(); return r; }, function (e) { free(); throw e; });
+      return serial(function () { return run(el, btn, fn, okText); }).then(function (r) { free(); return r; }, function (e) { free(); throw e; });
     };
     el.querySelector('#xa-up2').addEventListener('click', function () { syncOp(el.querySelector('#xa-up2'), upload, 'Synced.').then(showLast, function () {}); });
     var finishDown = function (r) {
