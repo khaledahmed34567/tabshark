@@ -43,6 +43,7 @@
     'Jump through the list': 'القفز داخل القائمة',
     'This guide': 'هذا الدليل',
     'Close this guide': 'إغلاق هذا الدليل',
+    'Interfaces': 'الواجهات',
     'This file is incomplete: it stops in the middle of a record, so anything after that point is missing.': 'هذا الملف غير مكتمل: ينتهي في منتصف سجل، لذلك كل ما يأتي بعد هذه النقطة مفقود.',
     'Open a capture first. The filter bar, the packet list and the detail pane appear once a capture is loaded.': 'افتح ملف التقاط أولًا. يظهر شريط التصفية وقائمة الحزم ولوحة التفاصيل بعد تحميل الالتقاط.',
     'Four steps from file to bytes.': 'أربع خطوات من الملف إلى البايتات.',
