@@ -37,7 +37,12 @@
     return true;
   }
   /* ---- 2. saved captures ---- */
-  var all = function () { return tx('saved', 'readonly', function (s) { return s.getAll(); }).then(function (a) { return (a || []).sort(function (x, y) { return y.at - x.at; }); }, function () { return []; }); };
+  /* A record only counts as a saved capture when the bytes it claims are the bytes it holds. A write that was cut
+     short (a full disk, a tab closed mid-write) must never be listed as if it were complete, because opening it
+     would hand the parser a file that is not what the list promised. */
+  var whole = function (r) { return !!(r && r.raw && r.raw.byteLength && r.size && r.raw.byteLength === r.size && r.name); };
+  var all = function () { return tx('saved', 'readonly', function (s) { return s.getAll(); }).then(function (a) { return (a || []).filter(whole).sort(function (x, y) { return y.at - x.at; }); }, function () { return []; }); };
+  var isQuota = function (e) { var n = String((e && (e.name || e.code)) || e || ''); return /quota|space|storage/i.test(n); };
   async function save() {
     if (!has()) return { ok: false, error: 'empty' };
     var s = App.state, size = s.raw.byteLength; if (size > MAX_ONE) return { ok: false, error: 'big' };
@@ -45,10 +50,11 @@
     var dup = list.filter(function (x) { return x.name === s.name && x.size === size; })[0]; if (dup) return { ok: true, id: dup.id, dup: true };
     if (list.length >= MAX_ITEMS || total + size > MAX_TOTAL) return { ok: false, error: 'full' };
     var id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    await tx('saved', 'readwrite', function (st) { return st.put({ id: id, name: s.name, size: size, packets: s.packets.length, at: Date.now(), raw: s.raw }); });
+    try { await tx('saved', 'readwrite', function (st) { return st.put({ id: id, name: s.name, size: size, packets: s.packets.length, at: Date.now(), raw: s.raw }); }); }
+    catch (e) { /* the browser refused the write: the open capture is untouched, and the person is told why */ return { ok: false, error: isQuota(e) ? 'quota' : 'write' }; }
     return { ok: true, id: id };
   }
-  var openSaved = function (id) { return tx('saved', 'readonly', function (s) { return s.get(id); }).then(function (r) { if (!r) return false; return Ap.loadBuffer(r.raw, r.name).then(function () { return true; }); }); };
+  var openSaved = function (id) { return tx('saved', 'readonly', function (s) { return s.get(id); }).then(function (r) { if (!whole(r)) return false; return Ap.loadBuffer(r.raw, r.name).then(function () { return true; }); }); };
   var del = function (id) { return tx('saved', 'readwrite', function (s) { return s.delete(id); }); };
   window.TabSharkKeep = { beforeReload: stash, restore: restore, save: save, list: all, openSaved: openSaved, remove: del, limits: { items: MAX_ITEMS, total: MAX_TOTAL, one: MAX_ONE } };
 
@@ -102,7 +108,7 @@
   TB.addAR({ 'Saved captures': 'الملفات المحفوظة', 'Save this capture on this device': 'احفظ هذا الملف على هذا الجهاز', 'Saved on this device only. Nothing is uploaded.': 'يُحفظ على هذا الجهاز فقط. لا يُرفع شيء.',
     'Open': 'فتح', 'Delete': 'حذف', 'No saved captures yet.': 'لا توجد ملفات محفوظة بعد.', 'Saved.': 'تم الحفظ.', 'Already saved.': 'محفوظ مسبقًا.',
     'Storage is full. Delete a saved capture first.': 'المساحة ممتلئة. احذف ملفًا محفوظًا أولًا.', 'This capture is too large to save (over 100 MB).': 'الملف كبير جدًا للحفظ (أكبر من 100 ميغابايت).',
-    'packets': 'حزمة', 'Send to my other device': 'أرسل إلى جهازي الآخر', 'We emailed you a link. It works once, for 10 minutes. Open it on your other device and sign in with the same account.': 'أرسلنا لك رابطًا. يعمل مرة واحدة ولمدة 10 دقائق. افتحه على جهازك الآخر وسجّل الدخول بنفس الحساب.', 'Sign in first.': 'سجّل الدخول أولًا.', 'This capture is too large to send (over 14 MB).': 'الملف كبير جدًا للإرسال (أكبر من 14 ميغابايت).', 'Could not send. Try again later.': 'تعذر الإرسال. حاول لاحقًا.', 'You can send up to 5 files a day.': 'يمكنك إرسال حتى 5 ملفات يوميًا.', 'File received.': 'تم استلام الملف.', 'This link has expired or was already used.': 'انتهت صلاحية هذا الرابط أو سبق استخدامه.', 'The file is encrypted on this device. It is kept for 10 minutes, then deleted. Up to 14 MB.': 'يُشفَّر الملف على هذا الجهاز ويُحفظ 10 دقائق ثم يُحذف. حتى 14 ميغابايت.', 'Could not save on this device.': 'تعذر الحفظ على هذا الجهاز.' });
+    'packets': 'حزمة', 'Send to my other device': 'أرسل إلى جهازي الآخر', 'We emailed you a link. It works once, for 10 minutes. Open it on your other device and sign in with the same account.': 'أرسلنا لك رابطًا. يعمل مرة واحدة ولمدة 10 دقائق. افتحه على جهازك الآخر وسجّل الدخول بنفس الحساب.', 'Sign in first.': 'سجّل الدخول أولًا.', 'This capture is too large to send (over 14 MB).': 'الملف كبير جدًا للإرسال (أكبر من 14 ميغابايت).', 'Could not send. Try again later.': 'تعذر الإرسال. حاول لاحقًا.', 'You can send up to 5 files a day.': 'يمكنك إرسال حتى 5 ملفات يوميًا.', 'File received.': 'تم استلام الملف.', 'This link has expired or was already used.': 'انتهت صلاحية هذا الرابط أو سبق استخدامه.', 'The file is encrypted on this device. It is kept for 10 minutes, then deleted. Up to 14 MB.': 'يُشفَّر الملف على هذا الجهاز ويُحفظ 10 دقائق ثم يُحذف. حتى 14 ميغابايت.', 'Could not save on this device.': 'تعذر الحفظ على هذا الجهاز.', 'There is no room left on this device. Delete a saved capture, then save again.': 'لا توجد مساحة متبقية على هذا الجهاز. احذف ملفًا محفوظًا ثم احفظ مرة أخرى.', 'This saved capture is incomplete. Delete it and save the file again.': 'هذا الملف المحفوظ غير مكتمل. احذفه واحفظ الملف مرة أخرى.' });
   var fmt = function (n) { return TB.fmtBytes ? TB.fmtBytes(n) : Math.round(n / 1024) + ' KB'; };
   async function listHtml() {
     var l = await all();
@@ -116,10 +122,10 @@
     var b = e.target.closest && e.target.closest('[data-xkp]'); if (!b) return;
     var a = b.getAttribute('data-xkp'), id = b.getAttribute('data-id'), m = document.getElementById('xkp-msg'), say = function (s, ok) { if (m) { m.textContent = s; m.className = 'xmsg ' + (ok ? 'ok' : 'err'); } };
     try {
-      if (a === 'save') { var r = await save(); say(r.ok ? t(r.dup ? 'Already saved.' : 'Saved.') : t(r.error === 'big' ? 'This capture is too large to save (over 100 MB).' : r.error === 'full' ? 'Storage is full. Delete a saved capture first.' : 'Could not save on this device.'), r.ok); }
+      if (a === 'save') { var r = await save(); say(r.ok ? t(r.dup ? 'Already saved.' : 'Saved.') : t(r.error === 'big' ? 'This capture is too large to save (over 100 MB).' : r.error === 'quota' ? 'There is no room left on this device. Delete a saved capture, then save again.' : r.error === 'full' ? 'Storage is full. Delete a saved capture first.' : 'Could not save on this device.'), r.ok); }
       else if (a === 'send') { b.disabled = true; try { var r2 = await sendOther(); say(r2.ok ? t('We emailed you a link. It works once, for 10 minutes. Open it on your other device and sign in with the same account.') : t(r2.error === 'signin' ? 'Sign in first.' : r2.error === 'big' ? 'This capture is too large to send (over 14 MB).' : 'Could not send. Try again later.'), r2.ok); } catch (x) { say(t(x && x.code === 'rate' ? 'You can send up to 5 files a day.' : 'Could not send. Try again later.'), false); } b.disabled = false; return; }
       else if (a === 'del') await del(id);
-      else if (a === 'open') { await openSaved(id); document.querySelectorAll('.xdlg, .dialog').forEach(function (x) { if (x.classList.contains('xdlg')) x.remove(); }); return; }
+      else if (a === 'open') { var got = await openSaved(id); if (!got) { say(t('This saved capture is incomplete. Delete it and save the file again.'), false); return; } document.querySelectorAll('.xdlg, .dialog').forEach(function (x) { if (x.classList.contains('xdlg')) x.remove(); }); return; }
       var h = document.getElementById('xkp-list'); if (h) h.innerHTML = await listHtml();
     } catch (x) { say(t('Could not save on this device.'), false); }
   });
