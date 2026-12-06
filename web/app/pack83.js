@@ -76,10 +76,15 @@
 
   function switchTo(next, inPlace) {
     var v = norm(next) || (getLang() === 'ar' ? 'en' : 'ar');
-    persist(v);
-    if (v === 'ar') { applyArabic(); }
-    label();
-    if (inPlace) return;
+    var commit = function () { persist(v); if (v === 'ar') { applyArabic(); } label(); };
+    if (inPlace) { commit(); return; }
+    /* leaving the page is only safe once the open capture is stashed: the guard asks, and refuses to close it */
+    var I = window.TabSharkI18n;
+    if (I && I.safeReload) {
+      I.safeReload(function () { commit(); try { location.reload(); } catch (e) { } });
+      return;
+    }
+    commit();
     reloadSoon();
   }
 
