@@ -860,12 +860,49 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   /* Keyboard: Escape closes the account dialog, Tab stays inside it, and focus goes back to the button that opened it. */
   var xOpener = null, xKeys = false, xWatch = null;
   function xClose() { var d = $('xaccount'); if (d) d.remove(); }
+  /* While the dialog is open the rest of the page is inert: Tab cannot reach it, a click cannot reach it, and a
+     screen reader cannot wander into it. aria-modal is only a claim in the markup; inert is what makes it true,
+     and it holds even in a browser that never runs the keydown handler below. */
+  function xInert(on) {
+    var kids = document.body ? document.body.children : [];
+    for (var i = 0; i < kids.length; i++) {
+      var n = kids[i]; if (!n || n.id === 'xaccount') continue;
+      if (on) {
+        if (n.hasAttribute('data-xinert')) continue;
+        n.setAttribute('data-xinert', '1');
+        try { n.inert = true; } catch (e) { n.setAttribute('inert', ''); }
+        if (!n.hasAttribute('inert')) n.setAttribute('inert', '');
+      } else if (n.hasAttribute('data-xinert')) {
+        n.removeAttribute('data-xinert'); n.removeAttribute('inert');
+        try { n.inert = false; } catch (e) { /* none */ }
+      }
+    }
+  }
+  /* Which controls Tab can reach. A real page answers this from its layout; a DOM with no layout at all answers
+     every layout question with "nothing", so fall back to the hidden/display checks rather than deciding the
+     dialog has no controls and parking focus on its frame. */
+  function xHasLayout(d) { try { return !!(d.body && d.body.getClientRects && d.body.getClientRects().length); } catch (e) { return false; } }
+  function xFocusable(d) {
+    var laid = xHasLayout(d);
+    return [].slice.call(d.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')).filter(function (n) {
+      if (n.disabled || n.getAttribute('tabindex') === '-1') return false;
+      if (n.type === 'hidden' || n.hidden || (n.closest && n.closest('[hidden]'))) return false;
+      var cs = null; try { cs = window.getComputedStyle(n); } catch (e) { cs = null; }
+      if (cs && (cs.display === 'none' || cs.visibility === 'hidden')) return false;
+      if (!laid) return true;
+      /* A real page answers the rest with boxes: a control inside a display:none subtree has no rects.
+         offsetParent is NOT usable here. The dialog sits in a position:fixed container, and Chrome reports
+         offsetParent null for every statically placed child of one, which left the whole dialog with a single
+         Tab stop (the absolutely positioned Close button) and Tab going nowhere. */
+      return !!(n.getClientRects && n.getClientRects().length);
+    });
+  }
   function xOnKey(e) {
     var d = $('xaccount'); if (!d) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); xClose(); return; }
     if (e.key !== 'Tab') return;
     e.stopImmediatePropagation();
-    var f = [].slice.call(d.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')).filter(function (n) { return !n.disabled && n.getAttribute('tabindex') !== '-1' && n.offsetParent !== null; });
+    var f = xFocusable(d);
     var box = d.querySelector('.xdialog');
     if (!f.length) { e.preventDefault(); if (box) box.focus(); return; }
     var first = f[0], last = f[f.length - 1], a = document.activeElement;
@@ -875,6 +912,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   }
   function xRestore() {
     if ($('xaccount')) return;
+    xInert(false);
     var o = xOpener; xOpener = null;
     if (xKeys) { window.removeEventListener('keydown', xOnKey, true); xKeys = false; }
     if (xWatch) { xWatch.disconnect(); xWatch = null; }
@@ -922,6 +960,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
       '<h2 class="xtitle">' + esc(t('Account')) + '</h2>' + body + '</div>';
     el.addEventListener('click', function (e) { if (e.target.closest('[data-xclose]')) el.remove(); });
     document.body.appendChild(el);
+    xInert(true);
     pwEyes(el);
     var bx = el.querySelector('.xdialog'); if (bx) { bx.setAttribute('tabindex', '-1'); bx.style.outline = 'none'; }
     if (!xKeys) { window.addEventListener('keydown', xOnKey, true); xKeys = true; }
