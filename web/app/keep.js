@@ -65,6 +65,9 @@
      Before that happens the page has to warn, and when it comes back it has to say the parse did not finish
      instead of showing an empty workspace as if nothing had ever been opened. */
   var PKEY = 'tabshark.parse.open', PBUSY = false;
+  /* The record of a running parse belongs to this tab, not to the browser. In localStorage a second tab would
+     read it and claim a parse was lost when nothing was lost, which teaches people to ignore the notice. */
+  var pstore = (function () { try { var s = window.sessionStorage; s.setItem('tabshark.probe', '1'); s.removeItem('tabshark.probe'); return s; } catch (e) { return null; } })();
   var PTXT = {
     en: { warn: 'A capture is still being parsed. If you leave now the parse stops and you will have to open the file again.',
           back: 'The last capture did not finish parsing, so nothing was kept. Open the file again.',
@@ -84,14 +87,14 @@
   function parseBegin(name) {
     PBUSY = true; PCANCEL = false;
     try { parseUI(name); } catch (e) { /* none */ }
-    try { localStorage.setItem(PKEY, JSON.stringify({ name: String(name || ''), at: Date.now() })); } catch (e) { /* none */ }
+    try { if (pstore) pstore.setItem(PKEY, JSON.stringify({ name: String(name || ''), at: Date.now() })); } catch (e) { /* none */ }
     try { window.addEventListener('beforeunload', onLeave); } catch (e) { /* none */ }
     try { document.documentElement.setAttribute('data-parsing', '1'); } catch (e) { /* none */ }
   }
   function parseEnd() {
     PBUSY = false;
     try { parseUIEnd(); } catch (e) { /* none */ }
-    try { localStorage.removeItem(PKEY); } catch (e) { /* none */ }
+    try { if (pstore) pstore.removeItem(PKEY); } catch (e) { /* none */ }
     try { window.removeEventListener('beforeunload', onLeave); } catch (e) { /* none */ }
     try { document.documentElement.removeAttribute('data-parsing'); } catch (e) { /* none */ }
   }
@@ -159,9 +162,9 @@
   /* back on the page after a parse was cut off: say so, and name the file when the record still has it */
   function noticeBack() {
     var rec = null;
-    try { rec = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) { rec = null; }
+    try { rec = JSON.parse((pstore && pstore.getItem(PKEY)) || 'null'); } catch (e) { rec = null; }
     if (!rec) return;
-    try { localStorage.removeItem(PKEY); } catch (e) { /* none */ }
+    try { if (pstore) pstore.removeItem(PKEY); } catch (e) { /* none */ }
     var ar = plang() === 'ar', msg = PTXT[ar ? 'ar' : 'en'].back;
     if (rec.name) msg = (ar ? '«' + rec.name + '»: ' : rec.name + ': ') + msg;
     say(msg, ar).id = 'ts-parseback';
