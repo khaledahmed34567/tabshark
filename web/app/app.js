@@ -2467,6 +2467,10 @@
 
   /* ----------------------------- file loading ---------------------------- */
   const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
+  /* A parse of a very large capture runs in chunks between frames. Each load takes a number, and a cancel
+     bumps the number, so the loop can stop at the next chunk instead of running to the end of a file the
+     person has already given up on. */
+  let parseSeq = 0;
 
   async function loadFile(file) {
     if (!file) return;
@@ -2487,12 +2491,15 @@
   }
 
   async function loadBuffer(buf, name) {
+    const seq = ++parseSeq;
+    const stale = () => seq !== parseSeq;
     progress(0.02);
     await nextFrame();
+    if (stale()) { progress(null); return false; }
     let cap;
     try { cap = TS.readCapture(buf); }
-    catch (e) { progress(null); toast(e.message, true); return; }
-    if (!cap.packets.length) { progress(null); toast('This capture contains no packets.', true); return; }
+    catch (e) { progress(null); toast(e.message, true); return false; }
+    if (!cap.packets.length) { progress(null); toast('This capture contains no packets.', true); return false; }
 
     const ft = new TS.FlowTracker(), pk = cap.packets, first = pk[0];
     for (let i = 0; i < pk.length; i++) {
@@ -2500,7 +2507,12 @@
       p.rel_t = (p.sec - first.sec) + (p.nsec - first.nsec) / 1e9;
       p.m = TS.dissect(p, false).m;
       ft.process(p);
-      if (i % 1500 === 1499) { progress(0.05 + 0.9 * (i / pk.length)); await nextFrame(); }
+      if (i % 1500 === 1499) {
+        if (stale()) { progress(null); return false; }
+        progress(0.05 + 0.9 * (i / pk.length));
+        await nextFrame();
+        if (stale()) { progress(null); return false; }
+      }
     }
     /* ARP carries no authentication at all. When two different hardware addresses claim the same
        IP inside one capture, the later claim is either a duplicate address on the wire or someone
@@ -2529,6 +2541,7 @@
     setTimeout(() => progress(null), 250);
     cap.warnings.forEach((w) => toast(w, true));
     plist.focus({ preventScroll: true });
+    return true;
   }
 
   function closeCapture() {
@@ -3232,7 +3245,9 @@
     if (e.key === '?' ) openModal();
   });
 
-  window.TabSharkApp = { loadBuffer: loadBuffer, loadSample: loadSample, closeCapture: closeCapture };
+  /* cancelParse stops a parse at its next chunk: the workspace is left exactly as it was, and nothing
+     half-parsed is ever shown as if it were a capture. */
+  window.TabSharkApp = { loadBuffer: loadBuffer, loadSample: loadSample, closeCapture: closeCapture, cancelParse: function () { parseSeq++; } };
   showStep(0);
   renderChips();
 })();
