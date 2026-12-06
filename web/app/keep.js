@@ -68,10 +68,12 @@
   var PTXT = {
     en: { warn: 'A capture is still being parsed. If you leave now the parse stops and you will have to open the file again.',
           back: 'The last capture did not finish parsing, so nothing was kept. Open the file again.',
-          cancel: 'Parsing stopped. Nothing was opened.' },
+          cancel: 'Parsing stopped. Nothing was opened.',
+          nofilter: 'Open a capture first. The filter bar appears here once a capture is loaded.' },
     ar: { warn: 'ما زال تحليل الالتقاط جاريًا. إذا غادرت الآن سيتوقف التحليل وستحتاج إلى فتح الملف مرة أخرى.',
           back: 'لم يكتمل تحليل آخر التقاط، لذلك لم يُحفظ شيء. افتح الملف مرة أخرى.',
-          cancel: 'أُلغي التحليل. لم يُفتح شيء.' }
+          cancel: 'أُلغي التحليل. لم يُفتح شيء.',
+          nofilter: 'افتح ملف التقاط أولًا، ثم يظهر شريط التصفية هنا.' }
   };
   function plang() { try { return (document.documentElement.lang === 'ar' || document.documentElement.dir === 'rtl') ? 'ar' : 'en'; } catch (e) { return 'en'; } }
   function onLeave(e) {
@@ -165,6 +167,43 @@
     say(msg, ar).id = 'ts-parseback';
   }
   try { setTimeout(noticeBack, 400); } catch (e) { /* none */ }
+
+  /* ---- 5. deep links ---- */
+  /* #filters, #account and #devices open the thing they name instead of dropping the person at the top of the
+     page. Anything else is left alone, including the #/x/ share links, which have their own handler. */
+  function goHash() {
+    var h = String(location.hash || '').replace(/^#\/?/, '').toLowerCase();
+    if (h !== 'filters' && h !== 'account' && h !== 'devices') return;
+    if (h === 'filters') {
+      var f = document.getElementById('filter'), bar = document.getElementById('filterbar');
+      /* with no capture open the filter bar is hidden, so there is nothing to put a cursor in: say that
+         instead of landing the person on a page that looks like nothing happened */
+      if (!f || (bar && bar.hidden)) {
+        var ar = plang() === 'ar';
+        try { say(PTXT[ar ? 'ar' : 'en'].nofilter, ar).id = 'ts-nofilter'; } catch (e) { /* none */ }
+        return;
+      }
+      try { f.scrollIntoView({ block: 'center' }); } catch (e) { /* none */ }
+      try { f.focus({ preventScroll: true }); } catch (e) { /* none */ }
+      return;
+    }
+    var A = window.TabSharkAccount;
+    if (!A || typeof A.show !== 'function') return;
+    try { A.show(); } catch (e) { return; }
+    if (h !== 'devices') return;
+    setTimeout(function () {
+      var d = document.getElementById('xa-devs');
+      if (!d) return;
+      try { d.scrollIntoView({ block: 'center' }); } catch (e) { /* none */ }
+      d.setAttribute('tabindex', '-1');
+      try { d.focus({ preventScroll: true }); } catch (e) { /* none */ }
+      var was = d.style.outline;
+      d.style.outline = '2px solid #7a6cff';
+      setTimeout(function () { d.style.outline = was; }, 1600);
+    }, 280);
+  }
+  try { window.addEventListener('hashchange', goHash); } catch (e) { /* none */ }
+  try { setTimeout(goHash, 320); } catch (e) { /* none */ }
 
   /* ---- 3. send to my other device: encrypted here, kept 10 minutes on the Worker, opened once by the same account ---- */
   var XMAX = 14 * 1048576, A = function () { return window.TabSharkAccount; };
