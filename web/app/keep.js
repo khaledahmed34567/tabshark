@@ -67,9 +67,11 @@
   var PKEY = 'tabshark.parse.open', PBUSY = false;
   var PTXT = {
     en: { warn: 'A capture is still being parsed. If you leave now the parse stops and you will have to open the file again.',
-          back: 'The last capture did not finish parsing, so nothing was kept. Open the file again.' },
+          back: 'The last capture did not finish parsing, so nothing was kept. Open the file again.',
+          cancel: 'Parsing stopped. Nothing was opened.' },
     ar: { warn: 'ما زال تحليل الالتقاط جاريًا. إذا غادرت الآن سيتوقف التحليل وستحتاج إلى فتح الملف مرة أخرى.',
-          back: 'لم يكتمل تحليل آخر التقاط، لذلك لم يُحفظ شيء. افتح الملف مرة أخرى.' }
+          back: 'لم يكتمل تحليل آخر التقاط، لذلك لم يُحفظ شيء. افتح الملف مرة أخرى.',
+          cancel: 'أُلغي التحليل. لم يُفتح شيء.' }
   };
   function plang() { try { return (document.documentElement.lang === 'ar' || document.documentElement.dir === 'rtl') ? 'ar' : 'en'; } catch (e) { return 'en'; } }
   function onLeave(e) {
@@ -78,13 +80,15 @@
     return msg;
   }
   function parseBegin(name) {
-    PBUSY = true;
+    PBUSY = true; PCANCEL = false;
+    try { parseUI(name); } catch (e) { /* none */ }
     try { localStorage.setItem(PKEY, JSON.stringify({ name: String(name || ''), at: Date.now() })); } catch (e) { /* none */ }
     try { window.addEventListener('beforeunload', onLeave); } catch (e) { /* none */ }
     try { document.documentElement.setAttribute('data-parsing', '1'); } catch (e) { /* none */ }
   }
   function parseEnd() {
     PBUSY = false;
+    try { parseUIEnd(); } catch (e) { /* none */ }
     try { localStorage.removeItem(PKEY); } catch (e) { /* none */ }
     try { window.removeEventListener('beforeunload', onLeave); } catch (e) { /* none */ }
     try { document.documentElement.removeAttribute('data-parsing'); } catch (e) { /* none */ }
@@ -96,20 +100,16 @@
       var done = false, end = function () { if (!done) { done = true; parseEnd(); } };
       var p;
       try { p = origLoad.apply(Ap, arguments); } catch (e) { end(); throw e; }
-      return Promise.resolve(p).then(function (v) { end(); return v; }, function (e) { end(); throw e; });
+      return Promise.resolve(p).then(function (v) {
+        end();
+        if (v === false && PCANCEL) { PCANCEL = false; try { say(PTXT[plang() === 'ar' ? 'ar' : 'en'].cancel, plang() === 'ar').id = 'ts-parsecancel'; } catch (e) { /* none */ } }
+        return v;
+      }, function (e) { end(); throw e; });
     };
     Ap.__parseGuard = true;
   }
-  /* back on the page after a parse was cut off: say so, and name the file when the record still has it */
-  function noticeBack() {
-    var rec = null;
-    try { rec = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) { rec = null; }
-    if (!rec) return;
-    try { localStorage.removeItem(PKEY); } catch (e) { /* none */ }
-    var ar = plang() === 'ar', msg = PTXT[ar ? 'ar' : 'en'].back;
-    if (rec.name) msg = (ar ? '«' + rec.name + '»: ' : rec.name + ': ') + msg;
+  function say(msg, ar) {
     var bar = document.createElement('div');
-    bar.id = 'ts-parseback';
     bar.setAttribute('role', 'status');
     bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:2147482000;max-width:min(680px,92vw);background:#3a2a2a;color:#ffd9d9;border:1px solid #7a4a4a;border-radius:10px;padding:10px 14px;font:14px/1.5 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35);display:flex;gap:12px;align-items:flex-start';
     var txt = document.createElement('div');
@@ -121,6 +121,48 @@
     x.onclick = function () { try { bar.remove(); } catch (e) { /* none */ } };
     bar.appendChild(txt); bar.appendChild(x);
     try { document.body.appendChild(bar); } catch (e) { /* none */ }
+    return bar;
+  }
+
+  /* the bar that says a parse is running and offers to stop it, so a huge capture is never a page that
+     looks frozen and cannot be called off */
+  var PUI = null, PTICK = null, PCANCEL = false;
+  function pctNow() { try { var f = document.getElementById('progress-fill'); return (f && f.style.width) || '0%'; } catch (e) { return '0%'; } }
+  function parseUI(name) {
+    if (PUI) return;
+    var ar = plang() === 'ar';
+    PUI = document.createElement('div');
+    PUI.id = 'ts-parse-ui';
+    PUI.setAttribute('role', 'status');
+    PUI.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:2147482000;display:flex;gap:12px;align-items:center;background:#262335;color:#e8e6f0;border:1px solid #4a4560;border-radius:10px;padding:8px 12px;font:13px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.4)';
+    var sp = document.createElement('span');
+    sp.id = 'ts-parse-txt';
+    sp.setAttribute('dir', ar ? 'rtl' : 'ltr');
+    sp.textContent = (ar ? 'جارٍ تحليل ' : 'Parsing ') + (name || '') + ' — ' + pctNow();
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn ghost sm';
+    b.textContent = ar ? 'إلغاء' : 'Cancel';
+    b.onclick = function () { PCANCEL = true; try { if (Ap.cancelParse) Ap.cancelParse(); } catch (e) { /* none */ } };
+    PUI.appendChild(sp); PUI.appendChild(b);
+    try { document.body.appendChild(PUI); } catch (e) { /* none */ }
+    PTICK = setInterval(function () {
+      try { var el = document.getElementById('ts-parse-txt'); if (el) el.textContent = (ar ? 'جارٍ تحليل ' : 'Parsing ') + (name || '') + ' — ' + pctNow(); } catch (e) { /* none */ }
+    }, 150);
+  }
+  function parseUIEnd() {
+    if (PTICK) { clearInterval(PTICK); PTICK = null; }
+    if (PUI) { try { PUI.remove(); } catch (e) { /* none */ } PUI = null; }
+  }
+
+  /* back on the page after a parse was cut off: say so, and name the file when the record still has it */
+  function noticeBack() {
+    var rec = null;
+    try { rec = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) { rec = null; }
+    if (!rec) return;
+    try { localStorage.removeItem(PKEY); } catch (e) { /* none */ }
+    var ar = plang() === 'ar', msg = PTXT[ar ? 'ar' : 'en'].back;
+    if (rec.name) msg = (ar ? '«' + rec.name + '»: ' : rec.name + ': ') + msg;
+    say(msg, ar).id = 'ts-parseback';
   }
   try { setTimeout(noticeBack, 400); } catch (e) { /* none */ }
 
