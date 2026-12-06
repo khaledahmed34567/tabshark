@@ -58,6 +58,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     'Sign-in record': 'سجل تسجيل الدخول', 'Devices': 'الأجهزة', 'Account events': 'أحداث الحساب', 'Support messages': 'رسائل الدعم', 'Shared reports': 'التقارير المشاركة', 'Not in this file': 'غير موجود في هذا الملف',
     'Saved filters': 'الفلاتر المحفوظة', 'Language': 'اللغة', 'created': 'أُنشئ', 'expires': 'ينتهي', 'recipients': 'المستلمون',
     'This file lists what the service holds for this account. Packet captures are never sent to the service, so none are in it.': 'يعرض هذا الملف ما تحتفظ به الخدمة لهذا الحساب. ملفات التقاط الحزم لا تُرسل إلى الخدمة أبداً، لذلك لا يوجد منها شيء هنا.',
+    'A shared report is stored on the service, not on this device: anyone who has its link can open it until it expires or you delete your account, which revokes every link.': 'التقرير المشارك محفوظ على الخدمة وليس على هذا الجهاز: أي شخص يملك رابطه يستطيع فتحه حتى ينتهي أجله أو تحذف حسابك، وحذف الحساب يلغي كل الروابط.',
     'The service also keeps a security log (type of event, time, shortened network address) and copies of contact-form messages for the team. Only the service can read those, so they are not in this file.': 'تحتفظ الخدمة أيضاً بسجل أمان (نوع الحدث والوقت وعنوان شبكة مختصر) ونسخ من رسائل نموذج التواصل للفريق. الخدمة فقط تستطيع قراءتها، لذلك ليست في هذا الملف.',
     'Copy email address': 'نسخ عنوان البريد الإلكتروني', 'Email address copied': 'تم نسخ عنوان البريد الإلكتروني',
     'Data downloaded: {file}': 'تم تنزيل البيانات: {file}', 'Could not read: {list}. Those parts are marked in the file.': 'تعذّرت قراءة: {list}. الأجزاء غير المقروءة محدَّدة في الملف.',
@@ -633,7 +634,9 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
       sup.forEach(function (x) { out.push('  -'); kv(x).forEach(function (l) { out.push('  ' + l); }); });
     });
     await part('Shared reports', async function () {
-      if (!cfg.otpUrl) { out.push('  ' + t('Nothing saved.')); return; }
+      /* Without the share service there is no way to ask, so the file must not claim there are no shared
+         links: the section is marked unreadable and counted, the same way the other sections do it. */
+      if (!cfg.otpUrl) throw fail('Could not be read.', 'noservice');
       var sh = await window.fetch(cfg.otpUrl.replace(/\/$/, '') + '/share/list', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await token() }, body: '{}' });
       var sj = await sh.json(); if (!sh.ok || !sj.ok) throw new Error('x');
       if (!(sj.items || []).length) { out.push('  ' + t('Nothing saved.')); return; }
@@ -641,6 +644,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     });
     hr('Not in this file');
     out.push('  ' + t('The service also keeps a security log (type of event, time, shortened network address) and copies of contact-form messages for the team. Only the service can read those, so they are not in this file.'));
+    out.push('  ' + t('A shared report is stored on the service, not on this device: anyone who has its link can open it until it expires or you delete your account, which revokes every link.'));
     if (res.missing.length) out.splice(4, 0, '', t('Some parts could not be read') + ': ' + res.missing.join(', ') + '. ' + t('Try again with a connection.'));
     return out.join('\n') + '\n';
   }
