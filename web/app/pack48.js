@@ -40,10 +40,11 @@
   /* Plain HTTP sends everything readable: the name of the site, the page, and anything typed in.
      This lists every unencrypted request so you can see what anyone on the path could read. */
   T.plainhttp = function (P) {
-    var st = {}, order = [], nAll = 0;
+    var st = {}, order = [], nAll = 0, repeats = 0;
     P.forEach(function (p, i) {
       var m = p.m || {};
       if (!m.method) return;
+      if (m.retrans) { repeats++; return; } /* the same request again, not another request */
       var h = m.host || m.ipDst || '?';
       var r = st[h];
       if (!r) { r = st[h] = { h: h, n: 0, meth: {}, first: p.no, idx: i }; order.push(h); }
@@ -55,7 +56,7 @@
       rows: rows.slice(0, 20).map(function (r) {
         return { c: [r.h, r.n, Object.keys(r.meth).join(' '), '#' + r.first], idx: r.idx, no: r.first };
       }),
-      sum: [['Sites contacted over plain HTTP', rows.length], ['Unencrypted requests', nAll], ['Busiest', rows.length ? rows[0].h : '-']],
+      sum: [['Sites contacted over plain HTTP', rows.length], ['Unencrypted requests', nAll], ['Busiest', rows.length ? rows[0].h : '-']].concat(repeats ? [['Repeated (not counted)', repeats]] : []),
       emptyNote: 'No plain HTTP in this capture. Everything visible here went over TLS.'
     };
   };
@@ -147,7 +148,7 @@
       'Plain HTTP sends everything readable: the name of the site, the page, and anything typed in. This lists every unencrypted request so you can see what anyone on the path could read.',
       'بروتوكول HTTP المكشوف يرسل كل شيء مقروءاً: اسم الموقع والصفحة وأي شيء كُتب فيها. هذا يسرد كل طلب غير مشفر لترى ما يمكن لأي أحد على الطريق قراءته.',
       { 'Site': 'الموقع', 'Requests': 'الطلبات', 'Methods': 'الطرق', 'First': 'الأول',
-        'Sites contacted over plain HTTP': 'مواقع عبر HTTP مكشوف', 'Unencrypted requests': 'طلبات غير مشفرة', 'Busiest': 'الأنشط',
+        'Sites contacted over plain HTTP': 'مواقع عبر HTTP مكشوف', 'Unencrypted requests': 'طلبات غير مشفرة', 'Busiest': 'الأنشط', 'Repeated (not counted)': 'مكررة (لم تُحسب)',
         'No plain HTTP in this capture. Everything visible here went over TLS.': 'لا يوجد HTTP مكشوف في هذا الالتقاط. كل ما هنا مرّ عبر TLS.' }],
     ['sninodns', 'TLS names never looked up', 'أسماء TLS لم يُبحث عنها',
       ['Name', 'Addresses', 'Connections', 'First'],
