@@ -113,7 +113,7 @@
 
   /* ----------------------------- statistics ------------------------------- */
   function stats(packets) {
-    var byProto = {}, conv = {}, bytes = 0, prob = { retrans: 0, reset: 0, other: 0 }, dns = {}, http = {}, sni = {};
+    var byProto = {}, conv = {}, bytes = 0, prob = { retrans: 0, reset: 0, other: 0 }, dns = {}, http = {}, sni = {}, httpRepeats = 0;
     var bump = function (o, k) { o[k] = (o[k] || 0) + 1; };
     packets.forEach(function (p) {
       var m = p.m, k = m.proto || 'Other';
@@ -127,7 +127,9 @@
         v.packets++; v.bytes += p.origLen;
       }
       (m.dnsNames || []).forEach(function (n) { if (n) bump(dns, n); });
-      if (m.method && m.host) bump(http, m.host);
+      /* The same request seen twice is one request; the repeat is already counted as a problem below. */
+      if (m.method && m.retrans) httpRepeats++;
+      else if (m.method && m.host) bump(http, m.host);
       if (m.sni) bump(sni, m.sni);
       if (m.error) {
         if (m.retrans) prob.retrans++; else if (m.errKind === 'TCP Reset') prob.reset++; else prob.other++;
@@ -139,7 +141,7 @@
       .sort(function (x, y) { return y.bytes - x.bytes || (x.name < y.name ? -1 : 1); }).slice(0, 8);
     var dur = packets.length ? packets[packets.length - 1].rel_t - packets[0].rel_t : 0;
     var list = function (o) { return Object.keys(o).map(function (k) { return { name: k, count: o[k] }; }).sort(function (x, y) { return y.count - x.count || (x.name < y.name ? -1 : 1); }).slice(0, 10); };
-    return { hosts: { dns: list(dns), http: list(http), sni: list(sni) }, packets: packets.length, bytes: bytes, duration: dur, protos: protos, top: top, problems: prob };
+    return { hosts: { dns: list(dns), http: list(http), sni: list(sni) }, httpRepeats: httpRepeats, packets: packets.length, bytes: bytes, duration: dur, protos: protos, top: top, problems: prob };
   }
 
   /* ---------------------------- stream follow ----------------------------- */
@@ -295,6 +297,7 @@
     if (s.top.length) L.push('Top conversation: ' + s.top[0].name + ' (' + s.top[0].packets + ' packets, ' + s.top[0].bytes + ' bytes)');
     var pr = s.problems;
     L.push('Problems: ' + pr.retrans + ' retransmissions, ' + pr.reset + ' resets, ' + pr.other + ' other');
+    if (s.httpRepeats) L.push('Repeated HTTP requests not counted: ' + s.httpRepeats);
     ['dns', 'http', 'sni'].forEach(function (k) {
       if (s.hosts[k].length) L.push({ dns: 'DNS names', http: 'HTTP hosts', sni: 'TLS server names' }[k] + ': ' + s.hosts[k].map(function (h) { return h.name + ' (' + h.count + ')'; }).join(', '));
     });
