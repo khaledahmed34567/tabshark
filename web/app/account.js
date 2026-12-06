@@ -33,7 +33,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     'Send verification email': 'إرسال رسالة التفعيل', 'Check again': 'تحقق مرة أخرى',
     'Verification email sent. Open the link in it, then press Check again.': 'تم إرسال رسالة التفعيل. افتح الرابط فيها ثم اضغط تحقق مرة أخرى.',
     'Sync saved filters and language': 'مزامنة الفلاتر المحفوظة واللغة', 'Upload now': 'رفع الآن', 'Download now': 'تنزيل الآن',
-    'Synced.': 'تمت المزامنة.', 'Nothing saved in the cloud yet.': 'لا يوجد شيء محفوظ في السحابة بعد.',
+    'Synced.': 'تمت المزامنة.', 'Synced. The cloud has no filters saved.': 'تمت المزامنة. لا توجد فلاتر محفوظة في السحابة.', 'Synced. 1 filter is now on this device.': 'تمت المزامنة. فلتر واحد الآن على هذا الجهاز.', 'Synced. {n} filters are now on this device.': 'تمت المزامنة. {n} فلاتر الآن على هذا الجهاز.', 'Nothing saved in the cloud yet.': 'لا يوجد شيء محفوظ في السحابة بعد.',
     'Current password': 'كلمة المرور الحالية', 'Confirm new password': 'تأكيد كلمة المرور الجديدة', 'The two passwords do not match.': 'كلمتا المرور غير متطابقتين.', 'Send me a code': 'أرسل لي رمزاً', 'Enter your current password first.': 'اكتب كلمة المرور الحالية أولاً.',
     'Choose a different password from the current one.': 'اختر كلمة مرور مختلفة عن الحالية.',
     'Password changed. Sign in again with the new password. On your other devices you may be asked to sign in again too.': 'تم تغيير كلمة المرور. سجّل الدخول مجدداً بكلمة المرور الجديدة. وقد يُطلب منك تسجيل الدخول مجدداً على أجهزتك الأخرى أيضاً.',
@@ -512,6 +512,13 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     if (n === 2) return two;
     if (n >= 3 && n <= 10) return few.replace('{n}', isoNum(n));
     return many.replace('{n}', isoNum(n));
+  }
+  /* What a download did, in a sentence that says how much arrived. Arabic has its own one/two/few/many forms
+     and the number is isolated, like the rest of the Arabic counts in this file. */
+  function downCount(n) {
+    if (!n) return t('Synced. The cloud has no filters saved.');
+    if (lang() === 'ar') return t('Synced.') + ' ' + arCount(n, 'فلتر واحد الآن على هذا الجهاز.', 'فلتران الآن على هذا الجهاز.', '{n} فلاتر الآن على هذا الجهاز.', '{n} فلتراً الآن على هذا الجهاز.');
+    return n === 1 ? t('Synced. 1 filter is now on this device.') : t('Synced. {n} filters are now on this device.').replace('{n}', n);
   }
   function agoText(n, unit) {
     if (lang() === 'ar') {
@@ -1090,10 +1097,11 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     el.querySelector('#xa-up2').addEventListener('click', function () { run(el, el.querySelector('#xa-up2'), upload, 'Synced.').then(showLast, function () {}); });
     var finishDown = function (r) {
       if (!r) { msg(el, t('Nothing saved in the cloud yet.'), false); return; }
+      var n = (r.filters || []).length;
       if (r.merged) {
-        var txt = r.dropped ? (r.dropped === 1 ? t('Merged. {n} filter was left out because only 30 can be saved.') : t('Merged. {n} filters were left out because only 30 can be saved.')).replace('{n}', String(r.dropped)) : t('Merged.');
+        var txt = r.dropped ? (r.dropped === 1 ? t('Merged. {n} filter was left out because only 30 can be saved.') : t('Merged. {n} filters were left out because only 30 can be saved.')).replace('{n}', r.dropped) : t('Merged.');
         msg(el, txt, !r.dropped);
-      } else msg(el, t('Synced.'), true);
+      } else msg(el, downCount(n), true);
       showLast();
     };
     var askRow = function () { var o = el.querySelector('#xa-ask'); if (o) o.remove(); };
