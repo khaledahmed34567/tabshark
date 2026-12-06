@@ -33,19 +33,23 @@
     return { rows: rows.map(function (h) { return { c: [h.n, h.pk, h.b], idx: h.idx, no: h.no }; }), sum: [['Names with no lookup', order.length]], emptyNote: 'Every name in this capture was also looked up through DNS.' };
   };
   T.unansweredrequests = function (P) {
-    var H = {}, order = [];
+    var H = {}, order = [], repeats = 0;
     P.forEach(function (p, i) {
       var m = p.m || {}, n = m.host ? String(m.host).replace(/:\d+$/, '').toLowerCase() : (m.ipDst || '');
       if (!n) return;
       var req = !!m.method, res = typeof m.status === 'number';
       if (!req && !res) return;
       var h = H[n]; if (!h) { h = H[n] = { n: n, req: 0, res: 0, idx: i, no: p.no }; order.push(n); }
-      if (req) h.req++; else h.res++;
+      /* A retransmitted request is the same request again: counting it asks the server a second time
+         for an answer it only has to give once, which shows up as a request that went unanswered. */
+      if (req) { if (m.retrans) { repeats++; } else h.req++; } else h.res++;
     });
     var rows = order.map(function (k) { return H[k]; }).filter(function (h) { return h.req > 0; })
       .map(function (h) { h.miss = Math.max(0, h.req - h.res); return h; })
       .sort(function (a, b) { return b.miss - a.miss || b.req - a.req; }).slice(0, 15);
-    return { rows: rows.map(function (h) { return { c: [h.n, h.req, h.res, h.miss], idx: h.idx, no: h.no }; }), sum: [['Servers asked', rows.length]], emptyNote: 'No HTTP requests in this capture.' };
+    return { rows: rows.map(function (h) { return { c: [h.n, h.req, h.res, h.miss], idx: h.idx, no: h.no }; }),
+      sum: [['Servers asked', rows.length]].concat(repeats ? [['Repeated (not counted)', repeats]] : []),
+      emptyNote: 'No HTTP requests in this capture.' };
   };
   T.encryptionhosts = function (P) {
     var H = {}, order = [];
@@ -63,7 +67,7 @@
   var KIT = window.TabSharkKit; if (!KIT || !window.TabSharkToolbox) return;
   var D = [
     ['nodnsnames', 'Names used without a DNS lookup', 'أسماء استُخدمت بدون استعلام DNS', ['Name', 'Packets', 'Bytes'], 'Names that appear in TLS or HTTP but were never looked up in DNS during the capture. A hardcoded address, a cache or a DNS method this app cannot see looks like this.', 'أسماء تظهر في TLS أو HTTP ولم يُبحث عنها في DNS خلال الالتقاط. العنوان المكتوب مسبقاً أو الذاكرة المؤقتة أو طريقة DNS لا يراها التطبيق تبدو هكذا.', { 'Name': 'الاسم', 'Packets': 'الحزم', 'Bytes': 'البايتات', 'Names with no lookup': 'أسماء بدون استعلام', 'Every name in this capture was also looked up through DNS.': 'كل اسم في هذا الالتقاط تم البحث عنه في DNS أيضاً.' }],
-    ['unansweredrequests', 'Requests that got no answer', 'طلبات بلا رد', ['Server', 'Requests', 'Responses', 'Missing'], 'HTTP requests per server compared with the responses seen. A gap means a request was sent and no answer was captured.', 'طلبات HTTP لكل خادم مقارنة بالردود الظاهرة. الفرق يعني أن طلباً أُرسل ولم يُلتقط له رد.', { 'Server': 'الخادم', 'Requests': 'الطلبات', 'Responses': 'الردود', 'Missing': 'ناقص', 'Servers asked': 'خوادم سُئلت', 'No HTTP requests in this capture.': 'لا توجد طلبات HTTP في هذا الالتقاط.' }],
+    ['unansweredrequests', 'Requests that got no answer', 'طلبات بلا رد', ['Server', 'Requests', 'Responses', 'Missing'], 'HTTP requests per server compared with the responses seen. A gap means a request was sent and no answer was captured.', 'طلبات HTTP لكل خادم مقارنة بالردود الظاهرة. الفرق يعني أن طلباً أُرسل ولم يُلتقط له رد.', { 'Server': 'الخادم', 'Requests': 'الطلبات', 'Responses': 'الردود', 'Missing': 'ناقص', 'Servers asked': 'خوادم سُئلت', 'Repeated (not counted)': 'مكررة (لم تُحسب)', 'No HTTP requests in this capture.': 'لا توجد طلبات HTTP في هذا الالتقاط.' }],
     ['encryptionhosts', 'Encrypted share per host', 'نسبة التشفير لكل جهاز', ['Host', 'Encrypted bytes', 'Plain bytes', 'Encrypted share'], 'For each device, how much it sent encrypted and how much in the clear, so you can point at the device that still talks plainly.', 'لكل جهاز، كم أرسل مشفراً وكم مكشوفاً، لتحديد الجهاز الذي ما زال يتحدث بلا تشفير.', { 'Host': 'الجهاز', 'Encrypted bytes': 'بايتات مشفرة', 'Plain bytes': 'بايتات مكشوفة', 'Encrypted share': 'نسبة التشفير', 'Hosts with plain traffic': 'أجهزة بها حركة مكشوفة', 'No host sent plain traffic in this capture.': 'لا يوجد جهاز أرسل حركة مكشوفة في هذا الالتقاط.' }]
   ];
   D.forEach(function (d) { KIT.define({ id: 'p31' + d[0], n: d[1], ar: d[2], cols: d[3], desc: d[4], descAr: d[5], tr: d[6], fn: T[d[0]] }); });
