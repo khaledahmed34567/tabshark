@@ -58,7 +58,71 @@
   var del = function (id) { return tx('saved', 'readwrite', function (s) { return s.delete(id); }); };
   /* openCapture tells a caller whether there is anything to lose. Without it, a failed stash and "nothing was
      open" look the same, and a language switch cannot tell when it is about to close someone's capture. */
-  window.TabSharkKeep = { beforeReload: stash, restore: restore, save: save, list: all, openSaved: openSaved, remove: del, openCapture: has, limits: { items: MAX_ITEMS, total: MAX_TOTAL, one: MAX_ONE } };
+  window.TabSharkKeep = { beforeReload: stash, restore: restore, save: save, list: all, openSaved: openSaved, remove: del, openCapture: has, parsing: function () { return PBUSY; }, parseWarning: function () { return PTXT[plang()].warn; }, limits: { items: MAX_ITEMS, total: MAX_TOTAL, one: MAX_ONE } };
+
+  /* ---- 4. a parse that is still running ---- */
+  /* A parse hands the page back between chunks, so a reload, a close or a navigation can cut it off in the middle.
+     Before that happens the page has to warn, and when it comes back it has to say the parse did not finish
+     instead of showing an empty workspace as if nothing had ever been opened. */
+  var PKEY = 'tabshark.parse.open', PBUSY = false;
+  var PTXT = {
+    en: { warn: 'A capture is still being parsed. If you leave now the parse stops and you will have to open the file again.',
+          back: 'The last capture did not finish parsing, so nothing was kept. Open the file again.' },
+    ar: { warn: 'ما زال تحليل الالتقاط جاريًا. إذا غادرت الآن سيتوقف التحليل وستحتاج إلى فتح الملف مرة أخرى.',
+          back: 'لم يكتمل تحليل آخر التقاط، لذلك لم يُحفظ شيء. افتح الملف مرة أخرى.' }
+  };
+  function plang() { try { return (document.documentElement.lang === 'ar' || document.documentElement.dir === 'rtl') ? 'ar' : 'en'; } catch (e) { return 'en'; } }
+  function onLeave(e) {
+    var msg = PTXT[plang()].warn;
+    try { e.preventDefault(); e.returnValue = msg; } catch (x) { /* none */ }
+    return msg;
+  }
+  function parseBegin(name) {
+    PBUSY = true;
+    try { localStorage.setItem(PKEY, JSON.stringify({ name: String(name || ''), at: Date.now() })); } catch (e) { /* none */ }
+    try { window.addEventListener('beforeunload', onLeave); } catch (e) { /* none */ }
+    try { document.documentElement.setAttribute('data-parsing', '1'); } catch (e) { /* none */ }
+  }
+  function parseEnd() {
+    PBUSY = false;
+    try { localStorage.removeItem(PKEY); } catch (e) { /* none */ }
+    try { window.removeEventListener('beforeunload', onLeave); } catch (e) { /* none */ }
+    try { document.documentElement.removeAttribute('data-parsing'); } catch (e) { /* none */ }
+  }
+  if (typeof Ap.loadBuffer === 'function' && !Ap.__parseGuard) {
+    var origLoad = Ap.loadBuffer;
+    Ap.loadBuffer = function (buf, name) {
+      parseBegin(name);
+      var done = false, end = function () { if (!done) { done = true; parseEnd(); } };
+      var p;
+      try { p = origLoad.apply(Ap, arguments); } catch (e) { end(); throw e; }
+      return Promise.resolve(p).then(function (v) { end(); return v; }, function (e) { end(); throw e; });
+    };
+    Ap.__parseGuard = true;
+  }
+  /* back on the page after a parse was cut off: say so, and name the file when the record still has it */
+  function noticeBack() {
+    var rec = null;
+    try { rec = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) { rec = null; }
+    if (!rec) return;
+    try { localStorage.removeItem(PKEY); } catch (e) { /* none */ }
+    var ar = plang() === 'ar', msg = PTXT[ar ? 'ar' : 'en'].back;
+    if (rec.name) msg = (ar ? '«' + rec.name + '»: ' : rec.name + ': ') + msg;
+    var bar = document.createElement('div');
+    bar.id = 'ts-parseback';
+    bar.setAttribute('role', 'status');
+    bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:2147482000;max-width:min(680px,92vw);background:#3a2a2a;color:#ffd9d9;border:1px solid #7a4a4a;border-radius:10px;padding:10px 14px;font:14px/1.5 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35);display:flex;gap:12px;align-items:flex-start';
+    var txt = document.createElement('div');
+    txt.textContent = msg;
+    txt.setAttribute('dir', ar ? 'rtl' : 'ltr');
+    var x = document.createElement('button');
+    x.type = 'button'; x.className = 'btn ghost sm'; x.style.cssText = 'flex:none';
+    x.textContent = ar ? 'إغلاق' : 'Close';
+    x.onclick = function () { try { bar.remove(); } catch (e) { /* none */ } };
+    bar.appendChild(txt); bar.appendChild(x);
+    try { document.body.appendChild(bar); } catch (e) { /* none */ }
+  }
+  try { setTimeout(noticeBack, 400); } catch (e) { /* none */ }
 
   /* ---- 3. send to my other device: encrypted here, kept 10 minutes on the Worker, opened once by the same account ---- */
   var XMAX = 14 * 1048576, A = function () { return window.TabSharkAccount; };
