@@ -14,11 +14,14 @@
   }
 
   T.httpnoans = function (P) {
-    var conv = {}, requests = 0, answered = 0;
+    var conv = {}, requests = 0, answered = 0, repeats = 0;
     P.forEach(function (p, i) {
       var m = p.m || {};
       if (!m.method && !m.status) return;
       if (!m.sp || !m.dp) return;
+      /* The same request seen twice on the wire is one request. Counting the repeat as another one leaves
+         the single response paired with only one of the two, and invents a request that got no answer. */
+      if (m.method && m.retrans) { repeats++; return; }
       var a = (m.ipSrc || '?') + ':' + m.sp, b = (m.ipDst || '?') + ':' + m.dp;
       var key = a < b ? a + '|' + b : b + '|' + a;
       var c = conv[key] || (conv[key] = { wait: [] });
@@ -34,7 +37,7 @@
     left.sort(function (a, b) { return (a.host < b.host ? -1 : a.host > b.host ? 1 : 0) || (a.method < b.method ? -1 : 1); });
     return {
       sum: [['Requests', requests], ['Answered', answered], ['No response', left.length],
-        ['Share unanswered', requests ? Math.round(left.length / requests * 100) + '%' : '0%']],
+        ['Share unanswered', requests ? Math.round(left.length / requests * 100) + '%' : '0%']].concat(repeats ? [['Repeated (not counted)', repeats]] : []),
       rows: left.map(function (r) {
         return { c: [r.host, r.method, r.path], idx: r.idx, no: r.no };
       }),
@@ -54,7 +57,7 @@
     tr: {
       'Host': 'الخادم', 'Method': 'الطريقة', 'Path': 'المسار',
       'Requests': 'الطلبات', 'Answered': 'تمت الإجابة', 'No response': 'بلا رد',
-      'Share unanswered': 'نسبة بلا رد'
+      'Share unanswered': 'نسبة بلا رد', 'Repeated (not counted)': 'مكررة (لم تُحسب)'
     },
     fn: T.httpnoans
   });
