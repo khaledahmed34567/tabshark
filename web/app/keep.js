@@ -54,7 +54,7 @@
     catch (e) { /* the browser refused the write: the open capture is untouched, and the person is told why */ return { ok: false, error: isQuota(e) ? 'quota' : 'write' }; }
     return { ok: true, id: id };
   }
-  var openSaved = function (id) { return tx('saved', 'readonly', function (s) { return s.get(id); }).then(function (r) { if (!whole(r)) return false; return Ap.loadBuffer(r.raw, r.name).then(function () { return true; }); }); };
+  var openSaved = function (id) { return tx('saved', 'readonly', function (s) { return s.get(id); }).then(function (r) { if (!whole(r)) return false; return Ap.loadBuffer(r.raw, r.name).then(function () { return r.name || true; }); }); };
   var del = function (id) { return tx('saved', 'readwrite', function (s) { return s.delete(id); }); };
   /* openCapture tells a caller whether there is anything to lose. Without it, a failed stash and "nothing was
      open" look the same, and a language switch cannot tell when it is about to close someone's capture. */
@@ -252,7 +252,7 @@
       if (++tries > 1200) return clearInterval(iv);
       if (!a || !a.session || !a.session() || gate) return;
       clearInterval(iv);
-      receive(HM[1], HM[2]).then(function () { App.toast(TB ? TB.t('File received.') : 'File received.'); }, function () { App.toast(TB ? TB.t('This link has expired or was already used.') : 'This link has expired or was already used.', true); });
+      receive(HM[1], HM[2]).then(function () { App.toast(TB ? TB.t('File received.') : 'File received.'); try { refreshBtn(); } catch (e) { /* none */ } }, function () { App.toast(TB ? TB.t('This link has expired or was already used.') : 'This link has expired or was already used.', true); });
     }, 500);
   }
   restore().catch(function () { /* none */ });
@@ -264,14 +264,45 @@
     'Storage is full. Delete a saved capture first.': 'المساحة ممتلئة. احذف ملفًا محفوظًا أولًا.', 'This capture is too large to save (over 100 MB).': 'الملف كبير جدًا للحفظ (أكبر من 100 ميغابايت).',
     'packets': 'حزمة', 'Send to my other device': 'أرسل إلى جهازي الآخر', 'We emailed you a link. It works once, for 10 minutes. Open it on your other device and sign in with the same account.': 'أرسلنا لك رابطًا. يعمل مرة واحدة ولمدة 10 دقائق. افتحه على جهازك الآخر وسجّل الدخول بنفس الحساب.', 'Sign in first.': 'سجّل الدخول أولًا.', 'This capture is too large to send (over 14 MB).': 'الملف كبير جدًا للإرسال (أكبر من 14 ميغابايت).', 'Could not send. Try again later.': 'تعذر الإرسال. حاول لاحقًا.', 'You can send up to 5 files a day.': 'يمكنك إرسال حتى 5 ملفات يوميًا.', 'File received.': 'تم استلام الملف.', 'This link has expired or was already used.': 'انتهت صلاحية هذا الرابط أو سبق استخدامه.', 'The file is encrypted on this device. It is kept for 10 minutes, then deleted. Up to 14 MB.': 'يُشفَّر الملف على هذا الجهاز ويُحفظ 10 دقائق ثم يُحذف. حتى 14 ميغابايت.', 'Could not save on this device.': 'تعذر الحفظ على هذا الجهاز.', 'There is no room left on this device. Delete a saved capture, then save again.': 'لا توجد مساحة متبقية على هذا الجهاز. احذف ملفًا محفوظًا ثم احفظ مرة أخرى.', 'This saved capture is incomplete. Delete it and save the file again.': 'هذا الملف المحفوظ غير مكتمل. احذفه واحفظ الملف مرة أخرى.' });
   var fmt = function (n) { return TB.fmtBytes ? TB.fmtBytes(n) : Math.round(n / 1024) + ' KB'; };
+  TB.addAR({ 'A saved capture stays on this device and opens again without the file.': 'الملف المحفوظ يبقى على هذا الجهاز ويُفتح مرة أخرى دون الحاجة إلى الملف.', 'Open a capture first, then save it here.': 'افتح ملف التقاط أولاً ثم احفظه هنا.', 'Opened': 'تم الفتح' });
+
+  /* A visible way in, in the top bar next to Share and Findings. The toolbox entry stays exactly where it
+     is: this is the same panel, reached by a door people can find without being told the name of a group
+     three hundred rows down a list. The label carries the count so the button says what it holds. */
+  function refreshBtn() {
+    var b = document.getElementById('xb-saved'); if (!b) return;
+    all().then(function (l) {
+      var n = (l || []).length, base = t('Saved captures'), lbl = base + (n ? ' (' + n + ')' : '');
+      var sp = b.querySelector('.xsv-lbl'); if (sp) sp.textContent = lbl;
+      b.setAttribute('aria-label', lbl); b.title = lbl;
+    });
+  }
+  function savedButton() {
+    if (document.getElementById('xb-saved')) return;
+    var anchor = document.getElementById('btn-secreport') || document.getElementById('btn-findings') ||
+      document.getElementById('btn-report') || document.getElementById('btn-sample');
+    if (!anchor || !anchor.parentNode) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.id = 'xb-saved'; b.className = 'btn ghost';
+    b.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg><span class="xsv-lbl"></span>';
+    b.addEventListener('click', function () { try { TB.open('saved'); } catch (e) { /* none */ } });
+    anchor.parentNode.insertBefore(b, anchor);
+    refreshBtn();
+    try { new MutationObserver(refreshBtn).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] }); } catch (e) { /* none */ }
+  }
+  function landOnCapture() {
+    try { var pl = document.getElementById('plist') || document.getElementById('pane-list'); if (pl) { pl.scrollIntoView({ block: 'start' }); if (!pl.hasAttribute('tabindex')) pl.setAttribute('tabindex', '-1'); pl.focus({ preventScroll: true }); } } catch (e) { /* none */ }
+  }
   async function listHtml() {
     var l = await all();
-    return l.length ? '<ul class="xcm-l xkp-l">' + l.map(function (x) { return '<li class="xcm-p"><span class="xcm-n" dir="auto"><b dir="ltr">' + esc(x.name) + '</b> <span class="xcm-h" dir="ltr">' + esc(fmt(x.size)) + ', ' + x.packets + ' ' + esc(t('packets')) + '</span></span><span class="xcm-b"><button class="btn sm" type="button" data-xkp="open" data-id="' + esc(x.id) + '">' + esc(t('Open')) + '</button><button class="btn ghost sm xdanger" type="button" data-xkp="del" data-id="' + esc(x.id) + '">' + esc(t('Delete')) + '</button></span></li>'; }).join('') + '</ul>' : '<p class="note">' + esc(t('No saved captures yet.')) + '</p>';
+    return l.length ? '<ul class="xcm-l xkp-l">' + l.map(function (x) { return '<li class="xcm-p"><span class="xcm-n" dir="auto"><b dir="ltr">' + esc(x.name) + '</b> <span class="xcm-h" dir="ltr">' + esc(fmt(x.size)) + ', ' + x.packets + ' ' + esc(t('packets')) + '</span></span><span class="xcm-b"><button class="btn sm" type="button" data-xkp="open" data-id="' + esc(x.id) + '">' + esc(t('Open')) + '</button><button class="btn ghost sm xdanger" type="button" data-xkp="del" data-id="' + esc(x.id) + '">' + esc(t('Delete')) + '</button></span></li>'; }).join('') + '</ul>' : '<p class="note">' + esc(t('No saved captures yet.')) + ' ' + esc(t('A saved capture stays on this device and opens again without the file.')) + '</p>';
   }
   TB.register({ id: 'saved', g: 's', n: 'Saved captures', form: [], out: function () {
     setTimeout(function () { var h = document.getElementById('xkp-list'); if (h) listHtml().then(function (x) { h.innerHTML = x; }); }, 0);
-    return '<p>' + esc(t('Saved on this device only. Nothing is uploaded.')) + '</p>' + (has() ? '<p><button class="btn primary" type="button" data-xkp="save">' + esc(t('Save this capture on this device')) + '</button></p>' : '') + (has() ? '<h3>' + esc(t('Send to my other device')) + '</h3><p class="note">' + esc(t('The file is encrypted on this device. It is kept for 10 minutes, then deleted. Up to 14 MB.')) + '</p><p><button class="btn" type="button" data-xkp="send">' + esc(t('Send to my other device')) + '</button></p>' : '') + '<div class="xmsg" id="xkp-msg" role="status"></div><div id="xkp-list"></div>';
+    return '<p>' + esc(t('Saved on this device only. Nothing is uploaded.')) + '</p>' + (has() ? '' : '<p class="note">' + esc(t('Open a capture first, then save it here.')) + '</p>') + (has() ? '<p><button class="btn primary" type="button" data-xkp="save">' + esc(t('Save this capture on this device')) + '</button></p>' : '') + (has() ? '<h3>' + esc(t('Send to my other device')) + '</h3><p class="note">' + esc(t('The file is encrypted on this device. It is kept for 10 minutes, then deleted. Up to 14 MB.')) + '</p><p><button class="btn" type="button" data-xkp="send">' + esc(t('Send to my other device')) + '</button></p>' : '') + '<div class="xmsg" id="xkp-msg" role="status"></div><div id="xkp-list"></div>';
   } });
+  try { setTimeout(savedButton, 0); } catch (e) { /* none */ }
+  try { window.addEventListener('load', savedButton); } catch (e) { /* none */ }
   document.addEventListener('click', async function (e) {
     var b = e.target.closest && e.target.closest('[data-xkp]'); if (!b) return;
     var a = b.getAttribute('data-xkp'), id = b.getAttribute('data-id'), m = document.getElementById('xkp-msg'), say = function (s, ok) { if (m) { m.textContent = s; m.className = 'xmsg ' + (ok ? 'ok' : 'err'); } };
@@ -279,7 +310,8 @@
       if (a === 'save') { var r = await save(); say(r.ok ? t(r.dup ? 'Already saved.' : 'Saved.') : t(r.error === 'big' ? 'This capture is too large to save (over 100 MB).' : r.error === 'quota' ? 'There is no room left on this device. Delete a saved capture, then save again.' : r.error === 'full' ? 'Storage is full. Delete a saved capture first.' : 'Could not save on this device.'), r.ok); }
       else if (a === 'send') { b.disabled = true; try { var r2 = await sendOther(); say(r2.ok ? t('We emailed you a link. It works once, for 10 minutes. Open it on your other device and sign in with the same account.') : t(r2.error === 'signin' ? 'Sign in first.' : r2.error === 'big' ? 'This capture is too large to send (over 14 MB).' : 'Could not send. Try again later.'), r2.ok); } catch (x) { say(t(x && x.code === 'rate' ? 'You can send up to 5 files a day.' : 'Could not send. Try again later.'), false); } b.disabled = false; return; }
       else if (a === 'del') await del(id);
-      else if (a === 'open') { var got = await openSaved(id); if (!got) { say(t('This saved capture is incomplete. Delete it and save the file again.'), false); return; } document.querySelectorAll('.xdlg, .dialog').forEach(function (x) { if (x.classList.contains('xdlg')) x.remove(); }); return; }
+      else if (a === 'open') { var got = await openSaved(id); if (!got) { say(t('This saved capture is incomplete. Delete it and save the file again.'), false); return; } document.querySelectorAll('.xdlg, .dialog').forEach(function (x) { if (x.classList.contains('xdlg')) x.remove(); }); landOnCapture(); try { App.toast(t('Opened') + (typeof got === 'string' ? ': ' + got : '')); } catch (e) { /* none */ } refreshBtn(); return; }
+      refreshBtn();
       var h = document.getElementById('xkp-list'); if (h) h.innerHTML = await listHtml();
     } catch (x) { say(t('Could not save on this device.'), false); }
   });
