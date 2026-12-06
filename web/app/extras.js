@@ -67,7 +67,7 @@
     'Requests': 'الطلبات',
     'Saved filters': 'الفلاتر المحفوظة',
     'Save current filter': 'احفظ الفلتر الحالي',
-    'No saved filters yet.': 'لا توجد فلاتر محفوظة بعد.',
+    'No saved filters yet.': 'لا توجد فلاتر محفوظة بعد.', 'Saved filters changed in another tab.': 'تم تغيير الفلاتر المحفوظة في تبويب آخر.',
     'Type a filter first.': 'اكتب فلترًا أولًا.',
     'Filter saved.': 'تم حفظ الفلتر.',
     'Delete': 'حذف',
@@ -376,14 +376,46 @@
     },
     remove: function (f) { SavedFilters.save(SavedFilters.load().filter(function (x) { return x !== f; })); }
   };
+  /* The saved filters live in localStorage, which every tab of the app shares. A change made in another tab
+     reaches this one only as a storage event, and nothing was listening, so an open list kept showing what was
+     true when it was drawn: filters deleted in one tab still there, filters saved in one tab missing from the
+     other. This is the notice, and it redraws the open list in place. */
+  var filterRedraw = null;
+  try {
+    window.addEventListener('storage', function (e) {
+      if (!e || (e.key !== FKEY && e.key !== null)) return;
+      if (!filterRedraw) return;
+      try { filterRedraw(); } catch (x) { /* none */ }
+    });
+  } catch (e) { /* no storage events here */ }
   function showFilters() {
+    var el = null;
     var render = function () {
+      /* A redraw can land while the person is standing on a row, so remember where focus was and put it back. */
+      var had = document.activeElement;
+      var fi = had && had.getAttribute ? had.getAttribute('data-fi') : null;
+      /* Follow the filter, not the slot: another tab may have inserted a row above it. */
+      var fname = (fi !== null && had.textContent) ? had.textContent : null;
+      var fd = had && had.getAttribute ? had.getAttribute('data-fdel') : null;
+      var fs = !!(had && had.hasAttribute && had.hasAttribute('data-fsave'));
       var l = SavedFilters.load();
       var body = '<div class="xactions"><button class="btn" type="button" data-fsave>' + t('Save current filter') + '</button></div>' +
         (l.length ? '<ul class="xflist">' + l.map(function (f, i) {
           return '<li><button class="xfapply" type="button" data-fi="' + i + '" dir="ltr">' + esc(f) + '</button><button class="x" type="button" data-fdel="' + i + '" aria-label="' + esc(t('Delete')) + '"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>';
         }).join('') + '</ul>' : '<p>' + t('No saved filters yet.') + '</p>');
-      var el = dialog('xfilters', t('Saved filters'), body);
+      el = dialog('xfilters', t('Saved filters'), body);
+      /* Only a list that is actually on screen can be stale, so the redraw stops watching once it is closed. */
+      filterRedraw = function () {
+        if (!el || !el.isConnected) { filterRedraw = null; return; }
+        render();
+        try { if (App && App.toast) App.toast(t('Saved filters changed in another tab.')); } catch (x) { /* none */ }
+      };
+      var back = null;
+      if (fname !== null) { var cands = el.querySelectorAll('[data-fi]'); for (var ci = 0; ci < cands.length; ci++) { if (cands[ci].textContent === fname) { back = cands[ci]; break; } } }
+      if (!back && fi !== null) back = el.querySelector('[data-fi="' + fi + '"]');
+      if (!back && fd !== null) back = el.querySelector('[data-fdel="' + fd + '"]');
+      if (!back && fs) back = el.querySelector('[data-fsave]');
+      if (back) { try { back.focus(); } catch (x) { /* none */ } }
       el.querySelector('[data-fsave]').addEventListener('click', function () {
         var cur = App.state.filterText;
         if (!cur) { App.toast(t('Type a filter first.'), true); return; }
