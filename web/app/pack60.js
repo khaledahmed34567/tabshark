@@ -10,10 +10,11 @@
   /* Plain HTTP requests to ports that are not the usual web ports: admin panels, dev servers, or
      something hiding in plain sight. */
   T.httpodd = function (P) {
-    var st = {}, order = [];
+    var st = {}, order = [], repeats = 0;
     P.forEach(function (p, i) {
       var m = p.m || {};
       if (!m.method || !m.dp || WEB[m.dp]) return;
+      if (m.retrans) { repeats++; return; } /* the same request again, not another request */
       var k = ep(m, 'ipDst', 'dp');
       var r = st[k]; if (!r) { r = st[k] = { k: k, n: 0, host: m.host || '-', idx: i, no: p.no }; order.push(k); }
       r.n++;
@@ -21,7 +22,7 @@
     var rows = order.map(function (k) { return st[k]; }).sort(function (a, b) { return b.n - a.n; });
     return {
       rows: rows.slice(0, 20).map(function (r) { return { c: [r.k, r.n, r.host], idx: r.idx, no: r.no }; }),
-      sum: [['Requests on unusual ports', rows.reduce(function (s, r) { return s + r.n; }, 0)], ['Servers', rows.length]],
+      sum: [['Requests on unusual ports', rows.reduce(function (s, r) { return s + r.n; }, 0)], ['Servers', rows.length]].concat(repeats ? [['Repeated (not counted)', repeats]] : []),
       emptyNote: 'Every plain HTTP request here went to a usual web port.'
     };
   };
@@ -109,7 +110,7 @@
       ['Server and port', 'Requests', 'Site'],
       'Plain HTTP requests to ports that are not the usual web ports: admin panels, dev servers, or something hiding in plain sight.',
       'طلبات HTTP مكشوفة إلى منافذ ليست منافذ الويب المعتادة: لوحات إدارة أو خوادم تطوير أو شيء يختبئ على مرأى.',
-      { 'Server and port': 'الخادم والمنفذ', 'Requests': 'الطلبات', 'Site': 'الموقع', 'Requests on unusual ports': 'طلبات على منافذ غير معتادة', 'Servers': 'الخوادم',
+      { 'Server and port': 'الخادم والمنفذ', 'Requests': 'الطلبات', 'Site': 'الموقع', 'Requests on unusual ports': 'طلبات على منافذ غير معتادة', 'Repeated (not counted)': 'مكررة (لم تُحسب)', 'Servers': 'الخوادم',
         'Every plain HTTP request here went to a usual web port.': 'كل طلب HTTP مكشوف هنا ذهب إلى منفذ ويب معتاد.' }],
     ['tlsrepeat', 'TLS to the same name again and again', 'TLS إلى الاسم نفسه مراراً',
       ['Device', 'Name', 'Handshakes'],
