@@ -62,6 +62,9 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     'Copy email address': 'نسخ عنوان البريد الإلكتروني', 'Email address copied': 'تم نسخ عنوان البريد الإلكتروني',
     'Data downloaded: {file}': 'تم تنزيل البيانات: {file}', 'Could not read: {list}. Those parts are marked in the file.': 'تعذّرت قراءة: {list}. الأجزاء غير المقروءة محدَّدة في الملف.',
     'Your shared report links could not be revoked, so the account was not deleted. Try again in a few minutes.': 'تعذّر إلغاء روابط التقارير المشاركة، لذلك لم يُحذف الحساب. حاول مرة أخرى بعد بضع دقائق.',
+    'Arabic': 'العربية', 'English': 'الإنجليزية',
+    'The cloud copy is in {lang}. This device stays as it is until you switch.': 'النسخة السحابية باللغة {lang}. يبقى هذا الجهاز كما هو حتى تبدّل.',
+    'Switch to {lang}': 'التبديل إلى {lang}',
     'Delete my account': 'حذف حسابي', 'Delete account and cloud data?': 'حذف الحساب والبيانات السحابية؟',
     'Account deleted.': 'تم حذف الحساب.', 'For security, sign in again, then delete your account.': 'لأسباب أمنية، سجّل الدخول مرة أخرى ثم احذف حسابك.',
     'Only your email, and the saved filters and language you choose to sync, are stored. Packet captures and their contents never leave your device.': 'نخزّن بريدك فقط، والفلاتر المحفوظة واللغة التي تختار مزامنتها. ملفات الالتقاط ومحتواها لا تغادر جهازك أبداً.',
@@ -1148,7 +1151,25 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
       return serial(function () { return run(el, btn, fn, okText); }).then(function (r) { free(); return r; }, function (e) { free(); throw e; });
     };
     el.querySelector('#xa-up2').addEventListener('click', function () { syncOp(el.querySelector('#xa-up2'), upload, 'Synced.').then(showLast, function () {}); });
+    /* The section promises to sync the language as well as the filters, but a download only ever wrote the
+       filters: the cloud language was fetched and dropped. Switching someone's interface mid-action is not
+       ours to do, so the panel says which language the cloud copy is in and offers the switch. */
+    var langName = function (v) { return v === 'ar' ? t('Arabic') : t('English'); };
+    var clearLangNote = function () { var o = el.querySelector('#xa-langnote'); if (o) o.remove(); };
+    var noteLang = function (want) {
+      clearLangNote();
+      if (!want || want === lang()) return;
+      var row = document.createElement('div'); row.className = 'xrow'; row.id = 'xa-langnote';
+      var note = document.createElement('p'); note.className = 'xnote';
+      note.textContent = t('The cloud copy is in {lang}. This device stays as it is until you switch.').replace('{lang}', langName(want));
+      var sw = document.createElement('button'); sw.type = 'button'; sw.className = 'btn ghost sm'; sw.id = 'xa-langswitch';
+      sw.textContent = t('Switch to {lang}').replace('{lang}', langName(want));
+      sw.addEventListener('click', function () { try { if (window.TabSharkI18n && window.TabSharkI18n.pick) window.TabSharkI18n.pick(want); } catch (e) { /* none */ } });
+      row.appendChild(note); row.appendChild(sw);
+      el.querySelector('.xmsg').before(row);
+    };
     var finishDown = function (r) {
+      if (r) noteLang(r.lang); else clearLangNote();
       if (!r) { msg(el, t('Nothing saved in the cloud yet.'), false); return; }
       var n = (r.filters || []).length;
       if (r.merged) {
