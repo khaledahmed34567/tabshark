@@ -1096,7 +1096,18 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     showLast();
     var onSynced = function () { if (document.body.contains(el)) showLast(); else document.removeEventListener('tabshark:synced', onSynced); };
     document.addEventListener('tabshark:synced', onSynced);
-    el.querySelector('#xa-up2').addEventListener('click', function () { run(el, el.querySelector('#xa-up2'), upload, 'Synced.').then(showLast, function () {}); });
+    /* Upload and download share the one cloud copy, so only one runs at a time: while either is in flight
+       the other button, and any answer to the merge question, waits instead of racing it. */
+    var syncBusy = false;
+    var syncOp = function (btn, fn, okText) {
+      if (syncBusy) { msg(el, t('Please wait...'), true); return Promise.reject(fail('Please wait...', 'busy')); }
+      syncBusy = true;
+      var upB = el.querySelector('#xa-up2'), dnB = el.querySelector('#xa-down');
+      if (upB) upB.disabled = true; if (dnB) dnB.disabled = true;
+      var free = function () { syncBusy = false; if (upB && upB.isConnected) upB.disabled = false; if (dnB && dnB.isConnected) dnB.disabled = false; };
+      return run(el, btn, fn, okText).then(function (r) { free(); return r; }, function (e) { free(); throw e; });
+    };
+    el.querySelector('#xa-up2').addEventListener('click', function () { syncOp(el.querySelector('#xa-up2'), upload, 'Synced.').then(showLast, function () {}); });
     var finishDown = function (r) {
       if (!r) { msg(el, t('Nothing saved in the cloud yet.'), false); return; }
       var n = (r.filters || []).length;
@@ -1109,9 +1120,9 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     var askRow = function () { var o = el.querySelector('#xa-ask'); if (o) o.remove(); };
     el.querySelector('#xa-down').addEventListener('click', function () {
       askRow();
-      run(el, el.querySelector('#xa-down'), syncState).then(function (st) {
+      syncOp(el.querySelector('#xa-down'), syncState).then(function (st) {
         if (!st.remote) { msg(el, t('Nothing saved in the cloud yet.'), false); return; }
-        if (!st.canAsk) { run(el, el.querySelector('#xa-down'), function () { return download(); }).then(finishDown, function () {}); return; }
+        if (!st.canAsk) { syncOp(el.querySelector('#xa-down'), function () { return download(); }).then(finishDown, function () {}); return; }
         msg(el, t('This device has filters the cloud does not have. What should happen?'), false);
         var row = document.createElement('div'); row.className = 'xrow'; row.id = 'xa-ask';
         /* The labels are long in Arabic and buttons do not wrap their text by default, so the row overflowed the
@@ -1120,7 +1131,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
         var askBtn = 'white-space:normal;text-align:center;justify-content:center;height:auto;min-height:32px;padding:6px 10px;min-width:0';
         row.innerHTML = '<button class="btn sm" id="xa-merge" type="button" style="' + askBtn + '">' + esc(t('Merge (recommended)')) + '</button><button class="btn ghost sm" id="xa-cloud" type="button" style="' + askBtn + '">' + esc(t('Use cloud copy')) + '</button><button class="btn ghost sm" id="xa-local" type="button" style="' + askBtn + '">' + esc(t('Keep this device\'s copy')) + '</button>';
         el.querySelector('.xmsg').before(row);
-        var go = function (fn, done) { askRow(); run(el, el.querySelector('#xa-down'), fn).then(done, function () {}); };
+        var go = function (fn, done) { askRow(); syncOp(el.querySelector('#xa-down'), fn).then(done, function () {}); };
         row.querySelector('#xa-merge').addEventListener('click', function () { go(function () { return download('merge'); }, finishDown); });
         /* Both of these throw one copy away, and the person may be reading the labels on a phone in a hurry.
            Merge is the safe one and stays a single press. */
