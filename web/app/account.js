@@ -151,7 +151,10 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   function adopt(d, email) {
     idToken = d.idToken || ''; idExp = Date.now() + (Number(d.expiresIn) || 3600) * 1000 - 60000;
     setSession({ uid: d.localId, email: d.email || email, refreshToken: d.refreshToken });
+    /* Remember the address, never the password, so the next sign-in on this device only asks for the password. */
+    try { var em = String(d.email || email || '').trim(); if (em) localStorage.setItem('tabshark.email', em); } catch (e) { /* none */ }
   }
+  function lastEmail() { try { return localStorage.getItem('tabshark.email') || ''; } catch (e) { return ''; } }
   async function token() {
     var s = session(); if (!s) throw fail('Sign in', 'nosession');
     if (idToken && Date.now() < idExp) return idToken;
@@ -789,6 +792,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
       '<button class="mini" id="xa-forgot" type="button">' + esc(t('Forgot password?')) + '</button>' +
       '<div class="xmsg" role="status"></div></form>' + NOTE());
     var email = el.querySelector('#xa-email'), pass = el.querySelector('#xa-pass');
+    var last = lastEmail(); if (last) email.value = last;
     el.querySelector('form').addEventListener('submit', function (e) {
       e.preventDefault();
       run(el, el.querySelector('#xa-in'), function () { return signIn(email.value, pass.value); }).then(showAccount, function () {});
@@ -1106,7 +1110,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
       (up ? '' : '<button class="mini" id="xg-forgot" type="button">' + esc(t('Forgot password?')) + '</button>') + '<div class="xmsg" role="status"></div></form>' + NOTE(),
       up ? 'Create your free account' : 'Welcome back', up ? 'It takes a minute. Then open any capture.' : 'Sign in to your TabShark account.');
     var email = el.querySelector('#xg-email'), pass = el.querySelector('#xg-pass'), go = el.querySelector('#xg-in');
-    if (pre) email.value = pre;
+    if (pre) email.value = pre; else { var last = lastEmail(); if (last) email.value = last; }
     el.querySelector('#xg-toggle').addEventListener('click', function () { gateLogin(!up); });
     el.querySelector('#xg-eye').addEventListener('click', function (e) { var on = pass.type === 'password'; pass.type = on ? 'text' : 'password'; e.currentTarget.textContent = t(on ? 'Hide' : 'Show'); });
     el.querySelector('form').addEventListener('submit', function (e) {
