@@ -54,7 +54,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     'Remove {device}? It will need a new code the next time it signs in.': 'إزالة {device}؟ سيحتاج إلى رمز جديد في المرة القادمة التي يسجل فيها الدخول.',
     'You cannot remove the device you are using. Sign out instead.': 'لا يمكنك إزالة الجهاز الذي تستخدمه. سجّل الخروج بدلاً من ذلك.',
     'Device removed.': 'تمت إزالة الجهاز.', 'No devices to show yet.': 'لا توجد أجهزة لعرضها بعد.', 'Could not load the devices. Try again.': 'تعذر تحميل الأجهزة. حاول مرة أخرى.',
-    'Download my data': 'تنزيل بياناتي', 'My data': 'بياناتي', 'Created': 'تاريخ الإنشاء', 'Nothing saved.': 'لا يوجد شيء محفوظ.', 'Could not be read.': 'تعذرت القراءة.',
+    'Download my data': 'تنزيل بياناتي', 'Preparing your data...': 'جارٍ تجهيز بياناتك...', 'My data': 'بياناتي', 'Created': 'تاريخ الإنشاء', 'Nothing saved.': 'لا يوجد شيء محفوظ.', 'Could not be read.': 'تعذرت القراءة.',
     'Sign-in record': 'سجل تسجيل الدخول', 'Devices': 'الأجهزة', 'Account events': 'أحداث الحساب', 'Support messages': 'رسائل الدعم', 'Shared reports': 'التقارير المشاركة', 'Not in this file': 'غير موجود في هذا الملف',
     'Saved filters': 'الفلاتر المحفوظة', 'Language': 'اللغة', 'created': 'أُنشئ', 'expires': 'ينتهي', 'recipients': 'المستلمون',
     'This file lists what the service holds for this account. Packet captures are never sent to the service, so none are in it.': 'يعرض هذا الملف ما تحتفظ به الخدمة لهذا الحساب. ملفات التقاط الحزم لا تُرسل إلى الخدمة أبداً، لذلك لا يوجد منها شيء هنا.',
@@ -1139,7 +1139,10 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     /* the change-email routes are written but not deployed yet: the button stays hidden until the Worker is live (cfg.emailChange) */
     if (emBtn) { if (cfg.otpUrl && cfg.emailChange === true) emBtn.addEventListener('click', function () { showChangeEmail(); }); else emBtn.remove(); }
     el.querySelector('#xa-data').addEventListener('click', function () {
-      run(el, el.querySelector('#xa-data'), downloadData).then(function (r) {
+      var dataBtn = el.querySelector('#xa-data');
+      dataBtn.textContent = t('Preparing your data...');
+      dataBtn.setAttribute('aria-busy', 'true');
+      run(el, dataBtn, downloadData).then(function (r) {
         /* Name the file, and name the parts that could not be read: "some parts" leaves a person guessing
            whether the thing they came for is in there. */
         var head = t('Data downloaded: {file}').replace('{file}', r && r.name ? isoNum(r.name) : '');
@@ -1147,7 +1150,10 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
           var sep = lang() === 'ar' ? '\u060c ' : ', ';
           msg(el, head + '. ' + t('Could not read: {list}. Those parts are marked in the file.').replace('{list}', r.missing.join(sep)), false);
         } else msg(el, head, true);
-      }, function () {});
+      }, function () {}).then(function () {
+        dataBtn.textContent = t('Download my data');
+        dataBtn.removeAttribute('aria-busy');
+      });
     });
     var devBox = el.querySelector('#xa-devs');
     var drawDevices = function () {
