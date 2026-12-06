@@ -175,6 +175,10 @@
     var h = String(location.hash || '').replace(/^#\/?/, '').toLowerCase();
     if (h !== 'filters' && h !== 'account' && h !== 'devices') return;
     if (h === 'filters') {
+      /* a deep link is someone saying where they want to be: if the account dialog is standing in the way,
+         close it rather than answering that the panel is open */
+      var dlgEl = document.getElementById('xaccount');
+      if (dlgEl) { var cx = dlgEl.querySelector('[data-xclose]'); if (cx) { try { cx.click(); } catch (e) { /* none */ } } }
       var f = document.getElementById('filter'), bar = document.getElementById('filterbar');
       /* with no capture open the filter bar is hidden, so there is nothing to put a cursor in: say that
          instead of landing the person on a page that looks like nothing happened */
@@ -184,7 +188,7 @@
         return;
       }
       try { f.scrollIntoView({ block: 'center' }); } catch (e) { /* none */ }
-      try { f.focus({ preventScroll: true }); } catch (e) { /* none */ }
+      setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) { /* none */ } }, dlgEl ? 90 : 0);
       return;
     }
     var A = window.TabSharkAccount;
