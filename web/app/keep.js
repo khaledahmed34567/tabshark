@@ -56,7 +56,9 @@
   }
   var openSaved = function (id) { return tx('saved', 'readonly', function (s) { return s.get(id); }).then(function (r) { if (!whole(r)) return false; return Ap.loadBuffer(r.raw, r.name).then(function () { return true; }); }); };
   var del = function (id) { return tx('saved', 'readwrite', function (s) { return s.delete(id); }); };
-  window.TabSharkKeep = { beforeReload: stash, restore: restore, save: save, list: all, openSaved: openSaved, remove: del, limits: { items: MAX_ITEMS, total: MAX_TOTAL, one: MAX_ONE } };
+  /* openCapture tells a caller whether there is anything to lose. Without it, a failed stash and "nothing was
+     open" look the same, and a language switch cannot tell when it is about to close someone's capture. */
+  window.TabSharkKeep = { beforeReload: stash, restore: restore, save: save, list: all, openSaved: openSaved, remove: del, openCapture: has, limits: { items: MAX_ITEMS, total: MAX_TOTAL, one: MAX_ONE } };
 
   /* ---- 3. send to my other device: encrypted here, kept 10 minutes on the Worker, opened once by the same account ---- */
   var XMAX = 14 * 1048576, A = function () { return window.TabSharkAccount; };
