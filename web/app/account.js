@@ -711,6 +711,32 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     if (xWatch) { xWatch.disconnect(); xWatch = null; }
     if (o && o.isConnected && o.focus) { try { o.focus(); } catch (e) { /* none */ } }
   }
+  /* Show/Hide on every password box in this dialog, the same control the full-page gate already has.
+     One pass over the dialog's fields, so a screen added later gets it with no extra code. */
+  function pwEye(inp) {
+    if (!inp || !inp.parentNode || (inp.parentNode.classList && inp.parentNode.classList.contains('xg-pw'))) return;
+    var wrap = document.createElement('span'); wrap.className = 'xg-pw';
+    inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'xg-eye';
+    b.textContent = t('Show'); b.setAttribute('aria-label', t('Show password'));
+    b.addEventListener('click', function () {
+      var on = inp.type === 'password';
+      inp.type = on ? 'text' : 'password';
+      b.textContent = t(on ? 'Hide' : 'Show');
+    });
+    wrap.appendChild(b);
+  }
+  function pwEyes(el) {
+    var list = el.querySelectorAll('input[type="password"]');
+    for (var i = 0; i < list.length; i++) pwEye(list[i]);
+  }
+  /* In the dialog the input is dir=ltr while the box is RTL, so the gate's padding rule
+     (which is scoped to .xgate) does not keep the dots clear of the toggle. */
+  (function () {
+    var st = document.createElement('style'); st.id = 'xeye-style';
+    st.textContent = 'html.ar .xg-pw input,html[dir="rtl"] .xg-pw input{padding-inline-start:64px;padding-inline-end:10px}';
+    (document.head || document.documentElement).appendChild(st);
+  })();
   function dlg(body) {
     var old = $('xaccount'); if (old) old.remove();
     else { var ae = document.activeElement; xOpener = (ae && ae !== document.body) ? ae : null; }
@@ -722,6 +748,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
       '<h2 class="xtitle">' + esc(t('Account')) + '</h2>' + body + '</div>';
     el.addEventListener('click', function (e) { if (e.target.closest('[data-xclose]')) el.remove(); });
     document.body.appendChild(el);
+    pwEyes(el);
     var bx = el.querySelector('.xdialog'); if (bx) { bx.setAttribute('tabindex', '-1'); bx.style.outline = 'none'; }
     if (!xKeys) { window.addEventListener('keydown', xOnKey, true); xKeys = true; }
     if (!xWatch && window.MutationObserver) { xWatch = new MutationObserver(function () { Promise.resolve().then(xRestore); }); xWatch.observe(document.body, { childList: true }); }
@@ -1245,3 +1272,4 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   window.TabSharkAccount = { enabled: enabled, session: session, signUp: signUp, signIn: signIn, signOut: signOut, resetPassword: resetPassword, confirmReset: confirmReset, sendVerification: sendVerification, isVerified: isVerified, upload: upload, download: download, deleteAccount: deleteAccount, syncState: syncState, listDevices: listDevices, removeDevice: removeDevice, buildExport: buildExport, downloadData: downloadData, sendSupport: sendSupport, touchDevice: touchDevice, changePasswordStart: changePasswordStart, changePasswordFinish: changePasswordFinish, deviceTrusted: deviceTrusted, verified: verified, sendDeviceCode: sendDeviceCode, checkDeviceCode: checkDeviceCode, deviceId: deviceId, workerCall: function (path, body) { return deviceCall(path, body); }, tg: { call: tgCall, devTok: devTok }, otp: { cleanCode: cleanCode, cdText: cdText, resetIssue: resetIssue }, show: show, localPrefs: localPrefs, cfg: cfg, gate: gate, gateState: gateState, signUpFull: signUpFull, required: required };
   if (required()) gate().catch(function () { gateLogin(false); }); /* runs at startup */
 })();
+
