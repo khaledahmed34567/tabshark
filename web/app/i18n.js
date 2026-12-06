@@ -163,6 +163,34 @@
   }
 
   /* ----------------------------- language choice ------------------------- */
+  /* Switching the language reloads the page, so every piece of text comes back clean in the other language.
+     A capture that is open would not survive that reload on its own, so keep.js stashes it first. When the device
+     has no room for the stash, the reload would close the capture for good: say so, and let the person stay put. */
+  var KEEPQ = {
+    en: 'This device has no room to keep the open capture while the page reloads. Switching the language will close it. Continue?',
+    ar: 'لا توجد مساحة على هذا الجهاز لحفظ ملف الالتقاط المفتوح أثناء إعادة تحميل الصفحة. سيؤدي تغيير اللغة إلى إغلاقه. هل تريد المتابعة؟'
+  };
+  /* safeReload runs go() only when it is safe to leave the page: the open capture is stashed, or there is none,
+     or the person says to go ahead knowing the capture will be closed. */
+  function safeReload(go) {
+    var keep = window.TabSharkKeep;
+    if (!keep || !keep.beforeReload) { go(); return; }
+    var lost = function () {
+      var open = false; try { open = !!(keep.openCapture && keep.openCapture()); } catch (e) { open = false; }
+      if (!open) { go(); return; }
+      var ar = document.documentElement.lang === 'ar' || getLang() === 'ar';
+      var q = ar ? KEEPQ.ar : KEEPQ.en, yes = false;
+      try { yes = !!window.confirm(q); } catch (e) { yes = false; }
+      if (yes) go();
+    };
+    Promise.resolve().then(function () { return keep.beforeReload(); }).then(function (saved) { if (saved) go(); else lost(); }, lost);
+  }
+  function switchNow(next, apply) {
+    safeReload(function () {
+      try { if (apply) apply(); else putLang(next); } catch (e) { /* none */ }
+      try { location.reload(); } catch (e) { /* none */ }
+    });
+  }
   function pick(lang) {
     putLang(lang);
     var gate = document.getElementById('langgate'); if (gate) gate.hidden = true;
@@ -177,12 +205,7 @@
     var ar = document.getElementById('lang-ar'), en = document.getElementById('lang-en'), tog = document.getElementById('btn-lang');
     if (ar) ar.addEventListener('click', function () { pick('ar'); });
     if (en) en.addEventListener('click', function () { pick('en'); });
-    if (tog) tog.addEventListener('click', function () {
-      /* switching reloads the page, so every piece of text comes back clean in the other language */
-      putLang(getLang() === 'ar' ? 'en' : 'ar');
-      var go = function () { location.reload(); };
-      if (window.TabSharkKeep) window.TabSharkKeep.beforeReload().then(go, go); else go();
-    });
+    if (tog) tog.addEventListener('click', function () { switchNow(getLang() === 'ar' ? 'en' : 'ar'); });
   }
 
   wire();
@@ -191,5 +214,5 @@
   else if (lang === 'en') putLang('en');
   else showGate();
 
-  window.TabSharkI18n = { getLang: getLang, pick: pick };
+  window.TabSharkI18n = { getLang: getLang, pick: pick, switchNow: switchNow, safeReload: safeReload };
 })();
