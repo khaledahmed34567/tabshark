@@ -3273,7 +3273,8 @@
       box.className = 'xnote';
       box.style.cssText = 'margin:14px auto 0;max-width:640px;text-align:left';
       box.innerHTML = '<h3 style="margin:0 0 6px">Keyboard shortcuts</h3><ul style="margin:0;padding-inline-start:18px">' +
-        SHORTCUTS.map((x) => '<li><b dir="ltr">' + x.keys.join('</b> or <b dir="ltr">') + '</b> — ' + x.label + '</li>').join('') +
+        /* the label sits in its own element so the Arabic pass sees exactly the word it has a translation for */
+        SHORTCUTS.map((x) => '<li><b dir="ltr">' + x.keys.join('</b> or <b dir="ltr">') + '</b> — <span>' + x.label + '</span></li>').join('') +
         '</ul>';
       (m.querySelector('.dialog') || m).appendChild(box);
     }
