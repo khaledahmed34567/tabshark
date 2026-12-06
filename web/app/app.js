@@ -1780,7 +1780,8 @@
           q = q + 4 + hl;
         }
         rec.label = vn + ' Record Layer: Handshake Protocol: ' + hsNames.join(', ');
-        infos.push(hsNames.join(', ') + (m.sni && hsNames[0] === 'Client Hello' ? ' (SNI=' + m.sni + ')' : ''));
+        infos.push(hsNames.join(', ') + (m.sni && hsNames[0] === 'Client Hello' ? ' (SNI=' + m.sni + ')'
+          : (m.sniBad && hsNames[0] === 'Client Hello' ? ' (SNI malformed)' : '')));
       } else if (ct === 23) {
         rec.add('Encrypted Application Data', (rend - p - 5) + ' bytes', p + 5, rend - p - 5);
         infos.push('Application Data');
@@ -1834,7 +1835,11 @@
     if (r + 2 > hend) { finishJa3(c, n, st); return; }
     const el = dv.getUint16(r);
     n.add('Extensions Length', el, r, 2); r += 2;
-    try { extensions(c, n, r, Math.min(r + el, hend), true, st); } finally { finishJa3(c, n, st); }
+    /* The declared extensions length is a claim like every other length here. The handshake length says
+       where the bytes really end, so that is the boundary the parser uses; if the extensions do not
+       consume exactly the declared length, that disagreement is reported instead of silently obeyed. */
+    st.extStart = r; st.extDeclared = el;
+    try { extensions(c, n, r, Math.min(hend, d.length), true, st); } finally { finishJa3(c, n, st); }
   }
 
   /* JA3 is the MD5 of version,ciphers,extensions,curves,point formats - the order matters,
@@ -1884,19 +1889,44 @@
     const { d, dv, m } = c;
     while (r + 4 <= eend) {
       const t = dv.getUint16(r), l = dv.getUint16(r + 2);
+      let next = null;
       if (isClient && st.ja3) st.ja3.exts.push(t);
       if (!isClient && st.ja3s) st.ja3s.exts.push(t);
       const en = n.add('Extension: ' + (TLS_EXT[t] || 'type ' + t) + ' (len=' + l + ')', '', r, Math.min(4 + l, eend - r));
       en.add('Type', (TLS_EXT[t] || 'Unknown') + ' (' + t + ')', r, 2);
       en.add('Length', l, r + 2, 2);
       const b = r + 4;
-      if (t === 0 && l >= 5 && isClient) {
-        const nl = dv.getUint16(b + 3);
-        const name = ascii(d, b + 5, b + 5 + nl);
-        m.sni = name;
-        en.add('Server Name Indication extension', '', b, l)
-          .add('Server Name', name, b + 5, nl);
-        en.label = 'Extension: server_name (len=' + l + ') name=' + name;
+      if (t === 0 && isClient) {
+        /* The name is wrapped in four numbers the sender writes: a list length, a name type, a name
+           length, then the name. Every one is a claim, so each is checked against the bytes that are
+           really inside this extension before it is used. Following a claim that does not fit is how
+           this field used to come out padded with dots nobody sent. */
+        const end = Math.max(b, Math.min(b + l, eend));
+        const avail = end - b;
+        const sn = en.add('Server Name Indication extension', '', b, avail);
+        const malformed = (why) => {
+          m.sniBad = true;
+          sn.add('Malformed: ' + why, '', b, avail);
+          sn.add('Raw extension bytes', hexStr(d, b, end), b, avail);
+          en.label = 'Extension: server_name (len=' + l + ') malformed: ' + why;
+        };
+        if (avail < 5) malformed('only ' + avail + ' byte(s) where the name list header needs 5');
+        else {
+          const listLen = dv.getUint16(b), nType = d[b + 2], nl = dv.getUint16(b + 3);
+          if (nType !== 0) malformed('name type ' + nType + ' is not host_name (0), so there is no name at the expected place');
+          else if (5 + nl > avail) malformed('the name claims ' + nl + ' bytes and only ' + Math.max(0, avail - 5) + ' are inside this extension');
+          else if (listLen !== 3 + nl) malformed('the list length says ' + listLen + ' bytes but the name it holds is ' + nl + ' bytes');
+          else {
+            const name = ascii(d, b + 5, b + 5 + nl);
+            m.sni = name;
+            sn.add('Server Name', name, b + 5, nl);
+            en.label = 'Extension: server_name (len=' + l + ') name=' + name;
+            /* the structure is sound, so where the next extension starts is known even when the
+               declared length is wrong: step to the real boundary rather than skipping over it */
+            if (b + l > eend && b + 5 + nl <= eend) { next = b + 5 + nl; en.label += ' (length says ' + l + ', the name ends at ' + (5 + nl) + ')'; }
+          }
+        }
+        if (b + l > eend) m.tlsExtBad = true;
       } else if (t === 43) {
         if (isClient) {
           const ll = d[b], list = [];
@@ -1924,7 +1954,23 @@
         st.alpn = names.join(',');
         en.add('ALPN Protocols', names.join(', '), b, l);
       }
+      if (next !== null) { r = next; continue; }
+      if (l > eend - b) {
+        /* where the next extension starts cannot be worked out from a length that does not fit, and
+           guessing would invent structure, so the list stops here and says so */
+        m.tlsExtBad = true;
+        en.add('Malformed: length ' + l + ' does not fit the ' + Math.max(0, eend - b) + ' byte(s) left', '', b, Math.max(0, eend - b));
+        en.label += ' malformed: length ' + l + ' runs past the end of the extensions';
+        r = b;
+        break;
+      }
       r += 4 + l;
+    }
+    if (isClient && st && st.extDeclared !== undefined && r - st.extStart !== st.extDeclared) {
+      m.tlsExtBad = true;
+      m.extLenDeclared = st.extDeclared;
+      m.extLenReal = r - st.extStart;
+      n.add('Extensions length mismatch: the field says ' + st.extDeclared + ' bytes, parsing stops after ' + (r - st.extStart), 0, 0);
     }
   }
 
