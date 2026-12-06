@@ -74,7 +74,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     'Password must be at least 8 characters.': 'كلمة المرور يجب أن تكون 8 أحرف على الأقل.',
     'Telegram': 'تيليجرام', 'Checking Telegram...': 'جارٍ التحقق من تيليجرام...', 'Get sign-in codes and news in Telegram.': 'احصل على رموز الدخول والأخبار في تيليجرام.',
     'Get a link code': 'احصل على رمز الربط', 'Open the bot': 'افتح البوت', 'Unlink Telegram': 'افصل تيليجرام', 'Codes by Telegram': 'الرموز عبر تيليجرام', 'News': 'الأخبار',
-    'Telegram is connected.': 'تيليجرام متصل.', 'Telegram is not available yet.': 'تيليجرام غير متاح بعد.', 'Telegram is not set up for this account.': 'تيليجرام غير مهيأ لهذا الحساب.',
+    'Telegram is connected.': 'تيليجرام متصل.', 'Telegram is not available yet. Sign in with your email and password as usual.': 'تيليجرام غير متاح بعد. سجّل الدخول ببريدك وكلمة المرور كالمعتاد.', 'Telegram is not set up for this account.': 'تيليجرام غير مهيأ لهذا الحساب.',
     'Confirm this device again.': 'أكّد هذا الجهاز مرة أخرى.', 'Wait a minute and try again.': 'انتظر دقيقة ثم حاول مرة أخرى.', 'Try again in a moment.': 'حاول بعد لحظات.',
     'Confirm your email first.': 'أكّد بريدك أولاً.', 'Sign in again.': 'سجّل الدخول مرة أخرى.', 'Enter this code in the bot within ten minutes.': 'اكتب هذا الرمز في البوت خلال عشر دقائق.', 'Telegram is unlinked.': 'تم فصل تيليجرام.', 'Saved.': 'تم الحفظ.',
     'Too many tries. Wait a few minutes.': 'محاولات كثيرة. انتظر بضع دقائق.',
@@ -280,6 +280,8 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     if (!note) return;
     var link = '', busy = false;
     function off(text) { [bc, bo, bu, wc, wn].forEach(function (n) { if (n) n.hidden = true; }); if (box) box.hidden = true; note.textContent = text; }
+    /* The Worker that carries Telegram is not deployed yet: say what still works instead of leaving a dead card. */
+    function offNotYet() { off(t('Telegram is not available yet. Sign in with your email and password as usual.')); }
     function paint(st) {
       var linked = !!(st && st.linked);
       note.textContent = linked ? t('Telegram is connected.') : t('Get sign-in codes and news in Telegram.');
@@ -292,7 +294,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
       if (pn) pn.checked = !!(st && st.news);
     }
     function quiet(e) {
-      if (e && e.code === 'notdeployed') return off(t('Telegram is not available yet.'));
+      if (e && e.code === 'notdeployed') return offNotYet();
       if (e && (e.code === 'device' || e.code === 'nosession')) return off(t('Confirm this device again.'));
       off(t('Telegram is not set up for this account.'));
     }
@@ -303,17 +305,17 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
         if (box) { box.hidden = false; box.textContent = String(r.code || ''); addCopy(box); }
         if (bo) { bo.hidden = !link; if (link) bo.setAttribute('href', tgHref(link)); }
         msg(el, t('Enter this code in the bot within ten minutes.'), true);
-      }, function (e) { if (e && e.code === 'notdeployed') off(t('Telegram is not available yet.')); else msg(el, t(e.message), false); });
+      }, function (e) { if (e && e.code === 'notdeployed') offNotYet(); else msg(el, t(e.message), false); });
     });
     var save = function () {
       if (busy) return;
       busy = true;
-      tgCall('/tg/prefs', { codes: !!(pc && pc.checked), news: !!(pn && pn.checked) }).then(function () { msg(el, t('Saved.'), true); busy = false; }, function (e) { busy = false; if (e && e.code === 'notdeployed') off(t('Telegram is not available yet.')); else msg(el, t(e.message), false); });
+      tgCall('/tg/prefs', { codes: !!(pc && pc.checked), news: !!(pn && pn.checked) }).then(function () { msg(el, t('Saved.'), true); busy = false; }, function (e) { busy = false; if (e && e.code === 'notdeployed') offNotYet(); else msg(el, t(e.message), false); });
     };
     if (pc) pc.addEventListener('change', save);
     if (pn) pn.addEventListener('change', save);
     if (bu) bu.addEventListener('click', function () {
-      run(el, bu, function () { return tgCall('/tg/unlink', {}); }).then(function () { link = ''; paint({ linked: false }); msg(el, t('Telegram is unlinked.'), true); }, function (e) { if (e && e.code === 'notdeployed') off(t('Telegram is not available yet.')); else msg(el, t(e.message), false); });
+      run(el, bu, function () { return tgCall('/tg/unlink', {}); }).then(function () { link = ''; paint({ linked: false }); msg(el, t('Telegram is unlinked.'), true); }, function (e) { if (e && e.code === 'notdeployed') offNotYet(); else msg(el, t(e.message), false); });
     });
   }
   async function publicCall(path, body) {
