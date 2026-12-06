@@ -59,7 +59,8 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     'Saved filters': 'الفلاتر المحفوظة', 'Language': 'اللغة', 'created': 'أُنشئ', 'expires': 'ينتهي', 'recipients': 'المستلمون',
     'This file lists what the service holds for this account. Packet captures are never sent to the service, so none are in it.': 'يعرض هذا الملف ما تحتفظ به الخدمة لهذا الحساب. ملفات التقاط الحزم لا تُرسل إلى الخدمة أبداً، لذلك لا يوجد منها شيء هنا.',
     'The service also keeps a security log (type of event, time, shortened network address) and copies of contact-form messages for the team. Only the service can read those, so they are not in this file.': 'تحتفظ الخدمة أيضاً بسجل أمان (نوع الحدث والوقت وعنوان شبكة مختصر) ونسخ من رسائل نموذج التواصل للفريق. الخدمة فقط تستطيع قراءتها، لذلك ليست في هذا الملف.',
-    'Data downloaded.': 'تم تنزيل البيانات.',
+    'Copy email address': 'نسخ عنوان البريد الإلكتروني', 'Email address copied': 'تم نسخ عنوان البريد الإلكتروني',
+    'Data downloaded: {file}': 'تم تنزيل البيانات: {file}', 'Could not read: {list}. Those parts are marked in the file.': 'تعذّرت قراءة: {list}. الأجزاء غير المقروءة محدَّدة في الملف.',
     'Delete my account': 'حذف حسابي', 'Delete account and cloud data?': 'حذف الحساب والبيانات السحابية؟',
     'Account deleted.': 'تم حذف الحساب.', 'For security, sign in again, then delete your account.': 'لأسباب أمنية، سجّل الدخول مرة أخرى ثم احذف حسابك.',
     'Only your email, and the saved filters and language you choose to sync, are stored. Packet captures and their contents never leave your device.': 'نخزّن بريدك فقط، والفلاتر المحفوظة واللغة التي تختار مزامنتها. ملفات الالتقاط ومحتواها لا تغادر جهازك أبداً.',
@@ -102,7 +103,6 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     'Resend in': 'إعادة الإرسال بعد', 's': 'ث', 'Code is 6 digits.': 'الرمز 6 أرقام.', 'Enter the 6-digit code from the email.': 'اكتب الرمز المكوّن من 6 أرقام من الرسالة.',
     'Change email': 'تغيير البريد الإلكتروني', 'New email': 'البريد الإلكتروني الجديد',
     'Your account': 'حسابك', 'Some parts could not be read': 'بعض الأجزاء تعذرت قراءتها', 'Try again with a connection.': 'حاول مرة أخرى مع وجود اتصال.',
-    'Data downloaded. Some parts could not be read; they are marked in the file.': 'تم تنزيل البيانات. بعض الأجزاء تعذرت قراءتها، وهي معلَّمة في الملف.',
     'No internet connection. Your account is still here; press Delete my account again when you are online.': 'لا يوجد اتصال بالإنترنت. حسابك ما زال موجوداً، اضغط حذف حسابي مرة أخرى عند الاتصال.',
     'Your account is still here, but some data could not be deleted. Press Delete my account again to finish.': 'حسابك ما زال موجوداً، لكن بعض البيانات لم تُحذف. اضغط حذف حسابي مرة أخرى لإكمال الحذف.',
     'Your data is deleted. For security, sign in again, then press Delete my account to finish.': 'تم حذف بياناتك. لأسباب أمنية سجّل الدخول مرة أخرى ثم اضغط حذف حسابي لإكمال الحذف.',
@@ -1028,7 +1028,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     var s = session(); if (!s) { showForm(); return; }
     if (cfg.otpUrl) { var ok = true; try { ok = await deviceTrusted(); } catch (e) { ok = !needCode() && e && e.code === 'offline'; } if (!ok) { showDevice(justCreated); return; } }
     var el = dlg('<h3>' + esc(t('Email')) + '</h3><p>' + esc(t('Signed in as')) + ' <b dir="ltr">' + esc(s.email) + '</b> '
-      + '<button class="btn ghost sm" id="xa-copy" type="button">' + esc(t('Copy')) + '</button></p>' +
+      + '<button class="btn ghost sm" id="xa-copy" type="button" aria-label="' + esc(t('Copy email address')) + '">' + esc(t('Copy')) + '</button></p>' +
       '<p id="xa-ver" class="xver"></p>' +
       '<div class="xrow"><button class="btn ghost sm" id="xa-send" type="button">' + esc(t('Send verification email')) + '</button><button class="btn ghost sm" id="xa-check" type="button">' + esc(t('Check again')) + '</button></div>' +
       '<h3>' + esc(t('Sync saved filters and language')) + '</h3><p id="xa-last" class="xver"></p>' +
@@ -1051,7 +1051,7 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     if (cp) cp.addEventListener('click', function () {
       /* The address and the button sit at the top of a long panel; a message at the bottom is off-screen on a
          phone, so the button itself says it worked and goes back after a moment. */
-      var done = function () { cp.textContent = t('Copied'); setTimeout(function () { if (cp.isConnected) cp.textContent = t('Copy'); }, 1800); };
+      var done = function () { cp.textContent = t('Copied'); cp.setAttribute('aria-label', t('Email address copied')); setTimeout(function () { if (cp.isConnected) { cp.textContent = t('Copy'); cp.setAttribute('aria-label', t('Copy email address')); } }, 1800); };
       var bad = function () { msg(el, t('Could not copy. Select the address and copy it yourself.'), false); };
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s.email).then(done, bad);
@@ -1140,8 +1140,13 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
     if (emBtn) { if (cfg.otpUrl && cfg.emailChange === true) emBtn.addEventListener('click', function () { showChangeEmail(); }); else emBtn.remove(); }
     el.querySelector('#xa-data').addEventListener('click', function () {
       run(el, el.querySelector('#xa-data'), downloadData).then(function (r) {
-        if (r && r.missing && r.missing.length) msg(el, t('Data downloaded. Some parts could not be read; they are marked in the file.'), false);
-        else msg(el, t('Data downloaded.'), true);
+        /* Name the file, and name the parts that could not be read: "some parts" leaves a person guessing
+           whether the thing they came for is in there. */
+        var head = t('Data downloaded: {file}').replace('{file}', r && r.name ? isoNum(r.name) : '');
+        if (r && r.missing && r.missing.length) {
+          var sep = lang() === 'ar' ? '\u060c ' : ', ';
+          msg(el, head + '. ' + t('Could not read: {list}. Those parts are marked in the file.').replace('{list}', r.missing.join(sep)), false);
+        } else msg(el, head, true);
       }, function () {});
     });
     var devBox = el.querySelector('#xa-devs');
