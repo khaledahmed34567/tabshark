@@ -349,6 +349,19 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
   async function requireDevice() { if (!(await deviceTrusted())) throw fail('Verify this device first.', 'device'); }
   function sendDeviceCode() { return deviceCall('/device/send', { deviceId: devIdOrFail(), lang: lang() }); }
   function cleanCode(v) { return String(v || '').replace(/\D/g, '').slice(0, 6); }
+  /* Pasting a whole code email into a 6-digit box: keep the six digits, drop the rest. One delegated
+     listener for every one-time-code box (device check, change password, gate reset), so a screen
+     added later gets it with no extra code. A short paste is left to the box's own clean-up. */
+  document.addEventListener('paste', function (e) {
+    var el = e.target;
+    if (!el || el.tagName !== 'INPUT' || !el.getAttribute || el.getAttribute('autocomplete') !== 'one-time-code') return;
+    var d = e.clipboardData || window.clipboardData; if (!d || !d.getData) return;
+    var dig = String(d.getData('text') || '').replace(/\D/g, '');
+    if (dig.length < 6) return;
+    e.preventDefault();
+    el.value = dig.slice(0, 6);
+    try { el.dispatchEvent(new Event('input', { bubbles: true })); } catch (x) { /* none */ }
+  }, true);
   function resetIssue(code, pw) {
     if (cleanCode(code).length !== 6) return 'Enter the 6-digit code from the email.';
     if (String(pw || '').length < 8) return 'Password must be at least 8 characters.';
