@@ -1706,12 +1706,14 @@ function tgHref(v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\/(t|tel
      Picking alone leaves what is already on screen in the old language, which is how a half-translated panel
      would happen; the app's own toggle reloads for the same reason. */
   function switchLanguage(want) {
-    try { if (window.TabSharkI18n && window.TabSharkI18n.pick) window.TabSharkI18n.pick(want); } catch (e) { /* none */ }
-    try { document.dispatchEvent(new window.CustomEvent('tabshark:lang-switch', { detail: { lang: want } })); } catch (e) { /* none */ }
-    var go = function () { try { location.reload(); } catch (e) { /* none */ } };
-    try { if (window.TabSharkKeep && window.TabSharkKeep.beforeReload) window.TabSharkKeep.beforeReload().then(go, go); else go(); } catch (e) { go(); }
+    var apply = function () {
+      try { if (window.TabSharkI18n && window.TabSharkI18n.pick) window.TabSharkI18n.pick(want); } catch (e) { /* none */ }
+      try { document.dispatchEvent(new window.CustomEvent('tabshark:lang-switch', { detail: { lang: want } })); } catch (e) { /* none */ }
+    };
+    /* one guarded path for every language switch: it keeps the open capture, and refuses to drop it quietly */
+    if (window.TabSharkI18n && window.TabSharkI18n.switchNow) { window.TabSharkI18n.switchNow(want, apply); return; }
+    apply(); try { location.reload(); } catch (e) { /* none */ }
   }
   window.TabSharkAccount = { switchLanguage: switchLanguage, enabled: enabled, session: session, signUp: signUp, signIn: signIn, signOut: signOut, resetPassword: resetPassword, confirmReset: confirmReset, sendVerification: sendVerification, isVerified: isVerified, upload: upload, download: download, deleteAccount: deleteAccount, syncState: syncState, listDevices: listDevices, removeDevice: removeDevice, buildExport: buildExport, downloadData: downloadData, sendSupport: sendSupport, touchDevice: touchDevice, changePasswordStart: changePasswordStart, changePasswordFinish: changePasswordFinish, deviceTrusted: deviceTrusted, verified: verified, sendDeviceCode: sendDeviceCode, checkDeviceCode: checkDeviceCode, deviceId: deviceId, when: { ago: fmtAgo, at: fmtWhen }, workerCall: function (path, body) { return deviceCall(path, body); }, tg: { call: tgCall, devTok: devTok }, otp: { cleanCode: cleanCode, cdText: cdText, resetIssue: resetIssue }, show: show, localPrefs: localPrefs, cfg: cfg, gate: gate, gateState: gateState, signUpFull: signUpFull, required: required };
   if (required()) gate().catch(function () { gateLogin(false); }); /* runs at startup */
 })();
-
