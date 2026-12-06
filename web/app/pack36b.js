@@ -230,6 +230,26 @@
 
   var FSI = '\u2068', PDI = '\u2069';
 
+  /* Why a server name could not be read, in Arabic, with every number isolated so it cannot drag the
+     sentence. One extension can carry two reasons, so they are split and translated one by one. */
+  function arSniWhy(why) {
+    var one = function (w) {
+      var m;
+      m = /^only (\d+) byte\(s\) where the name list header needs 5$/.exec(w);
+      if (m) return 'لا يوجد سوى ' + arBytesN(+m[1]) + ' حيث تحتاج ترويسة قائمة الأسماء 5 بايتات';
+      m = /^name type (\d+) is not host_name \(0\), so there is no name at the expected place$/.exec(w);
+      if (m) return 'نوع الاسم ' + m[1] + ' ليس host_name (0)، فلا يوجد اسم في الموضع المتوقع';
+      m = /^the name claims (\d+) bytes and only (\d+) are inside this extension$/.exec(w);
+      if (m) return 'الاسم يدّعي ' + arBytesN(+m[1]) + ' ولا يوجد داخل هذا الامتداد سوى ' + arBytesN(+m[2]);
+      m = /^the list length says (\d+) bytes but the name it holds is (\d+) bytes$/.exec(w);
+      if (m) return 'طول القائمة يقول ' + arBytesN(+m[1]) + ' والاسم داخلها ' + arBytesN(+m[2]);
+      m = /^length (\d+) runs past the end of the extensions$/.exec(w);
+      if (m) return 'الطول ' + arBytesN(+m[1]) + ' يتجاوز نهاية الامتدادات';
+      return FSI + w + PDI;
+    };
+    return String(why).split(' malformed: ').map(one).join('، ');
+  }
+
   function arTreeLabel(label) {
     if (!label) return null;
     var s = String(label), m;
@@ -259,6 +279,16 @@
     if (m) return 'خيار TCP - ' + (TREE_OPTION[m[1]] || m[1]) + ': ' + FSI + m[2] + PDI;
     m = /^TCP Option - ([^:]+)$/.exec(s);
     if (m) return 'خيار TCP - ' + (TREE_OPTION[m[1]] || m[1]);
+    /* the server name: a name, or the reasons there is none, each number kept out of the Arabic */
+    m = /^Extension: server_name \(len=(\d+)\) name=(.+)$/.exec(s);
+    if (m) return 'الامتداد: server_name (الطول=' + m[1] + ') الاسم=' + FSI + m[2] + PDI;
+    m = /^Extension: server_name \(len=(\d+)\) malformed: (.+)$/.exec(s);
+    if (m) return 'الامتداد: server_name (الطول=' + m[1] + ') معطوب: ' + arSniWhy(m[2]);
+    m = /^Malformed: (.+)$/.exec(s);
+    if (m) return 'معطوب: ' + arSniWhy(m[1]);
+    m = /^Extensions length mismatch: the field says (\d+) bytes, parsing stops after (\d+)$/.exec(s);
+    if (m) return 'عدم تطابق طول الامتدادات: الحقل يقول ' + arBytesN(+m[1]) + ' والقراءة تتوقف بعد ' + arBytesN(+m[2]);
+    if (s === 'Raw extension bytes') return 'بايتات الامتداد كما هي';
     m = /^(Flags|File Data|Options|Extension): (.*)$/.exec(s);
     if (m) return TREE_HEADING[m[1]] + ': ' + FSI + m[2] + PDI;
     if (TREE_FIELD[s]) return TREE_FIELD[s];
