@@ -38,7 +38,7 @@ It runs entirely on the page. Nothing is uploaded, and there is no server and no
 | `frame.len > 200` | Packets longer than 200 bytes |
 | `dns.qry.name contains "example"` | DNS queries by name |
 | `http.request.method == "GET"` | HTTP requests by method |
-| `(tcp || udp) && !dns` | Grouping and negation |
+| `(tcp \|\| udp) && !dns` | Grouping and negation |
 | `example.com` | Any bare word searches the list text |
 
 Operators: `==`, `!=`, `>`, `<`, `>=`, `<=`, `contains`. Combine with `&&`, `||`, `!` and parentheses.
@@ -58,8 +58,7 @@ Operators: `==`, `!=`, `>`, `<`, `>=`, `<=`, `contains`. Combine with `&&`, `||`
 | --- | --- |
 | `index.html` | Page layout |
 | `styles.css` | Styling |
-| `pcap-parser.js` | Capture reader, packet decoder, flow analysis, sample generator |
-| `app.js` | Filter, packet list, protocol tree, hex viewer |
+| `app.js` | Capture reader, packet decoder, flow analysis, sample generator, filter, packet list, protocol tree, hex viewer |
 
 ## Limitations
 
