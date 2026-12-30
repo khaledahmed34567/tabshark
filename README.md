@@ -71,6 +71,14 @@ python3 -m http.server 8000
 
 **Prefer a window?** [TabShark-Desktop](https://github.com/khaledahmed34567/TabShark-Desktop) is the same dissector in an Electron shell, with a native Open dialog and file association.
 
+## Try it for a week
+
+<p align="center">
+  <a href="https://api-v1.tabshark.cv/invite/d686c06ed6de66b3f0629405?lang=en"><img src="ticket.svg" alt="7 days of Plus, on us" width="100%"></a>
+</p>
+
+The invite above opens TabShark Plus for seven days: free, once, and it ends by itself. It covers 10 captures a day up to 10 MB each and 3 Layth answers a day. Use the address of your account, or the one you will sign up with.
+
 ## How it works
 
 <p align="center">
