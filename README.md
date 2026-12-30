@@ -15,6 +15,8 @@ TabShark opens a packet capture in your browser and shows you what is actually o
 
 It runs entirely on the page. There is no upload, no server call and no external API in the analysis path, so a capture from a client network never leaves the machine it was opened on.
 
+> **Proprietary. Not open source.** This source is published so it can be read, not used. See [LICENSE](LICENSE): all rights reserved, no reuse, and any permission has to come from the author in writing.
+
 ![TabShark showing the packet list, protocol tree and hex panes](docs/screenshot.png)
 
 ---
@@ -262,7 +264,11 @@ A parser bug deserves a test that fails without the fix. The tests in this repo 
 
 ## Licence
 
-TabShark is Khaled Ahmed's work, and no open-source licence has been published for it yet. The repository is public so the code can be read and the tool can be used at [tabshark.cv](https://tabshark.cv); it is not a grant to reuse or redistribute the code. If you want to use it in your own product, open an issue and ask.
+**TabShark is proprietary software. It is not open source.**
+
+The source is published so it can be read, not used. The [LICENSE](LICENSE) in this repository is the whole of the terms, and in short: all rights reserved, no copying, no modification, no redistribution or sublicensing, no selling, no commercial use, no derivative works, no removing notices, and no use of the name or the marks. Any other use needs Khaled's prior written permission.
+
+Copyright (c) 2026 Khaled Ahmed Abd El Razek. All rights reserved.
 
 ## Author
 
