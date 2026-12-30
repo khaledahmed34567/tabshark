@@ -1,10 +1,20 @@
-# TabShark
+<p align="center">
+  <img src="docs/banner.png" alt="TabShark: every packet, every field" width="100%">
+</p>
 
-![TabShark showing the packet list, protocol tree and hex panes](docs/screenshot.png)
+<p align="center">
+  <a href="https://tabshark.cv"><b>tabshark.cv</b></a> ·
+  <a href="https://tabshark.cv/pricing">Plans</a> ·
+  <a href="https://apis.tabshark.cv/docs">API docs</a>
+</p>
+
+# TabShark
 
 TabShark opens packet capture files (`.pcap` and `.pcapng`) in your browser and shows what is inside: every packet, every protocol layer, every field, and the raw bytes behind it.
 
 It runs entirely on the page. Nothing is uploaded, and there is no server and no external API.
+
+![TabShark showing the packet list, protocol tree and hex panes](docs/screenshot.png)
 
 ## What it does
 
@@ -67,6 +77,17 @@ Operators: `==`, `!=`, `>`, `<`, `>=`, `<=`, `contains`. Combine with `&&`, `||`
 - HTTP/2, QUIC and other protocols appear as plain TCP or UDP.
 - Large captures are parsed in the main thread, so very big files take a moment.
 
+## The rest of TabShark
+
+| Where | What |
+| --- | --- |
+| [tabshark.cv](https://tabshark.cv) | The product site |
+| [TabShark-Desktop](https://github.com/khaledahmed34567/TabShark-Desktop) | The same dissector as an Electron app |
+| [tabshark-workers](https://github.com/khaledahmed34567/tabshark-workers) | The Cloudflare Workers behind the site |
+| [apis.tabshark.cv/docs](https://apis.tabshark.cv/docs) | The API that returns the analysis as JSON |
+
 ## Author
 
-Khaled Ahmed: [linkedin.com/in/khaled-ahmed-241002386](https://www.linkedin.com/in/khaled-ahmed-241002386)
+Khaled Ahmed, cybersecurity and software developer.
+
+[Portfolio](https://khaled3hmed.me) · [LinkedIn](https://www.linkedin.com/in/khaled-ahmed-abdelrazek)
