@@ -1,0 +1,5147 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Apex API",
+    "version": "2.0.0",
+    "description": "A database for students who hold the TabShark student pass. Powered by TabShark.",
+    "contact": {
+      "email": "support@tabshark.cv"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://apex.tabshark.cv"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Rows",
+      "description": "The heart of Apex. A table is made by the first row you put in it."
+    },
+    {
+      "name": "Images",
+      "description": "png, jpeg, webp or gif, up to 512 KB each. The bytes travel as base64 inside JSON."
+    },
+    {
+      "name": "Your key",
+      "description": "What the key opens and how much of the day is left."
+    },
+    {
+      "name": "Open to everyone",
+      "description": "No key and no sign-in."
+    },
+    {
+      "name": "Signing in",
+      "description": "What the sign-in page calls. The session is your TabShark sign-in, sent as Authorization: Bearer."
+    },
+    {
+      "name": "Projects and keys",
+      "description": "The dashboard's own calls. Making and deleting ask for a fresh authenticator code."
+    },
+    {
+      "name": "Dashboard data",
+      "description": "The same rows and images, seen by the signed-in student who owns them."
+    }
+  ],
+  "paths": {
+    "/v1/rows": {
+      "post": {
+        "operationId": "rowsInsert",
+        "tags": [
+          "Rows"
+        ],
+        "summary": "Add a row",
+        "description": "Puts one JSON object in a table and gives it an id. The table is made if it is new.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "table",
+                  "row"
+                ],
+                "properties": {
+                  "table": {
+                    "type": "string",
+                    "description": "The table's name: a lowercase letter, then letters, digits or _, up to 40."
+                  },
+                  "row": {
+                    "type": "object",
+                    "description": "Your fields. Up to 8 KB as JSON with the student pass."
+                  }
+                }
+              },
+              "example": {
+                "table": "notes",
+                "row": {
+                  "title": "first note",
+                  "done": false
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "row": {
+                      "type": "object",
+                      "properties": {
+                        "_id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "done": {
+                          "type": "boolean"
+                        },
+                        "_created": {
+                          "type": "number"
+                        },
+                        "_updated": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "id": "row_1f9c2a7b4d8e3a6c0b",
+                  "row": {
+                    "_id": "row_1f9c2a7b4d8e3a6c0b",
+                    "title": "first note",
+                    "done": false,
+                    "_created": 1798700000000,
+                    "_updated": 1798700000000
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_request: A field is missing or has the wrong shape. detail says which. bad_json: The body is not a JSON object. bad_table: The table's name is not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "table_full: The table holds as many rows as it can. table_limit: The project holds as many tables as it can. storage_full: The account's storage is full. Delete something first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "too_large: The request body is too big: 64 KB, more for images. row_too_large: One row is over its size.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: Too many requests in one minute. Wait for the next one. quota_reached: The day's reads or writes are used up. They start again at midnight UTC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rows/{table}": {
+      "get": {
+        "operationId": "rowsList",
+        "tags": [
+          "Rows"
+        ],
+        "summary": "Read a table",
+        "description": "Rows of one table, in pages. When next is not null, send it back as after for the next page.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "description": "The table's name: a lowercase letter, then letters, digits or _, up to 40.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Rows in one page, 200 unless you say, up to 1000.",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "description": "The next you got from the page before.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "_id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "done": {
+                            "type": "boolean"
+                          },
+                          "_created": {
+                            "type": "number"
+                          },
+                          "_updated": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "rows": [
+                    {
+                      "_id": "row_1f9c2a7b4d8e3a6c0b",
+                      "title": "first note",
+                      "done": false,
+                      "_created": 1798700000000,
+                      "_updated": 1798700000000
+                    }
+                  ],
+                  "next": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_table: The table's name is not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: Too many requests in one minute. Wait for the next one. quota_reached: The day's reads or writes are used up. They start again at midnight UTC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rows/{table}:where": {
+      "post": {
+        "operationId": "rowsWhere",
+        "tags": [
+          "Rows"
+        ],
+        "summary": "Find rows",
+        "description": "Rows where every field you send is equal to its value. limit and after work here too.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "description": "The table's name: a lowercase letter, then letters, digits or _, up to 40.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Rows in one page.",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "description": "The next you got from the page before.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "match"
+                ],
+                "properties": {
+                  "match": {
+                    "type": "object",
+                    "description": "Field and value pairs: texts, numbers, true, false or null."
+                  }
+                }
+              },
+              "example": {
+                "match": {
+                  "done": false
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "_id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "done": {
+                            "type": "boolean"
+                          },
+                          "_created": {
+                            "type": "number"
+                          },
+                          "_updated": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "rows": [
+                    {
+                      "_id": "row_1f9c2a7b4d8e3a6c0b",
+                      "title": "first note",
+                      "done": false,
+                      "_created": 1798700000000,
+                      "_updated": 1798700000000
+                    }
+                  ],
+                  "next": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_request: A field is missing or has the wrong shape. detail says which. bad_json: The body is not a JSON object. bad_table: The table's name is not allowed. bad_field: A field name or value cannot be searched.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "too_large: The request body is too big: 64 KB, more for images.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: Too many requests in one minute. Wait for the next one. quota_reached: The day's reads or writes are used up. They start again at midnight UTC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rows/{table}:count": {
+      "get": {
+        "operationId": "rowsCount",
+        "tags": [
+          "Rows"
+        ],
+        "summary": "Count rows",
+        "description": "How many rows the table holds.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "description": "The table's name: a lowercase letter, then letters, digits or _, up to 40.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "table": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "table": "notes",
+                  "count": 12
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_table: The table's name is not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: Too many requests in one minute. Wait for the next one. quota_reached: The day's reads or writes are used up. They start again at midnight UTC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rows/{table}/{id}": {
+      "get": {
+        "operationId": "rowsGet",
+        "tags": [
+          "Rows"
+        ],
+        "summary": "Read one row",
+        "description": "One row by its id.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "description": "The table's name: a lowercase letter, then letters, digits or _, up to 40.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The row's id, row_...",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "row": {
+                      "type": "object",
+                      "properties": {
+                        "_id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "done": {
+                          "type": "boolean"
+                        },
+                        "_created": {
+                          "type": "number"
+                        },
+                        "_updated": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "row": {
+                    "_id": "row_1f9c2a7b4d8e3a6c0b",
+                    "title": "first note",
+                    "done": false,
+                    "_created": 1798700000000,
+                    "_updated": 1798700000000
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_table: The table's name is not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Nothing here with that id, or it is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: Too many requests in one minute. Wait for the next one. quota_reached: The day's reads or writes are used up. They start again at midnight UTC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "rowsPatch",
+        "tags": [
+          "Rows"
+        ],
+        "summary": "Change a row",
+        "description": "Changes the fields you send and keeps the rest.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "description": "The table's name: a lowercase letter, then letters, digits or _, up to 40.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The row's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "patch"
+                ],
+                "properties": {
+                  "patch": {
+                    "type": "object",
+                    "description": "The fields to change."
+                  }
+                }
+              },
+              "example": {
+                "patch": {
+                  "done": true
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "row": {
+                      "type": "object",
+                      "properties": {
+                        "_id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "done": {
+                          "type": "boolean"
+                        },
+                        "_created": {
+                          "type": "number"
+                        },
+                        "_updated": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "row": {
+                    "_id": "row_1f9c2a7b4d8e3a6c0b",
+                    "title": "first note",
+                    "done": true,
+                    "_created": 1798700000000,
+                    "_updated": 1798700000000
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_request: A field is missing or has the wrong shape. detail says which. bad_json: The body is not a JSON object. bad_table: The table's name is not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "storage_full: The account's storage is full. Delete something first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Nothing here with that id, or it is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "too_large: The request body is too big: 64 KB, more for images. row_too_large: One row is over its size.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: Too many requests in one minute. Wait for the next one. quota_reached: The day's reads or writes are used up. They start again at midnight UTC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "rowsDelete",
+        "tags": [
+          "Rows"
+        ],
+        "summary": "Delete a row",
+        "description": "Removes the row and gives its storage back. There is no undo.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "description": "The table's name: a lowercase letter, then letters, digits or _, up to 40.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The row's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "deleted": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_table: The table's name is not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Nothing here with that id, or it is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: Too many requests in one minute. Wait for the next one. quota_reached: The day's reads or writes are used up. They start again at midnight UTC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/files": {
+      "post": {
+        "operationId": "filesUpload",
+        "tags": [
+          "Images"
+        ],
+        "summary": "Upload an image",
+        "description": "The type is checked against the image's own first bytes, so a renamed file is refused.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "mime",
+                  "data"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "A file name, up to 80 letters."
+                  },
+                  "mime": {
+                    "type": "string",
+                    "description": "image/png, image/jpeg, image/webp or image/gif."
+                  },
+                  "data": {
+                    "type": "string",
+                    "description": "The image as base64."
+                  }
+                }
+              },
+              "example": {
+                "name": "logo.png",
+                "mime": "image/png",
+                "data": "iVBORw0KGgo..."
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "file": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "mime": {
+                          "type": "string"
+                        },
+                        "bytes": {
+                          "type": "number"
+                        },
+                        "created_at": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "file": {
+                    "id": "file_5b1d0c9e7a42",
+                    "name": "logo.png",
+                    "mime": "image/png",
+                    "bytes": 20480,
+                    "created_at": 1798700000000
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_request: A field is missing or has the wrong shape. detail says which. bad_json: The body is not a JSON object. bad_image: The image is empty or is not base64.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "storage_full: The account's storage is full. Delete something first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "too_large: The request body is too big: 64 KB, more for images. image_too_large: One image is over 512 KB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "bad_type: Not a png, jpeg, webp or gif, or not the type you said.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: Too many requests in one minute. Wait for the next one. quota_reached: The day's reads or writes are used up. They start again at midnight UTC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "filesList",
+        "tags": [
+          "Images"
+        ],
+        "summary": "List images",
+        "description": "The newest 200 images of the project.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "mime": {
+                            "type": "string"
+                          },
+                          "bytes": {
+                            "type": "number"
+                          },
+                          "created_at": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    },
+                    "limit_bytes": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "files": [
+                    {
+                      "id": "file_5b1d0c9e7a42",
+                      "name": "logo.png",
+                      "mime": "image/png",
+                      "bytes": 20480,
+                      "created_at": 1798700000000
+                    }
+                  ],
+                  "limit_bytes": 524288
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: Too many requests in one minute. Wait for the next one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/files/{id}": {
+      "get": {
+        "operationId": "filesGet",
+        "tags": [
+          "Images"
+        ],
+        "summary": "One image's details",
+        "description": "Its name, type, size and date. Not the picture itself.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The image's id, file_...",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "file": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "mime": {
+                          "type": "string"
+                        },
+                        "bytes": {
+                          "type": "number"
+                        },
+                        "created_at": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "file": {
+                    "id": "file_5b1d0c9e7a42",
+                    "name": "logo.png",
+                    "mime": "image/png",
+                    "bytes": 20480,
+                    "created_at": 1798700000000
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Nothing here with that id, or it is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: Too many requests in one minute. Wait for the next one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "filesDelete",
+        "tags": [
+          "Images"
+        ],
+        "summary": "Delete an image",
+        "description": "Removes it and gives its storage back.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The image's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "deleted": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Nothing here with that id, or it is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: Too many requests in one minute. Wait for the next one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/files/{id}:link": {
+      "post": {
+        "operationId": "filesLink",
+        "tags": [
+          "Images"
+        ],
+        "summary": "Get a link to show it",
+        "description": "A signed link that works for 15 minutes without a key. Put it in an img tag. Whoever holds it sees the image until it ends.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The image's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "expires_at": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "url": "https://apex.tabshark.cv/v1/files/file_5b1d0c9e7a42/raw?exp=1798700900&sig=...",
+                  "expires_at": 1798700900000
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Nothing here with that id, or it is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: Too many requests in one minute. Wait for the next one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "operationId": "keyMe",
+        "tags": [
+          "Your key"
+        ],
+        "summary": "Who is this key",
+        "description": "The project, the key's name and the limits that really apply to it.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "key": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "prefix": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "plan": {
+                      "type": "string"
+                    },
+                    "tier": {
+                      "type": "string"
+                    },
+                    "limits": {
+                      "type": "object",
+                      "properties": {
+                        "per_minute": {
+                          "type": "number"
+                        },
+                        "reads_per_day": {
+                          "type": "number"
+                        },
+                        "writes_per_day": {
+                          "type": "number"
+                        },
+                        "row_bytes": {
+                          "type": "number"
+                        },
+                        "rows_per_table": {
+                          "type": "number"
+                        },
+                        "tables_per_project": {
+                          "type": "number"
+                        },
+                        "projects_per_account": {
+                          "type": "number"
+                        },
+                        "keys_per_project": {
+                          "type": "number"
+                        },
+                        "storage_bytes_per_account": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "project": {
+                    "id": "prj_9a1c",
+                    "name": "my-project"
+                  },
+                  "key": {
+                    "id": "key_77b0",
+                    "name": "default",
+                    "prefix": "apex_live_3k9x0a"
+                  },
+                  "plan": "plus",
+                  "tier": "plus",
+                  "limits": {
+                    "per_minute": 300,
+                    "reads_per_day": 50000,
+                    "writes_per_day": 10000,
+                    "row_bytes": 8192,
+                    "rows_per_table": 20000,
+                    "tables_per_project": 50,
+                    "projects_per_account": 10,
+                    "keys_per_project": 10,
+                    "storage_bytes_per_account": 52428800
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: Too many requests in one minute. Wait for the next one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "operationId": "keyUsage",
+        "tags": [
+          "Your key"
+        ],
+        "summary": "Today's usage",
+        "description": "Reads, writes and storage so far. The day turns at midnight UTC.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "day": {
+                      "type": "string"
+                    },
+                    "reads_today": {
+                      "type": "number"
+                    },
+                    "writes_today": {
+                      "type": "number"
+                    },
+                    "reads_limit": {
+                      "type": "number"
+                    },
+                    "writes_limit": {
+                      "type": "number"
+                    },
+                    "storage_used_bytes": {
+                      "type": "number"
+                    },
+                    "storage_limit_bytes": {
+                      "type": "number"
+                    },
+                    "plan": {
+                      "type": "string"
+                    },
+                    "tier": {
+                      "type": "string"
+                    },
+                    "tables": {
+                      "type": "number"
+                    },
+                    "rows": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "day": "2027-01-01",
+                  "reads_today": 120,
+                  "writes_today": 14,
+                  "reads_limit": 50000,
+                  "writes_limit": 10000,
+                  "storage_used_bytes": 20480,
+                  "storage_limit_bytes": 52428800,
+                  "plan": "plus",
+                  "tier": "plus",
+                  "tables": 3,
+                  "rows": 210
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: Too many requests in one minute. Wait for the next one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/plans": {
+      "get": {
+        "operationId": "publicPlans",
+        "tags": [
+          "Open to everyone"
+        ],
+        "summary": "The limits",
+        "description": "The numbers of the student pass, and the ones that stay after it ends.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "plans": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "for": {
+                            "type": "string"
+                          },
+                          "limits": {
+                            "type": "object",
+                            "properties": {
+                              "per_minute": {
+                                "type": "number"
+                              },
+                              "reads_per_day": {
+                                "type": "number"
+                              },
+                              "writes_per_day": {
+                                "type": "number"
+                              },
+                              "row_bytes": {
+                                "type": "number"
+                              },
+                              "rows_per_table": {
+                                "type": "number"
+                              },
+                              "tables_per_project": {
+                                "type": "number"
+                              },
+                              "projects_per_account": {
+                                "type": "number"
+                              },
+                              "keys_per_project": {
+                                "type": "number"
+                              },
+                              "storage_bytes_per_account": {
+                                "type": "number"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "plans": [
+                    {
+                      "id": "student",
+                      "name": "Student pass",
+                      "for": "students",
+                      "limits": {
+                        "per_minute": 300,
+                        "reads_per_day": 50000,
+                        "writes_per_day": 10000,
+                        "row_bytes": 8192,
+                        "rows_per_table": 20000,
+                        "tables_per_project": 50,
+                        "projects_per_account": 10,
+                        "keys_per_project": 10,
+                        "storage_bytes_per_account": 52428800
+                      }
+                    }
+                  ],
+                  "note": "..."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/certificates/{id}": {
+      "get": {
+        "operationId": "publicCertificate",
+        "tags": [
+          "Open to everyone"
+        ],
+        "summary": "Check a certificate",
+        "description": "The name, the course, the date and whether it still stands.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The number printed on the certificate.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "certificate": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "course": {
+                          "type": "string"
+                        },
+                        "issued_on": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "issuer": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "certificate": {
+                    "name": "Student Name",
+                    "course": "Orca",
+                    "issued_on": "2026-06-18",
+                    "status": "valid",
+                    "issuer": "Orca — TabShark"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Nothing here with that id, or it is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: Too many requests in one minute. Wait for the next one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "publicHealth",
+        "tags": [
+          "Open to everyone"
+        ],
+        "summary": "Is it up",
+        "description": "Answers when the service answers.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "version": "2.0.0"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/signin": {
+      "post": {
+        "operationId": "accountSignin",
+        "tags": [
+          "Signing in"
+        ],
+        "summary": "Finish a sign-in",
+        "description": "Trades the one-time ticket that GitHub, Google, LinkedIn or Discord brought back for a session. There is no password on Apex.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "ticket"
+                ],
+                "properties": {
+                  "ticket": {
+                    "type": "string",
+                    "description": "The ticket from the address. It works once, for two minutes."
+                  }
+                }
+              },
+              "example": {
+                "ticket": "..."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "session": {
+                      "type": "object",
+                      "properties": {
+                        "idToken": {
+                          "type": "string"
+                        },
+                        "refreshToken": {
+                          "type": "string"
+                        },
+                        "expires_in": {
+                          "type": "number"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "elevated": {
+                      "type": "string"
+                    },
+                    "scope": {
+                      "type": "string"
+                    },
+                    "expires_in": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "session": {
+                    "idToken": "...",
+                    "refreshToken": "...",
+                    "expires_in": 3600,
+                    "email": "student@example.com",
+                    "name": "Student"
+                  },
+                  "elevated": "...",
+                  "scope": "signin",
+                  "expires_in": 600
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_request: A field is missing or has the wrong shape. detail says which. bad_json: The body is not a JSON object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "signin_expired: The sign-in ticket was used or ran out. Start the sign-in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "too_large: The request body is too big: 64 KB, more for images.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: Too many requests in one minute. Wait for the next one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "accounts_unavailable: The account service did not answer. Try again in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/session": {
+      "get": {
+        "operationId": "accountSession",
+        "tags": [
+          "Signing in"
+        ],
+        "summary": "Where this account stands",
+        "description": "Whether the student pass is live, the terms are accepted and two-factor is on.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "student": {
+                      "type": "boolean"
+                    },
+                    "student_until": {
+                      "type": "string"
+                    },
+                    "plan_unavailable": {
+                      "type": "boolean"
+                    },
+                    "terms_accepted": {
+                      "type": "boolean"
+                    },
+                    "terms_version": {
+                      "type": "string"
+                    },
+                    "two_factor": {
+                      "type": "boolean"
+                    },
+                    "scope": {
+                      "type": "string"
+                    },
+                    "projects": {
+                      "type": "number"
+                    },
+                    "limits": {
+                      "type": "object",
+                      "properties": {
+                        "per_minute": {
+                          "type": "number"
+                        },
+                        "reads_per_day": {
+                          "type": "number"
+                        },
+                        "writes_per_day": {
+                          "type": "number"
+                        },
+                        "row_bytes": {
+                          "type": "number"
+                        },
+                        "rows_per_table": {
+                          "type": "number"
+                        },
+                        "tables_per_project": {
+                          "type": "number"
+                        },
+                        "projects_per_account": {
+                          "type": "number"
+                        },
+                        "keys_per_project": {
+                          "type": "number"
+                        },
+                        "storage_bytes_per_account": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "email": "student@example.com",
+                  "student": true,
+                  "student_until": "2027-05-01T00:00:00.000Z",
+                  "plan_unavailable": false,
+                  "terms_accepted": true,
+                  "terms_version": "2027-01-01",
+                  "two_factor": true,
+                  "scope": "view",
+                  "projects": 2,
+                  "limits": {
+                    "per_minute": 300,
+                    "reads_per_day": 50000,
+                    "writes_per_day": 10000,
+                    "row_bytes": 8192,
+                    "rows_per_table": 20000,
+                    "tables_per_project": 50,
+                    "projects_per_account": 10,
+                    "keys_per_project": 10,
+                    "storage_bytes_per_account": 52428800
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "accounts_unavailable: The account service did not answer. Try again in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/terms": {
+      "get": {
+        "operationId": "accountTerms",
+        "tags": [
+          "Signing in"
+        ],
+        "summary": "The terms",
+        "description": "Whether this account accepted them, and when.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "terms_version": {
+                      "type": "string"
+                    },
+                    "accepted": {
+                      "type": "boolean"
+                    },
+                    "accepted_at": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "terms_version": "2027-01-01",
+                  "accepted": true,
+                  "accepted_at": 1798700000000
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "accounts_unavailable: The account service did not answer. Try again in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "accountAccept",
+        "tags": [
+          "Signing in"
+        ],
+        "summary": "Accept the terms",
+        "description": "Records the account, the version and the time.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "accept"
+                ],
+                "properties": {
+                  "accept": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ],
+                    "description": "Must be true."
+                  }
+                }
+              },
+              "example": {
+                "accept": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "terms_version": {
+                      "type": "string"
+                    },
+                    "accepted": {
+                      "type": "boolean"
+                    },
+                    "accepted_at": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "terms_version": "2027-01-01",
+                  "accepted": true,
+                  "accepted_at": 1798700000000
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_request: A field is missing or has the wrong shape. detail says which. bad_json: The body is not a JSON object. not_accepted: accept must be true.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "too_large: The request body is too big: 64 KB, more for images.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "accounts_unavailable: The account service did not answer. Try again in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/totp": {
+      "get": {
+        "operationId": "accountTotp",
+        "tags": [
+          "Signing in"
+        ],
+        "summary": "Two-factor state",
+        "description": "Whether it is on, and how many recovery codes are left.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "enrolled": {
+                      "type": "boolean"
+                    },
+                    "recovery_codes_left": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "enrolled": true,
+                  "recovery_codes_left": 9
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "accounts_unavailable: The account service did not answer. Try again in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/totp:start": {
+      "post": {
+        "operationId": "accountTotpStart",
+        "tags": [
+          "Signing in"
+        ],
+        "summary": "Pair an authenticator",
+        "description": "A new secret for the authenticator app. Needs a sign-in from the last ten minutes.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "secret": {
+                      "type": "string"
+                    },
+                    "otpauth_uri": {
+                      "type": "string"
+                    },
+                    "digits": {
+                      "type": "number"
+                    },
+                    "period": {
+                      "type": "number"
+                    },
+                    "algorithm": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "secret": "JBSWY3DPEHPK3PXP",
+                  "otpauth_uri": "otpauth://totp/...",
+                  "digits": 6,
+                  "period": 30,
+                  "algorithm": "SHA1"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "terms_required: Accept the terms first. signin_required: Sign in again: pairing an authenticator needs a sign-in from the last ten minutes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "already_enrolled: Two-factor is already on.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "accounts_unavailable: The account service did not answer. Try again in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/totp:confirm": {
+      "post": {
+        "operationId": "accountTotpConfirm",
+        "tags": [
+          "Signing in"
+        ],
+        "summary": "Turn it on",
+        "description": "The first six digits turn it on. The recovery codes are shown this once.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "code"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "description": "The six digits."
+                  }
+                }
+              },
+              "example": {
+                "code": "123456"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "recovery_codes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "elevated": {
+                      "type": "string"
+                    },
+                    "scope": {
+                      "type": "string"
+                    },
+                    "expires_in": {
+                      "type": "number"
+                    },
+                    "expires_at": {
+                      "type": "number"
+                    },
+                    "view": {
+                      "type": "string"
+                    },
+                    "view_expires_in": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "recovery_codes": [
+                    "ABCD-EFGH"
+                  ],
+                  "elevated": "...",
+                  "scope": "full",
+                  "expires_in": 600,
+                  "expires_at": 1798700600000,
+                  "view": "...",
+                  "view_expires_in": 43200
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_request: A field is missing or has the wrong shape. detail says which. bad_json: The body is not a JSON object. not_started: Start pairing before confirming it. code_not_accepted: The code is wrong, old or already used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "signin_required: Sign in again: pairing an authenticator needs a sign-in from the last ten minutes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "already_enrolled: Two-factor is already on.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "too_large: The request body is too big: 64 KB, more for images.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "otp_locked: Too many wrong codes. Wait a few minutes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "accounts_unavailable: The account service did not answer. Try again in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/totp:verify": {
+      "post": {
+        "operationId": "accountTotpVerify",
+        "tags": [
+          "Signing in"
+        ],
+        "summary": "Open the dashboard",
+        "description": "Opens the dashboard for twelve hours, and keys and deletes for ten minutes.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "description": "The six digits."
+                  },
+                  "recovery_code": {
+                    "type": "string",
+                    "description": "Or a recovery code. Each works once."
+                  }
+                }
+              },
+              "example": {
+                "code": "123456"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "recovery_codes_left": {
+                      "type": "number"
+                    },
+                    "elevated": {
+                      "type": "string"
+                    },
+                    "scope": {
+                      "type": "string"
+                    },
+                    "expires_in": {
+                      "type": "number"
+                    },
+                    "expires_at": {
+                      "type": "number"
+                    },
+                    "view": {
+                      "type": "string"
+                    },
+                    "view_expires_in": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "recovery_codes_left": 9,
+                  "elevated": "...",
+                  "scope": "full",
+                  "expires_in": 600,
+                  "expires_at": 1798700600000,
+                  "view": "...",
+                  "view_expires_in": 43200
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_request: A field is missing or has the wrong shape. detail says which. bad_json: The body is not a JSON object. code_not_accepted: The code is wrong, old or already used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "terms_required: Accept the terms first. totp_not_set_up: Two-factor is not set up on this account yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "too_large: The request body is too big: 64 KB, more for images.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "otp_locked: Too many wrong codes. Wait a few minutes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "accounts_unavailable: The account service did not answer. Try again in a moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects": {
+      "get": {
+        "operationId": "projectsList",
+        "tags": [
+          "Projects and keys"
+        ],
+        "summary": "Your projects",
+        "description": "Each project with its keys, tables, rows and bytes.",
+        "security": [
+          {
+            "session": [],
+            "code": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "projects": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "number"
+                          },
+                          "storage_bytes": {
+                            "type": "number"
+                          },
+                          "keys": {
+                            "type": "number"
+                          },
+                          "tables": {
+                            "type": "number"
+                          },
+                          "rows": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    },
+                    "storage_used_bytes": {
+                      "type": "number"
+                    },
+                    "storage_limit_bytes": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "projects": [
+                    {
+                      "id": "prj_9a1c",
+                      "name": "my-project",
+                      "created_at": 1798700000000,
+                      "storage_bytes": 2048,
+                      "keys": 1,
+                      "tables": 2,
+                      "rows": 40
+                    }
+                  ],
+                  "storage_used_bytes": 2048,
+                  "storage_limit_bytes": 52428800
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "terms_required: Accept the terms first. totp_required: Enter a code from your authenticator app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "projectsCreate",
+        "tags": [
+          "Projects and keys"
+        ],
+        "summary": "Make a project",
+        "description": "Comes with its first key. The key is shown once.",
+        "security": [
+          {
+            "session": [],
+            "code": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "A letter, then letters, digits, spaces, _ or -, up to 40."
+                  }
+                }
+              },
+              "example": {
+                "name": "my-project"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "type": "number"
+                        },
+                        "storage_bytes": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "key": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "key": {
+                          "type": "string"
+                        },
+                        "prefix": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "project": {
+                    "id": "prj_9a1c",
+                    "name": "my-project",
+                    "created_at": 1798700000000,
+                    "storage_bytes": 0
+                  },
+                  "key": {
+                    "id": "key_77b0",
+                    "key": "apex_live_...",
+                    "prefix": "apex_live_3k9x0a",
+                    "name": "default",
+                    "created_at": 1798700000000
+                  },
+                  "note": "The key is shown once. Save it now; only its prefix is kept."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_request: A field is missing or has the wrong shape. detail says which. bad_json: The body is not a JSON object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "terms_required: Accept the terms first. totp_required: Enter a code from your authenticator app. student_only: This needs a live TabShark student pass. project_limit: The account holds as many projects as it can.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "name_taken: You already have a project with that name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "too_large: The request body is too big: 64 KB, more for images.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "plan_unavailable: Your plan could not be read just now. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{id}": {
+      "delete": {
+        "operationId": "projectsDelete",
+        "tags": [
+          "Projects and keys"
+        ],
+        "summary": "Delete a project",
+        "description": "Its rows, images and keys go with it. There is no undo.",
+        "security": [
+          {
+            "session": [],
+            "code": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The project's id, prj_...",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "deleted": true,
+                  "project": {
+                    "id": "prj_9a1c",
+                    "name": "my-project"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "terms_required: Accept the terms first. totp_required: Enter a code from your authenticator app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Nothing here with that id, or it is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/keys": {
+      "get": {
+        "operationId": "keysList",
+        "tags": [
+          "Projects and keys"
+        ],
+        "summary": "Your keys",
+        "description": "Only the first letters of a key are kept, with its dates.",
+        "security": [
+          {
+            "session": [],
+            "code": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "required": false,
+            "description": "Only this project's keys.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "keys": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "prefix": {
+                            "type": "string"
+                          },
+                          "created_at": {
+                            "type": "number"
+                          },
+                          "last_used_at": {
+                            "nullable": true
+                          },
+                          "revoked_at": {
+                            "nullable": true
+                          },
+                          "project_id": {
+                            "type": "string"
+                          },
+                          "project_name": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "keys": [
+                    {
+                      "id": "key_77b0",
+                      "name": "default",
+                      "prefix": "apex_live_3k9x0a",
+                      "created_at": 1798700000000,
+                      "last_used_at": null,
+                      "revoked_at": null,
+                      "project_id": "prj_9a1c",
+                      "project_name": "my-project"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "terms_required: Accept the terms first. totp_required: Enter a code from your authenticator app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "keysCreate",
+        "tags": [
+          "Projects and keys"
+        ],
+        "summary": "Make a key",
+        "description": "Another key for the same project: one for each place that uses it.",
+        "security": [
+          {
+            "session": [],
+            "code": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "project": {
+                    "type": "string",
+                    "description": "The project's id. Your first project if you leave it out."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "Where the key lives, like laptop."
+                  }
+                }
+              },
+              "example": {
+                "project": "prj_9a1c",
+                "name": "laptop"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "key": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "key": {
+                          "type": "string"
+                        },
+                        "prefix": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "created_at": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "project": {
+                    "id": "prj_9a1c",
+                    "name": "my-project"
+                  },
+                  "key": {
+                    "id": "key_78c1",
+                    "key": "apex_live_...",
+                    "prefix": "apex_live_8d2k1m",
+                    "name": "laptop",
+                    "created_at": 1798700000000
+                  },
+                  "note": "The key is shown once. Save it now; only its prefix is kept."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_request: A field is missing or has the wrong shape. detail says which. bad_json: The body is not a JSON object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "terms_required: Accept the terms first. totp_required: Enter a code from your authenticator app. student_only: This needs a live TabShark student pass. key_limit: The project holds as many live keys as it can.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Nothing here with that id, or it is not yours. no_project: Make a project first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "too_large: The request body is too big: 64 KB, more for images.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "plan_unavailable: Your plan could not be read just now. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/keys/{id}": {
+      "delete": {
+        "operationId": "keysRevoke",
+        "tags": [
+          "Projects and keys"
+        ],
+        "summary": "Stop a key",
+        "description": "It stops on the next call. The rows stay.",
+        "security": [
+          {
+            "session": [],
+            "code": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The key's id, key_...",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "revoked": {
+                      "type": "boolean"
+                    },
+                    "already": {
+                      "type": "boolean"
+                    },
+                    "key": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "project_id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "revoked": true,
+                  "already": false,
+                  "key": {
+                    "id": "key_77b0",
+                    "name": "default",
+                    "project_id": "prj_9a1c"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "terms_required: Accept the terms first. totp_required: Enter a code from your authenticator app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Nothing here with that id, or it is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/console": {
+      "get": {
+        "operationId": "consoleOverview",
+        "tags": [
+          "Dashboard data"
+        ],
+        "summary": "Everything at a glance",
+        "description": "Projects, tables, storage, and fourteen days of reads and writes.",
+        "security": [
+          {
+            "session": [],
+            "code": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "student": {
+                      "type": "boolean"
+                    },
+                    "limits": {
+                      "type": "object",
+                      "properties": {
+                        "per_minute": {
+                          "type": "number"
+                        },
+                        "reads_per_day": {
+                          "type": "number"
+                        },
+                        "writes_per_day": {
+                          "type": "number"
+                        },
+                        "row_bytes": {
+                          "type": "number"
+                        },
+                        "rows_per_table": {
+                          "type": "number"
+                        },
+                        "tables_per_project": {
+                          "type": "number"
+                        },
+                        "projects_per_account": {
+                          "type": "number"
+                        },
+                        "keys_per_project": {
+                          "type": "number"
+                        },
+                        "storage_bytes_per_account": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "plan": {
+                      "type": "string"
+                    },
+                    "days": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "storage": {
+                      "type": "object",
+                      "properties": {
+                        "used": {
+                          "type": "number"
+                        },
+                        "limit": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "projects": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "storage_bytes": {
+                            "type": "number"
+                          },
+                          "created_at": {
+                            "type": "number"
+                          },
+                          "keys": {
+                            "type": "number"
+                          },
+                          "last_used_at": {
+                            "nullable": true
+                          },
+                          "files": {
+                            "type": "number"
+                          },
+                          "tables": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "rows": {
+                                  "type": "number"
+                                },
+                                "bytes": {
+                                  "type": "number"
+                                },
+                                "updated_at": {
+                                  "type": "number"
+                                }
+                              }
+                            }
+                          },
+                          "reads": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "writes": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "email": "student@example.com",
+                  "student": true,
+                  "limits": {
+                    "per_minute": 300,
+                    "reads_per_day": 50000,
+                    "writes_per_day": 10000,
+                    "row_bytes": 8192,
+                    "rows_per_table": 20000,
+                    "tables_per_project": 50,
+                    "projects_per_account": 10,
+                    "keys_per_project": 10,
+                    "storage_bytes_per_account": 52428800
+                  },
+                  "plan": "plus",
+                  "days": [
+                    "2027-01-01"
+                  ],
+                  "storage": {
+                    "used": 2048,
+                    "limit": 52428800
+                  },
+                  "projects": [
+                    {
+                      "id": "prj_9a1c",
+                      "name": "my-project",
+                      "storage_bytes": 2048,
+                      "created_at": 1798700000000,
+                      "keys": 1,
+                      "last_used_at": null,
+                      "files": 0,
+                      "tables": [
+                        {
+                          "name": "notes",
+                          "rows": 40,
+                          "bytes": 2048,
+                          "updated_at": 1798700000000
+                        }
+                      ],
+                      "reads": [
+                        120
+                      ],
+                      "writes": [
+                        14
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "terms_required: Accept the terms first. totp_required: Enter a code from your authenticator app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/console/rows": {
+      "get": {
+        "operationId": "consoleRows",
+        "tags": [
+          "Dashboard data"
+        ],
+        "summary": "Look through a table",
+        "description": "Newest first, with a text search across the row.",
+        "security": [
+          {
+            "session": [],
+            "code": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "table",
+            "in": "query",
+            "required": true,
+            "description": "The table's name.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Text to look for.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "description": "newest or oldest.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Up to 200, 50 unless you say.",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "How many to skip.",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "table": {
+                      "type": "string"
+                    },
+                    "total": {
+                      "type": "number"
+                    },
+                    "limit": {
+                      "type": "number"
+                    },
+                    "offset": {
+                      "type": "number"
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "_id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "done": {
+                            "type": "boolean"
+                          },
+                          "_created": {
+                            "type": "number"
+                          },
+                          "_updated": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "project": {
+                    "id": "prj_9a1c",
+                    "name": "my-project"
+                  },
+                  "table": "notes",
+                  "total": 40,
+                  "limit": 50,
+                  "offset": 0,
+                  "rows": [
+                    {
+                      "_id": "row_1f9c2a7b4d8e3a6c0b",
+                      "title": "first note",
+                      "done": false,
+                      "_created": 1798700000000,
+                      "_updated": 1798700000000
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_table: The table's name is not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "terms_required: Accept the terms first. totp_required: Enter a code from your authenticator app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Nothing here with that id, or it is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "consoleRowsAdd",
+        "tags": [
+          "Dashboard data"
+        ],
+        "summary": "Add rows",
+        "description": "One to a hundred rows at once. This is how a CSV file goes in.",
+        "security": [
+          {
+            "session": [],
+            "code": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "project",
+                  "table",
+                  "rows"
+                ],
+                "properties": {
+                  "project": {
+                    "type": "string",
+                    "description": "The project's id."
+                  },
+                  "table": {
+                    "type": "string",
+                    "description": "The table's name: a lowercase letter, then letters, digits or _, up to 40."
+                  },
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    },
+                    "description": "1 to 100 objects."
+                  }
+                }
+              },
+              "example": {
+                "project": "prj_9a1c",
+                "table": "notes",
+                "rows": [
+                  {
+                    "title": "one"
+                  },
+                  {
+                    "title": "two"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "added": {
+                      "type": "number"
+                    },
+                    "ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "added": 2,
+                  "ids": [
+                    "row_1f9c2a7b4d8e3a6c0b",
+                    "row_2a0d3b8c5e9f4b7d1c"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_request: A field is missing or has the wrong shape. detail says which. bad_json: The body is not a JSON object. bad_table: The table's name is not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "terms_required: Accept the terms first. totp_required: Enter a code from your authenticator app. student_only: This needs a live TabShark student pass. table_full: The table holds as many rows as it can. table_limit: The project holds as many tables as it can. storage_full: The account's storage is full. Delete something first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Nothing here with that id, or it is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "too_large: The request body is too big: 64 KB, more for images. row_too_large: One row is over its size.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "quota_reached: The day's reads or writes are used up. They start again at midnight UTC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "plan_unavailable: Your plan could not be read just now. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/console/rows/{id}": {
+      "patch": {
+        "operationId": "consoleRowChange",
+        "tags": [
+          "Dashboard data"
+        ],
+        "summary": "Edit a row",
+        "description": "The same as changing a row with a key.",
+        "security": [
+          {
+            "session": [],
+            "code": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The row's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "project",
+                  "table",
+                  "patch"
+                ],
+                "properties": {
+                  "project": {
+                    "type": "string",
+                    "description": "The project's id."
+                  },
+                  "table": {
+                    "type": "string",
+                    "description": "The table's name: a lowercase letter, then letters, digits or _, up to 40."
+                  },
+                  "patch": {
+                    "type": "object",
+                    "description": "The fields to change."
+                  }
+                }
+              },
+              "example": {
+                "project": "prj_9a1c",
+                "table": "notes",
+                "patch": {
+                  "done": true
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "row": {
+                      "type": "object",
+                      "properties": {
+                        "_id": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "done": {
+                          "type": "boolean"
+                        },
+                        "_created": {
+                          "type": "number"
+                        },
+                        "_updated": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "row": {
+                    "_id": "row_1f9c2a7b4d8e3a6c0b",
+                    "title": "first note",
+                    "done": true,
+                    "_created": 1798700000000,
+                    "_updated": 1798700000000
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_request: A field is missing or has the wrong shape. detail says which. bad_json: The body is not a JSON object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "terms_required: Accept the terms first. totp_required: Enter a code from your authenticator app. student_only: This needs a live TabShark student pass. storage_full: The account's storage is full. Delete something first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Nothing here with that id, or it is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "too_large: The request body is too big: 64 KB, more for images. row_too_large: One row is over its size.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "quota_reached: The day's reads or writes are used up. They start again at midnight UTC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "plan_unavailable: Your plan could not be read just now. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "consoleRowDelete",
+        "tags": [
+          "Dashboard data"
+        ],
+        "summary": "Delete a row",
+        "description": "Removes one row.",
+        "security": [
+          {
+            "session": [],
+            "code": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The row's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "table",
+            "in": "query",
+            "required": true,
+            "description": "The table's name.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "deleted": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "terms_required: Accept the terms first. totp_required: Enter a code from your authenticator app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Nothing here with that id, or it is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "quota_reached: The day's reads or writes are used up. They start again at midnight UTC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/console/columns": {
+      "get": {
+        "operationId": "consoleColumns",
+        "tags": [
+          "Dashboard data"
+        ],
+        "summary": "The shape of the data",
+        "description": "The fields and types of every table, read from its newest rows, and which field points at another table.",
+        "security": [
+          {
+            "session": [],
+            "code": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "tables": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "sampled": {
+                            "type": "number"
+                          },
+                          "columns": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "types": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "filled": {
+                                  "type": "number"
+                                },
+                                "example": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "project": {
+                    "id": "prj_9a1c",
+                    "name": "my-project"
+                  },
+                  "tables": [
+                    {
+                      "name": "notes",
+                      "sampled": 40,
+                      "columns": [
+                        {
+                          "name": "title",
+                          "types": [
+                            "text"
+                          ],
+                          "filled": 40,
+                          "example": "first note"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "terms_required: Accept the terms first. totp_required: Enter a code from your authenticator app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Nothing here with that id, or it is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/console/files": {
+      "get": {
+        "operationId": "consoleFiles",
+        "tags": [
+          "Dashboard data"
+        ],
+        "summary": "The project's images",
+        "description": "The newest 200.",
+        "security": [
+          {
+            "session": [],
+            "code": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "required": true,
+            "description": "The project's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "mime": {
+                            "type": "string"
+                          },
+                          "bytes": {
+                            "type": "number"
+                          },
+                          "created_at": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    },
+                    "limit_bytes": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "files": [
+                    {
+                      "id": "file_5b1d0c9e7a42",
+                      "name": "logo.png",
+                      "mime": "image/png",
+                      "bytes": 20480,
+                      "created_at": 1798700000000
+                    }
+                  ],
+                  "limit_bytes": 524288
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "terms_required: Accept the terms first. totp_required: Enter a code from your authenticator app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Nothing here with that id, or it is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "consoleFileAdd",
+        "tags": [
+          "Dashboard data"
+        ],
+        "summary": "Upload an image",
+        "description": "The same checks as uploading with a key.",
+        "security": [
+          {
+            "session": [],
+            "code": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "project",
+                  "mime",
+                  "data"
+                ],
+                "properties": {
+                  "project": {
+                    "type": "string",
+                    "description": "The project's id."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "A file name."
+                  },
+                  "mime": {
+                    "type": "string",
+                    "description": "The image type."
+                  },
+                  "data": {
+                    "type": "string",
+                    "description": "The image as base64."
+                  }
+                }
+              },
+              "example": {
+                "project": "prj_9a1c",
+                "name": "logo.png",
+                "mime": "image/png",
+                "data": "iVBORw0KGgo..."
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "file": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "mime": {
+                          "type": "string"
+                        },
+                        "bytes": {
+                          "type": "number"
+                        },
+                        "created_at": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "file": {
+                    "id": "file_5b1d0c9e7a42",
+                    "name": "logo.png",
+                    "mime": "image/png",
+                    "bytes": 20480,
+                    "created_at": 1798700000000
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad_request: A field is missing or has the wrong shape. detail says which. bad_json: The body is not a JSON object. bad_image: The image is empty or is not base64.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "terms_required: Accept the terms first. totp_required: Enter a code from your authenticator app. student_only: This needs a live TabShark student pass. storage_full: The account's storage is full. Delete something first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Nothing here with that id, or it is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "too_large: The request body is too big: 64 KB, more for images. image_too_large: One image is over 512 KB.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "bad_type: Not a png, jpeg, webp or gif, or not the type you said.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "quota_reached: The day's reads or writes are used up. They start again at midnight UTC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "plan_unavailable: Your plan could not be read just now. Try again in a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/console/files/{id}:link": {
+      "post": {
+        "operationId": "consoleFileLink",
+        "tags": [
+          "Dashboard data"
+        ],
+        "summary": "Get a link to show it",
+        "description": "Works for 15 minutes.",
+        "security": [
+          {
+            "session": [],
+            "code": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The image's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "expires_at": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "url": "https://apex.tabshark.cv/v1/files/file_5b1d0c9e7a42/raw?exp=1798700900&sig=...",
+                  "expires_at": 1798700900000
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "terms_required: Accept the terms first. totp_required: Enter a code from your authenticator app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Nothing here with that id, or it is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/console/files/{id}": {
+      "delete": {
+        "operationId": "consoleFileDelete",
+        "tags": [
+          "Dashboard data"
+        ],
+        "summary": "Delete an image",
+        "description": "Removes it and gives its storage back.",
+        "security": [
+          {
+            "session": [],
+            "code": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The image's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "deleted": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true,
+                  "deleted": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "terms_required: Accept the terms first. totp_required: Enter a code from your authenticator app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Nothing here with that id, or it is not yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "key": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key"
+      },
+      "session": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "code": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-orca-elevated"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "ok",
+          "error",
+          "detail"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "error": {
+            "type": "string",
+            "enum": [
+              "unauthorized",
+              "signin_expired",
+              "student_only",
+              "terms_required",
+              "signin_required",
+              "totp_required",
+              "totp_not_set_up",
+              "project_limit",
+              "key_limit",
+              "table_limit",
+              "table_full",
+              "storage_full",
+              "bad_request",
+              "bad_json",
+              "bad_table",
+              "bad_field",
+              "bad_image",
+              "not_accepted",
+              "not_started",
+              "code_not_accepted",
+              "not_found",
+              "no_project",
+              "method",
+              "name_taken",
+              "already_enrolled",
+              "too_large",
+              "row_too_large",
+              "image_too_large",
+              "bad_type",
+              "rate_limited",
+              "quota_reached",
+              "otp_locked",
+              "server_error",
+              "storage_unavailable",
+              "accounts_unavailable",
+              "plan_unavailable"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
