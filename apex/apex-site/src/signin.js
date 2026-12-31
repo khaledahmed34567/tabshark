@@ -9,9 +9,9 @@
     if (back.get("error")) return say(WHY[back.get("error")] || T("The sign-in did not finish. Try again.", "الدخول ماكملش. جرّب تاني."), true);
     if (!mine || mine !== back.get("s")) return say(T("This sign-in did not start in this tab. Press a button below.", "الدخول ده مابدأش من الصفحة دي. اضغط زر من اللي تحت."), true);
     say(T("Signing you in…", "بندخّلك…"));
-    const d = await call("POST", "/v1/signin", { ticket: back.get("ticket") });
+    const d = await call("POST", "/v1/signin", { ticket: back.get("ticket"), device: deviceId() });
     if (!d.ok) return say(said(d), true);
-    Me.up = {}; keepSession({ idToken: d.session.idToken, refreshToken: d.session.refreshToken, email: d.session.email, name: d.session.name, x: Date.now() + d.session.expires_in * 1000 }); keepUp(d);
+    Me.up = {}; keepSession({ idToken: d.session.idToken, refreshToken: d.session.refreshToken, email: d.session.email, name: d.session.name, dt: d.session.device_token, x: Date.now() + d.session.expires_in * 1000 }); keepUp(d);
     location.replace(BASE + "/console/");
   } else if (Me.s && !location.search.includes("again")) location.replace(BASE + "/console/");
 })();

@@ -3,6 +3,8 @@ const BASE = AR ? "/ar" : "", ACCOUNTS = "https://api.tabshark.cv";
 const store = { get: (k, s = localStorage) => { try { return JSON.parse(s.getItem("apex." + k)); } catch { return null; } }, set: (k, v, s = localStorage) => { try { v === null ? s.removeItem("apex." + k) : s.setItem("apex." + k, JSON.stringify(v)); } catch {} } };
 const Me = { s: store.get("session"), up: store.get("up", sessionStorage) || {} };
 const keepSession = (s) => { Me.s = s; store.set("session", s); };
+/* a name for this browser, so the account service knows it next time */
+const deviceId = () => { let d = store.get("device"); if (!/^[a-f0-9]{32}$/.test(d || "")) store.set("device", (d = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join(""))); return d; };
 /* the short-lived dashboard passes live only as long as this tab */
 const keepUp = (d) => { const now = Date.now(); if (d.scope === "signin") Me.up.signin = { t: d.elevated, x: now + d.expires_in * 1000 }; if (d.scope === "full") { Me.up.full = { t: d.elevated, x: now + d.expires_in * 1000 }; Me.up.view = { t: d.view, x: now + d.view_expires_in * 1000 }; } store.set("up", Me.up, sessionStorage); };
 const live = (k) => (Me.up[k] && Me.up[k].x > Date.now() + 5000 ? Me.up[k].t : "");
@@ -21,7 +23,7 @@ async function token() {
 }
 /* returns { ok, status, ...answer }. need: "view" or "full" sends that pass along. */
 async function call(method, path, body, need) {
-  const h = {}, tk = await token(); if (tk) h.authorization = "Bearer " + tk;
+  const h = {}, tk = await token(); if (tk) { h.authorization = "Bearer " + tk; if (Me.s.dt) { h["x-ts-device-id"] = deviceId(); h["x-ts-device-token"] = Me.s.dt; } }
   const up = need === "full" ? live("full") : need === "signin" ? live("signin") : live("full") || live("view"); if (up) h["x-orca-elevated"] = up;
   if (body !== undefined) h["content-type"] = "application/json";
   try { const r = await fetch(path, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) }), d = await r.json(); return { ...d, status: r.status }; }

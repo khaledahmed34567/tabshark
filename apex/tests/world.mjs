@@ -23,7 +23,7 @@ globalThis.fetch = async (u, init) => {
   }
   const b = JSON.parse(init.body || "{}");
   if (u.endsWith("/v1/accounts:lookup")) { const n = String(b.idToken).slice(3); return n in PEOPLE ? J({ users: [{ localId: "u-" + n, email: n + "@example.com" }] }) : J({ error: {} }, 401); }
-  if (u.endsWith("/auth/github/ticket")) { const n = String(b.ticket).split("-")[1]; return n in PEOPLE ? J({ ok: true, idToken: "tk-" + n, refreshToken: "rt", expiresIn: "3600", displayName: n }) : J({ ok: false, error: "expired" }, 410); }
+  if (u.endsWith("/auth/github/ticket")) { const n = String(b.ticket).split("-")[1]; return n in PEOPLE ? J({ ok: true, auth: { kind: "identitytoolkit#VerifyPasswordResponse", localId: "u-" + n, email: n + "@example.com", displayName: n, idToken: "tk-" + n, refreshToken: "rt", expiresIn: "3600", registered: true, emailVerified: true, deviceToken: b.deviceId ? "d".repeat(64) : "" } }) : J({ ok: false, error: "expired" }, 410); }
   throw new Error("unexpected " + u);
 };
 

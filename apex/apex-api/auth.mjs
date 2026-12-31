@@ -7,8 +7,8 @@ export const KEY_PREFIX = "apex_live_";
 const LEGACY_KEY_PREFIX = "orca_live_"; /* keys minted before the rename */
 const accountsBase = (env) => (env.ACCOUNTS_URL || "https://api.tabshark.cv").replace(/\/+$/, "");
 
-export async function accountsCall(env, path, body) {
-  const r = await fetch(accountsBase(env) + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body || {}) });
+export async function accountsCall(env, path, body, agent) {
+  const r = await fetch(accountsBase(env) + path, { method: "POST", headers: { "content-type": "application/json", ...(agent ? { "user-agent": agent } : {}) }, body: JSON.stringify(body || {}) });
   return { ok: r.ok, status: r.status, data: await r.json().catch(() => null) };
 }
 
@@ -33,14 +33,18 @@ export async function accountOf(env, idToken) {
 export async function sessionOf(req, env) {
   const m = /^Bearer\s+(.+)$/i.exec(req.headers.get("authorization") || "");
   if (!m || !m[1].trim()) return { error: fail(401, "unauthorized", "Send the signed-in session: Authorization: Bearer <idToken>.") };
-  return accountOf(env, m[1].trim());
+  const s = await accountOf(env, m[1].trim()); if (s.who) s.who.device = deviceOf(req.headers.get("x-ts-device-id"), req.headers.get("x-ts-device-token"));
+  return s;
 }
+/* the browser's own name with the account service; it vouches for an account whose email is not confirmed yet */
+export const deviceId = (v) => (/^[A-Za-z0-9_-]{16,64}$/.test(String(v || "")) ? String(v) : "");
+const deviceOf = (id, token) => (deviceId(id) && /^[A-Za-z0-9_-]{16,200}$/.test(token || "") ? { "x-ts-device-id": id, "x-ts-device-token": token } : {});
 
 export async function ensureAccount(db, who) {
   const row = await db.prepare("SELECT id, email, plan, plan_checked_at, plan_error FROM accounts WHERE id = ?").bind(who.id).first();
-  if (row) return { id: row.id, email: who.email || row.email, plan: row.plan || "free", plan_checked_at: Number(row.plan_checked_at || 0), plan_error: row.plan_error || null };
+  if (row) return { id: row.id, device: who.device, email: who.email || row.email, plan: row.plan || "free", plan_checked_at: Number(row.plan_checked_at || 0), plan_error: row.plan_error || null };
   await db.prepare("INSERT INTO accounts (id, email, created_at, plan, plan_checked_at) VALUES (?, ?, ?, ?, ?)").bind(who.id, who.email, now(), "free", 0).run();
-  return { id: who.id, email: who.email, plan: "free", plan_checked_at: 0, plan_error: null };
+  return { id: who.id, device: who.device, email: who.email, plan: "free", plan_checked_at: 0, plan_error: null };
 }
 
 /* The plan is read from TabShark with the person's own session and kept for five minutes, so nothing a client sends
@@ -49,7 +53,7 @@ export async function refreshPlan(env, db, who, idToken, force) {
   if (!force && now() - who.plan_checked_at < 300_000) return who;
   let plan = "free", problem = null, until = null;
   try {
-    const r = await fetch("https://tabshark.cv/v1/entitlements", { headers: { authorization: `Bearer ${idToken}`, accept: "application/json" } });
+    const r = await fetch("https://api-v1.tabshark.cv/v1/entitlements", { headers: { ...who.device, authorization: `Bearer ${idToken}`, accept: "application/json" } });
     const j = r.ok ? await r.json().catch(() => null) : null;
     if (!r.ok) problem = `http_${r.status}`;
     else if (!j || !j.ok || !j.plan) problem = "no_plan_in_answer";

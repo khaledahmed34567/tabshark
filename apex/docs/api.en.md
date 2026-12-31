@@ -633,6 +633,7 @@ It needs: Nothing
 In the body:
 
 - `ticket` (text, required): The ticket from the address. It works once, for two minutes.
+- `device` (text): A name your browser made for itself, 16 to 64 letters or digits. The answer then carries its device_token.
 
 ```bash
 curl -X POST "https://apex.tabshark.cv/v1/signin" \
@@ -650,7 +651,8 @@ curl -X POST "https://apex.tabshark.cv/v1/signin" \
     "refreshToken": "...",
     "expires_in": 3600,
     "email": "student@example.com",
-    "name": "Student"
+    "name": "Student",
+    "device_token": "..."
   },
   "elevated": "...",
   "scope": "signin",

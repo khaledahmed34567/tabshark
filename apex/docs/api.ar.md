@@ -633,6 +633,7 @@ curl "https://apex.tabshark.cv/health"
 في الجسم:
 
 - `ticket` (text، لازم): التذكرة اللي في العنوان. بتشتغل مرة واحدة ولمدة دقيقتين.
+- `device` (text): اسم المتصفح بيعمله لنفسه، من 16 لـ64 حرف أو رقم. الرد ساعتها بيجي معاه device_token.
 
 ```bash
 curl -X POST "https://apex.tabshark.cv/v1/signin" \
@@ -650,7 +651,8 @@ curl -X POST "https://apex.tabshark.cv/v1/signin" \
     "refreshToken": "...",
     "expires_in": 3600,
     "email": "student@example.com",
-    "name": "Student"
+    "name": "Student",
+    "device_token": "..."
   },
   "elevated": "...",
   "scope": "signin",

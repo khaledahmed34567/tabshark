@@ -25,16 +25,18 @@ export async function signin({ req, env, db, body }) {
   if (!/^[A-Za-z0-9_-]{16,80}$/.test(ticket)) return fail(400, "bad_request", "ticket is missing.");
   if (await A.bumpRate(db, "signin:" + (req.headers.get("cf-connecting-ip") || "unknown")) > 20) return fail(429, "rate_limited", "Too many sign-ins from here. Wait a minute.", {}, { "retry-after": 60 });
   let r;
-  try { r = await A.accountsCall(env, "/auth/github/ticket", { ticket, deviceId: "apex" }); }
+  try { r = await A.accountsCall(env, "/auth/github/ticket", { ticket, deviceId: A.deviceId(body.device) }, req.headers.get("user-agent")); }
   catch { return fail(503, "accounts_unavailable", "The account service did not answer. Try again in a moment."); }
-  if (!r.ok || !r.data || !r.data.idToken) return fail(401, "signin_expired", "That sign-in has expired. Start again.");
-  const s = await A.accountOf(env, r.data.idToken);
+  if (r.status >= 500) return fail(503, "accounts_unavailable", "The account service did not answer. Try again in a moment.");
+  const got = r.ok && r.data && r.data.auth; /* the account service puts the session under "auth" */
+  if (!got || !got.idToken) return fail(401, "signin_expired", "That sign-in has expired. Start again.");
+  const s = await A.accountOf(env, got.idToken);
   if (s.error) return s.error;
   await A.ensureAccount(db, s.who);
   const e = await A.mint(env, s.who.id, "signin");
   return json({
     ok: true,
-    session: { idToken: r.data.idToken, refreshToken: r.data.refreshToken || "", expires_in: Number(r.data.expiresIn || 3600), email: s.who.email, name: String(r.data.displayName || "") },
+    session: { idToken: got.idToken, refreshToken: got.refreshToken || "", expires_in: Number(got.expiresIn || 3600), email: s.who.email, name: String(got.displayName || ""), device_token: String(got.deviceToken || "") },
     elevated: e.token, scope: e.scope, expires_in: e.expires_in,
   });
 }
