@@ -1,9 +1,9 @@
 /* The shell of every Orca page: theme, language, the copy lock, copy buttons,
    the hero demo, and the account gate. */
 
-import { mountLessons } from "/assets/js/player.js?v=4a9a799f";
-import { mountPlayground } from "/assets/js/playground.js?v=4a9a799f";
-import { highlight } from "/assets/js/hl.js?v=4a9a799f";
+import { mountLessons } from "/assets/js/player.js?v=5acc8a91";
+import { mountPlayground } from "/assets/js/playground.js?v=5acc8a91";
+import { highlight } from "/assets/js/hl.js?v=5acc8a91";
 
 /* The site is light only: no theme switch, no stored preference. */
 if (document.documentElement.dataset.theme) delete document.documentElement.dataset.theme;
@@ -291,3 +291,6 @@ try {
   input.addEventListener("keydown", (e) => { if (e.key === "Escape") { box.hidden = true; input.blur(); } });
   document.addEventListener("click", (e) => { if (!form.contains(e.target)) box.hidden = true; });
 })();
+
+/* a long menu on a narrow screen opens at the page the reader is on */
+document.querySelectorAll(".top .nav, .subnav .wrap").forEach((n) => { const a = n.querySelector('[aria-current="page"]'); if (a && n.scrollWidth > n.clientWidth) a.scrollIntoView({ block: "nearest", inline: "center" }); });

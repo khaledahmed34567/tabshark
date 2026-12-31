@@ -22,7 +22,7 @@ export function highlight(src) {
   while (i < n) {
     const ch = src[i];
     // comment
-    if (ch === "/" && src[i + 1] === "/") {
+    if (ch === "#") {
       const j = src.indexOf("\n", i);
       const end = j === -1 ? n : j;
       out += `<span class="tk-com">${esc(src.slice(i, end))}</span>`;

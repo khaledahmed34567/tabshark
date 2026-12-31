@@ -4,3 +4,13 @@ node_modules/
 site/ar/
 site/en/
 site/404.html
+.worker.before
+# the rest of what the build writes; the sources are src/, tools/, engine/ and site/assets/
+site/*.html
+site/*.xml
+site/*.txt
+site/install.sh
+site/*/
+!site/assets/
+# the fonts are licensed files: put them in site/fonts before a build (tools/ship.mjs stops without them)
+site/fonts/

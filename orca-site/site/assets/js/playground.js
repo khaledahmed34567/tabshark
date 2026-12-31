@@ -1,6 +1,6 @@
 /* The playground page: one editor, one output panel, samples that run. */
 
-import { Editor } from "/assets/js/editor.js?v=4a9a799f";
+import { Editor } from "/assets/js/editor.js?v=5acc8a91";
 import { formatError } from "/assets/js/orca-lang.js";
 import * as store from "/assets/js/store.js";
 
@@ -519,7 +519,11 @@ export function mountPlayground(lang) {
   };
 
   const wanted = new URLSearchParams(location.search).get("sample");
-  if (wanted && SAMPLES[wanted]) {
+  let sent = null;
+  if (new URLSearchParams(location.search).get("open")) try { sent = sessionStorage.getItem("orca.open"); sessionStorage.removeItem("orca.open"); } catch { sent = null; }
+  if (sent) {
+    setTimeout(() => { editor.setValue(sent); editor.run(); }, 60);
+  } else if (wanted && SAMPLES[wanted]) {
     const sel = root.querySelector("[data-sample]");
     if (sel) sel.value = wanted;
     setTimeout(() => loadSample(wanted), 60);

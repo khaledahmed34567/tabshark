@@ -107,35 +107,8 @@ if (root) {
         : L("You can try again after the 72-hour window.", "تقدر تجرب تاني بعد نافذة الـ٧٢ ساعة.")}</p>
       ${res && res.cert ? `<p class="fine" style="margin:0 0 8px">${L("Your certificate:", "شهادتك:")} <bdi dir="ltr"><b>${res.cert}</b></bdi> · <a href="/${lang}/verify/${encodeURIComponent(res.cert)}">${L("check it", "تحقّق منها")}</a></p>` : ""}
       ${res && res.nextAt && res.nextAt[levelNo] ? `<p class="fine">${L("Next attempt in", "المحاولة الجاية بعد")} ${hours(res.nextAt[levelNo])}</p>` : ""}
-      <a class="btn ghost" href="/${lang}/exams/">${L("Back to the exams", "رجوع للامتحانات")}</a>`;
-    /* the track is finished but the account carries no name: ask for it here,
-       once, and put it on the account and on the certificate */
-    if (res && res.needName) {
-      const box = document.createElement("div");
-      box.style.cssText = "margin:14px 0 0;padding:14px;border:2px solid var(--ink);border-radius:12px;background:#fff";
-      box.innerHTML = `<p class="fine" style="margin:0 0 8px">${L("Your certificate needs the name printed on it.", "الشهادة محتاجة الاسم اللي هيتطبع عليها.")}</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <input name="certName" type="text" maxlength="80" autocomplete="name" placeholder="${L("Your full name", "اسمك الكامل")}" style="flex:1 1 200px;min-width:170px;padding:10px 12px;border:2px solid var(--ink);border-radius:10px;font:inherit">
-          <button class="btn" type="button" data-cert-go>${L("Put my name on it", "اكتب اسمي عليها")}</button>
-        </div>
-        <p class="fine" data-cert-err hidden style="margin:8px 0 0;color:#b42318"></p>`;
-      resultBox.appendChild(box);
-      const input = box.querySelector("input"), err = box.querySelector("[data-cert-err]"), go = box.querySelector("[data-cert-go]");
-      const bad = () => { go.disabled = false; go.textContent = L("Put my name on it", "اكتب اسمي عليها"); err.textContent = L("Couldn't save it. Try again.", "مقدرتش أحفظه. جرّب تاني."); err.hidden = false; };
-      go.addEventListener("click", async () => {
-        const name = (input.value || "").trim().replace(/\s+/g, " ");
-        if (name.length < 2) { err.textContent = L("Write your name first.", "اكتب اسمك الأول."); err.hidden = false; return; }
-        go.disabled = true; go.textContent = L("Saving…", "بنسجّل…");
-        try {
-          const token = await freshToken();
-          const r = await fetch("/api/cert", { method: "POST", headers: { authorization: "Bearer " + token, "content-type": "application/json" }, body: JSON.stringify({ name }) });
-          const j = await r.json().catch(() => null);
-          if (j && j.cert) {
-            box.innerHTML = `<p class="fine" style="margin:0">${L("Your certificate:", "شهادتك:")} <bdi dir="ltr"><b>${j.cert}</b></bdi> · <a href="/${lang}/verify/${encodeURIComponent(j.cert)}">${L("check it", "تحقّق منها")}</a></p>`;
-          } else bad();
-        } catch (e) { bad(); }
-      });
-    }
+      <a class="btn ghost" href="/${lang}/exams/">${L("Back to the exams", "رجوع للامتحانات")}</a>
+      <a class="btn ghost" href="/${lang}/courses/">${L("The watched exam and its certificate", "الامتحان المراقَب وشهادته")}</a>`;
   }
 
   async function gateCheck() {

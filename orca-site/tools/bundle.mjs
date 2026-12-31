@@ -1,9 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
-const ROOT = "/workspace/orca/site";
+import { fileURLToPath } from "node:url";
+const BASE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const OUT = process.env.ORCA_OUT || path.join(BASE, ".worker.mjs");
+const ROOT = path.join(BASE, "site");
 const TYPES = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8",
   ".svg":"image/svg+xml", ".png":"image/png", ".ico":"image/x-icon", ".woff2":"font/woff2", ".otf":"font/otf",
   ".ttf":"font/ttf", ".xml":"application/xml", ".txt":"text/plain; charset=utf-8", ".json":"application/json", ".sh":"text/plain; charset=utf-8", ".pdf":"application/pdf" };
+/* The quick check's site key is public (it stands in every page that shows the check). It is not kept in the repository:
+   take it from ORCA_SITEKEY, or from the live page. No key, no bundle. */
+const SITEKEY = process.env.ORCA_SITEKEY || (/data-sitekey="(0x[A-Za-z0-9_-]+)"/.exec(await (await fetch("https://orca.tabshark.cv/en/security/")).text()) || [])[1];
+if (!SITEKEY) { console.error("no site key: set ORCA_SITEKEY"); process.exit(1); }
 const files = {};
 function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -11,7 +18,9 @@ function walk(dir) {
     if (e.isDirectory()) { walk(p); continue; }
     const rel = "/" + path.relative(ROOT, p).split(path.sep).join("/");
     if (rel === "/_headers") continue;
-    files[rel] = { t: TYPES[path.extname(p)] || "application/octet-stream", b: fs.readFileSync(p).toString("base64") };
+    let raw = fs.readFileSync(p);
+    if (/\.html$|\.js$/.test(rel) && raw.includes("__TURNSTILE_SITEKEY__")) raw = Buffer.from(raw.toString("utf8").replaceAll("__TURNSTILE_SITEKEY__", SITEKEY));
+    files[rel] = { t: TYPES[path.extname(p)] || "application/octet-stream", b: raw.toString("base64") };
   }
 }
 walk(ROOT);
@@ -265,6 +274,12 @@ async function issueCert(env, uid, name){
   return code;
 }
 
+/* The browser marks a level exam and sends its own score, so a pass proves nothing to anyone else. Since this moment
+   a pass gives a badge only; the certificate comes from the watched exams on tabshark.cv. Whoever finished the track
+   before it keeps the right to the certificate they were promised. */
+const CERT_UNTIL = Date.UTC(2026, 11, 31, 12);
+const oldTrack = (passed) => !!passed[3] && Number(passed[3]) < CERT_UNTIL;
+
 async function examApi(req, env){
   const h = {"content-type":"application/json; charset=utf-8","cache-control":"no-store"};
   const out = (o, st) => new Response(JSON.stringify(o), {status: st||200, headers: h});
@@ -298,7 +313,7 @@ async function examApi(req, env){
        or a store hiccup): make it now, once */
     /* reading never issues: a certificate is made once, by the pass that earned
        it, so two requests racing across edge locations cannot mint two codes */
-    return out(Object.assign({cert, needName: !!passed[3] && !cert, name: who.name || ""}, state()));
+    return out(Object.assign({cert, needName: oldTrack(passed) && !cert, name: who.name || ""}, state()));
   }
 
   let body = {};
@@ -313,17 +328,17 @@ async function examApi(req, env){
   const total = Number(body.total || 0);
   const ok = total > 0 && score / total >= 0.75;
   tries[n] = now;
-  if(ok) passed[n] = now;
+  if(ok && !passed[n]) passed[n] = now;
   try { await env.BUDGET.put(key, JSON.stringify({passed, tries}), {expirationTtl: EXAM_TTL}); }
   catch(e){ return out({ok:false, reason:"no_write"}, 503); }
   let cert = null;
-  if(passed[3]){
+  if(oldTrack(passed)){
     const name = String(body.name || who.name || "").trim().slice(0, 80);
     if(name){
       try { cert = await issueCert(env, who.uid, name); } catch(e){ cert = null; }
     }
   }
-  const needName = !!passed[3] && !cert;
+  const needName = oldTrack(passed) && !cert;
   return out(Object.assign({ok:true, scored:ok, score, total, cert, needName}, state()));
 }
 
@@ -343,7 +358,7 @@ async function certApi(req, env){
   let rec = {};
   try { rec = JSON.parse(await env.BUDGET.get("exam:" + who.uid) || "{}") || {}; } catch(e){ rec = {}; }
   const passed = rec.passed || {};
-  if(!passed[3]) return out({ok:false, reason:"not_complete"}, 403);
+  if(!oldTrack(passed)) return out({ok:false, reason:"not_complete"}, 403);
   /* the name belongs on the account, not only on the certificate */
   if(!who.name){
     try { await fetch("https://api.tabshark.cv/profile/save", { method:"POST",
@@ -456,11 +471,10 @@ export default { async fetch(req, env){
   const body=Uint8Array.from(atob(f.b),c=>c.charCodeAt(0));
   return new Response(body,{status:F[p]?200:404,headers:{"content-type":f.t,"cache-control":p.startsWith("/fonts/")?"public,max-age=31536000,immutable":"no-cache"}});
 }};`;
-let assist = fs.readFileSync("/workspace/orca/tools/assistant-worker.js", "utf8");
-const sysAr = fs.readFileSync("/workspace/orca/src/content/assistant/system.ar.txt", "utf8") + "\n\n" + fs.readFileSync("/workspace/orca/src/content/assistant/facts.ar.txt", "utf8");
-const sysEn = fs.readFileSync("/workspace/orca/src/content/assistant/system.en.txt", "utf8") + "\n\n" + fs.readFileSync("/workspace/orca/src/content/assistant/facts.en.txt", "utf8");
+let assist = fs.readFileSync(BASE + "/tools/assistant-worker.js", "utf8");
+const sysAr = fs.readFileSync(BASE + "/src/content/assistant/system.ar.txt", "utf8") + "\n\n" + fs.readFileSync(BASE + "/src/content/assistant/facts.ar.txt", "utf8");
+const sysEn = fs.readFileSync(BASE + "/src/content/assistant/system.en.txt", "utf8") + "\n\n" + fs.readFileSync(BASE + "/src/content/assistant/facts.en.txt", "utf8");
 assist = assist.replace("__SYS_AR__", () => JSON.stringify(sysAr)).replace("__SYS_EN__", () => JSON.stringify(sysEn));
 const outScript = script.replace("/*__ASSISTANT__*/", () => assist);
-fs.writeFileSync("/tmp/worker.mjs", outScript);
-fs.writeFileSync("/workspace/orca/.worker.mjs", script);
-console.log("files", Object.keys(files).length, "bytes", script.length);
+fs.writeFileSync(OUT, outScript);
+console.log("files", Object.keys(files).length, "bytes", outScript.length);

@@ -1,3 +1,4 @@
+import { coursesPage, projectsPlus, dailyPage, cheatPage, errorsPage, comparePage } from "./pages/plus.mjs";
 import fs from "node:fs/promises";
 import fsn from "node:fs";
 import crypto from "node:crypto";
@@ -183,7 +184,7 @@ async function buildRootRoutes() {
 async function buildMeta() {
   const urls = [];
   for (const lang of LANGS) {
-    urls.push(`/${lang}/map/`, `/${lang}/`, `/${lang}/learn/`, `/${lang}/features/`, `/${lang}/integrations/`, `/${lang}/examples/`, `/${lang}/projects/`, `/${lang}/db/`, `/${lang}/interop/`, `/${lang}/account/`, `/${lang}/account/keys/`, `/${lang}/playground/`, `/${lang}/book/`, `/${lang}/stdlib/`, `/${lang}/packages/`, `/${lang}/poster/`, `/${lang}/auth/`, `/${lang}/docs/`, `/${lang}/assistant/`, `/${lang}/license/`, `/${lang}/security/`, ...DOC_SECTIONS.map((x) => `/${lang}/docs/${x.slug}/`));
+    urls.push(`/${lang}/courses/`, `/${lang}/daily/`, `/${lang}/cheatsheet/`, `/${lang}/errors/`, `/${lang}/compare/`, `/${lang}/exams/`, `/${lang}/map/`, `/${lang}/`, `/${lang}/learn/`, `/${lang}/features/`, `/${lang}/integrations/`, `/${lang}/examples/`, `/${lang}/projects/`, `/${lang}/db/`, `/${lang}/interop/`, `/${lang}/account/`, `/${lang}/account/keys/`, `/${lang}/playground/`, `/${lang}/book/`, `/${lang}/stdlib/`, `/${lang}/packages/`, `/${lang}/poster/`, `/${lang}/auth/`, `/${lang}/docs/`, `/${lang}/assistant/`, `/${lang}/license/`, `/${lang}/security/`, ...DOC_SECTIONS.map((x) => `/${lang}/docs/${x.slug}/`));
     for (const l of LESSONS) urls.push(`/${lang}/learn/${l.id}/`);
   }
   await write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE.origin}/sitemap.xml\n`);
@@ -305,8 +306,34 @@ async function buildInner(lang) {
     body: examplesPage(lang) }));
   await write(`${lang}/projects/index.html`, page({ ...common, path: `/${lang}/projects/`, active: "projects",
     title: P("Projects · Orca", "مشاريع · أوركا"),
-    desc: P("A complete program: a library system with traits, Result and data structures, runnable in the browser.", "برنامج كامل: نظام مكتبة بـtraits وResult وهياكل بيانات، بيشتغل في المتصفح."),
-    body: projectsPage(lang) }));
+    desc: P("Nine Orca programs you can run and change: a bank, a maze, a server log, a subnet calculator and a whole library system.", "تسع برامج أوركا تشغّلها وتغيّر فيها: بنك ومتاهة وسجل سيرفر وحاسبة شبكات ونظام مكتبة كامل."),
+    scripts: ["/assets/js/plus.js?v=73"],
+    body: projectsPlus(lang, projectsPage(lang)) }));
+  await write(`${lang}/courses/index.html`, page({ ...common, path: `/${lang}/courses/`, active: "courses",
+    title: P("Courses · Orca", "الكورسات · أوركا"),
+    desc: P("Three Orca courses with a watched exam and a certificate: the language, OOP and data structures.", "تلات كورسات أوركا بامتحان مراقَب وشهادة: اللغة، والبرمجة الكائنية، وهياكل البيانات."),
+    scripts: ["/assets/js/plus.js?v=73"],
+    body: coursesPage(lang) }));
+  await write(`${lang}/daily/index.html`, page({ ...common, path: `/${lang}/daily/`, active: "daily",
+    title: P("Problem of the day · Orca", "مسألة اليوم · أوركا"),
+    desc: P("A small Orca problem every day, tested in the page.", "مسألة أوركا صغيرة كل يوم، بتتجرب في الصفحة."),
+    scripts: ["/assets/js/plus.js?v=73"],
+    body: dailyPage(lang) }));
+  await write(`${lang}/cheatsheet/index.html`, page({ ...common, path: `/${lang}/cheatsheet/`, active: "cheatsheet",
+    title: P("Cheat sheet · Orca", "ورقة مرجعية · أوركا"),
+    desc: P("Orca on one page: values, loops, functions, collections and errors, with what each one prints.", "أوركا في صفحة: القيم واللف والدوال والمجموعات والأخطاء، ومع كل حاجة اللي بتطبعه."),
+    scripts: ["/assets/js/plus.js?v=73"],
+    body: cheatPage(lang) }));
+  await write(`${lang}/errors/index.html`, page({ ...common, path: `/${lang}/errors/`, active: "errors",
+    title: P("Errors explained · Orca", "شرح الأخطاء · أوركا"),
+    desc: P("The errors a beginner meets in Orca: why each one happens, and the program put right.", "الأخطاء اللي بتقابل المبتدئ في أوركا: ليه بتحصل، والبرنامج بعد التصليح."),
+    scripts: ["/assets/js/plus.js?v=73"],
+    body: errorsPage(lang) }));
+  await write(`${lang}/compare/index.html`, page({ ...common, path: `/${lang}/compare/`, active: "compare",
+    title: P("Orca, Python, JavaScript and Java · Orca", "أوركا وبايثون وجافاسكريبت وجافا · أوركا"),
+    desc: P("The same five tasks in Orca, Python, JavaScript and Java, side by side.", "نفس الخمس مهام بأوركا وبايثون وجافاسكريبت وجافا، جنب بعض."),
+    scripts: ["/assets/js/plus.js?v=73"],
+    body: comparePage(lang) }));
   await write(`${lang}/interop/index.html`, page({ ...common, path: `/${lang}/interop/`, active: "interop",
     title: P("Interop · Orca", "التكامل · أوركا"),
     desc: P("Call JavaScript, TypeScript, Python, Go, Rust, C, C++, C#, Java, Ruby, PHP, Swift, Kotlin, Lua, Dart, Elixir, R, Julia, Zig and Bash from Orca.", "نادي جافاسكريبت وتايبسكريبت وبايثون وGo وRust وC وC++ وC# وJava وRuby وPHP وSwift وKotlin وLua وDart وElixir وR وJulia وZig وBash من أوركا."),

@@ -109,9 +109,10 @@ export function examsIndex(lang, chapters, lessons, engine) {
     <div class="grid g3" style="margin-top:18px">${cards}</div>
     <p class="fine" style="margin-top:22px">${L(
       lang,
-      "A level opens when the one before it is passed. The badge comes with the pass, and the certificate comes at the end of the whole track.",
-      "المستوى بيفتح لما اللي قبله ينجح. الشارة بتيجي مع النجاح، والشهادة في آخر المسار كله."
+      "A level opens when the one before it is passed, and the badge comes with the pass. These exams are for you to see where you stand: nobody watches them, so they give a badge and not a certificate.",
+      "المستوى بيفتح لما اللي قبله ينجح، والشارة بتيجي مع النجاح. الامتحانات دي عشان تعرف مستواك: محدش بيراقبها، فبتدّي شارة مش شهادة."
     )}</p>
+    <div class="card cert-way"><div><span class="eyebrow">${L(lang, "The certificate", "الشهادة")}</span><h2>${L(lang, "Want one that others can trust?", "عايز شهادة الناس تثق فيها؟")}</h2><p>${L(lang, "The certificate comes from the Orca courses on TabShark. Their exams are watched: the camera, the screen and leaving the page are all looked at, and a person decides on any doubt.", "الشهادة بتيجي من كورسات أوركا على تابشارك. امتحاناتها مراقَبة: الكاميرا والشاشة والخروج من الصفحة، ولو فيه شك بني آدم هو اللي بيقرر.")}</p></div><a class="btn" href="/${lang}/courses/">${L(lang, "See the courses", "شوف الكورسات")}</a></div>
   </div>
 </section>
 <script type="module" src="/assets/js/badges.js"></script>`;

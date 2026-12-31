@@ -333,18 +333,35 @@ export function home(lang) {
     </div>
   </div>
 
+<section class="band paper">
+  <div class="wrap">
+    <div class="band-head"><div><span class="eyebrow">07</span><h2>${L("Pick your next step", "اختار خطوتك الجاية")}</h2><p>${L("Learn it, practise it, look it up, and leave with a certificate.", "اتعلمها، واتمرن عليها، وارجع للمرجع، واخرج بشهادة.")}</p></div></div>
+    <div class="next-grid">${[
+      ["courses/", "Three courses with a certificate", "تلات كورسات بشهادة", "The code types itself, then you write. A watched exam at the end.", "الكود بيتكتب قدامك وبعدين إنت بتكتب. وفي الآخر امتحان مراقَب."],
+      ["daily/", "Problem of the day", "مسألة اليوم", "Ten minutes a day, and a count of your days in a row.", "عشر دقايق في اليوم، وعدّاد لأيامك ورا بعض."],
+      ["projects/", "Nine projects", "تسع مشاريع", "From a to-do list to a subnet calculator.", "من قايمة مهام لحاسبة شبكات."],
+      ["cheatsheet/", "Cheat sheet", "ورقة مرجعية", "The whole language on one page you can print.", "اللغة كلها في صفحة تتطبع."],
+      ["errors/", "Errors explained", "شرح الأخطاء", "Why it happened, and the program put right.", "ليه حصل، والبرنامج بعد التصليح."],
+      ["compare/", "Next to Python, JavaScript and Java", "جنب بايثون وجافاسكريبت وجافا", "The same task, side by side.", "نفس المهمة جنب بعض."],
+    ].map(([u, en, ar, den, dar], n) => `<a class="next n${n}" href="/${lang}/${u}"><b>${L(en, ar)}</b><span>${L(den, dar)}</span></a>`).join("")}</div>
+  </div>
+</section>
+
 <section class="band" id="release">
   <div class="wrap">
     <div class="release">
       <div class="row">
         <span class="ver" dir="ltr">${L("v0.1", "الإصدار 0.1")}</span>
         <h2 style="margin:0;font-size:24px">${L("What this build is", "النسخة دي إيه")}</h2>
-        <span class="fine rel-date">${L("30 December 2026 · beta", "٣٠ ديسمبر ٢٠٢٦ · تجريبي")}</span>
+        <span class="fine rel-date">${L("31 December 2026 · beta", "٣١ ديسمبر ٢٠٢٦ · تجريبي")}</span>
       </div>
       <p>${L(
         "Orca is a working language and this site is its home while it is being built. The engine runs in your browser, the course is written, and the book is out. Everything here can still change.",
         "أوركا لغة شغالة، والموقع ده بيتها وهي بتتبني. المحرك بيشتغل في المتصفح، والمنهج مكتوب، والكتاب نزل. وكل حاجة هنا لسه قابلة للتغيير.")}</p>
       <ul>
+        <li><b>${L("New today:", "جديد النهاردة:")}</b> ${L("courses with a certificate, the problem of the day, nine projects, a cheat sheet, the errors explained, and Orca next to three other languages.", "كورسات بشهادة، ومسألة اليوم، وتسع مشاريع، وورقة مرجعية، وشرح الأخطاء، وأوركا جنب تلات لغات تانية.")}</li>
+        <li><b>${L("Fixed in the engine:", "اتصلح في المحرك:")}</b> ${L("and / or stop as soon as the answer is known, const really holds, and int() and float() read a Float (int(3.9) is 3).", "‏and و or بيقفوا أول ما الإجابة تتعرف، و const بقى ثابت فعلًا، و int() و float() بيقروا الـ Float (يعني int(3.9) بـ 3).")}</li>
+        <li><b>${L("Certificates:", "الشهادات:")}</b> ${L("they come from the watched exams of the courses from now on. The level exams here give badges. Certificates already issued stay valid.", "من دلوقتي بتيجي من امتحانات الكورسات المراقَبة. وامتحانات المستويات هنا بتدّي شارات. والشهادات اللي طلعت قبل كده سارية.")}</li>
         <li>${L("The in-page engine runs the lessons: say, let, fn, if/else, match, for, pipelines, Result.", "محرك الصفحة بيشغّل الدروس: say وlet وfn وif/else وmatch وfor والـpipelines والـResult.")}</li>
         <li>${L("166 lessons in two tracks: a 26-lesson starter course and the 18-chapter reference.", "١٦٦ درس في مسارين: مسار بداية ٢٦ درس، ومرجع ١٨ فصل.")}</li>
         <li>${L("The complete book as a PDF, in Arabic and English.", "الكتاب الكامل PDF، عربي وإنجليزي.")}</li>

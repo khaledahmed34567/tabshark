@@ -27,26 +27,35 @@ const ICONS = {
   globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg>',
 };
 
+/* The header holds the reading order. What belongs to one step sits in a menu under it, so the bar stays one line. */
 export const NAV = {
   en: [
-    ["/en/learn/", "Start here", "learn"],
-    ["/en/map/", "Map", "map"],
-    ["/en/contents/", "Reference", "contents"],
-    ["/en/book/", "Book", "book"],
-    ["/en/stdlib/", "Library", "stdlib"],
-    ["/en/projects/", "Projects", "projects"],
+    ["/en/learn/", "Learn", "learn"],
+    ["/en/courses/", "Courses", "courses"],
     ["/en/exercises/", "Exercises", "exercises"],
+    ["/en/exams/", "Exams", "exams"],
+    ["/en/projects/", "Projects", "projects"],
+    ["/en/playground/", "Playground", "playground"],
+    ["/en/contents/", "Reference", "contents"],
   ],
   ar: [
-    ["/ar/learn/", "ابدأ من هنا", "learn"],
-    ["/ar/map/", "الخريطة", "map"],
-    ["/ar/contents/", "المرجع", "contents"],
-    ["/ar/book/", "الكتاب", "book"],
-    ["/ar/stdlib/", "المكتبة", "stdlib"],
-    ["/ar/projects/", "مشاريع", "projects"],
+    ["/ar/learn/", "اتعلم", "learn"],
+    ["/ar/courses/", "الكورسات", "courses"],
     ["/ar/exercises/", "التمارين", "exercises"],
+    ["/ar/exams/", "الامتحانات", "exams"],
+    ["/ar/projects/", "المشاريع", "projects"],
+    ["/ar/playground/", "جرّبها", "playground"],
+    ["/ar/contents/", "المرجع", "contents"],
   ],
 };
+/* the second row: every other page of the group the reader is in */
+const GROUPS = [
+  { in: ["learn", "map", "read", "book"], links: [["learn", "Lessons", "الدروس"], ["map", "Map", "الخريطة"], ["read", "Read online", "اقرا أونلاين"], ["book", "The book", "الكتاب"]] },
+  { in: ["exercises", "daily"], links: [["exercises", "All exercises", "كل التمارين"], ["daily", "Problem of the day", "مسألة اليوم"]] },
+  { in: ["projects", "examples"], links: [["projects", "Projects", "المشاريع"], ["examples", "Applications", "تطبيقات"]] },
+  { in: ["contents", "cheatsheet", "stdlib", "errors", "compare", "packages", "features", "integrations", "interop", "db"], links: [["contents", "Index", "الفهرس"], ["cheatsheet", "Cheat sheet", "ورقة مرجعية"], ["stdlib", "Standard library", "المكتبة القياسية"], ["errors", "Errors", "الأخطاء"], ["compare", "Compare", "مقارنة"], ["packages", "Tools", "الأدوات"], ["features", "Features", "المميزات"], ["integrations", "Integrations", "التكامل"], ["interop", "Bridges", "الجسور"], ["db", "Database", "قاعدة البيانات"]] },
+];
+const groupOf = (key) => GROUPS.find((g) => g.in.includes(key));
 
 export const T = {
   en: {
@@ -107,11 +116,13 @@ export const T = {
   },
 };
 
-export function header(lang, active) {
+export function header(lang, active, path = `/${lang}/`) {
   const t = T[lang];
   const nav = NAV[lang]
-    .map(([href, label, key]) => `<a href="${href}"${key === active ? ' aria-current="page"' : ""}>${label}</a>`)
+    .map(([href, label, key]) => `<a href="${href}"${key === active || (groupOf(active) && groupOf(active).in.includes(key)) ? ' aria-current="page"' : ""}>${label}</a>`)
     .join("");
+  const g = groupOf(active);
+  const sub = g ? `<nav class="subnav" aria-label="${lang === "ar" ? "صفحات القسم" : "In this section"}"><div class="wrap">${g.links.map(([k, en, ar]) => `<a href="/${lang}/${k}/"${k === active ? ' aria-current="page"' : ""}>${lang === "ar" ? ar : en}</a>`).join("")}</div></nav>` : "";
   const other = lang === "en" ? "ar" : "en";
   return `<header class="top">
   <div class="wrap">
@@ -126,10 +137,11 @@ export function header(lang, active) {
         <input type="search" name="q" autocomplete="off" placeholder="${lang === "ar" ? "دوّر على درس" : "Search lessons"}" aria-label="${lang === "ar" ? "ابحث في الدروس" : "Search lessons"}">
         <div class="hs-res" data-hs-res hidden></div>
       </form>
-      <a class="chip" data-lang href="/${other}/" hreflang="${other}" lang="${other}" aria-label="${t.lang_other}">${ICONS.globe}<span>${t.lang_other}</span></a>
+      <a class="chip" data-lang href="${path.replace(/^\/(ar|en)\//, `/${other}/`)}" hreflang="${other}" lang="${other}" aria-label="${t.lang_other}">${ICONS.globe}<span>${t.lang_other}</span></a>
       <a class="chip" data-account-chip data-label="${lang === "ar" ? "حسابي" : "My account"}" href="/${lang}/auth/">${ICONS.user}<span>${lang === "ar" ? "حسابي" : "My account"}</span></a>
     </div>
   </div>
+  ${sub}
 </header>
 <div class="beta-bar" data-beta>
   <div class="wrap">
@@ -143,6 +155,15 @@ export function header(lang, active) {
 </div>`;
 }
 
+/* Every page of the site has its place here. */
+const FOOT = [
+  ["Learn", "اتعلم", [["learn/", "Lessons", "الدروس"], ["courses/", "Courses with a certificate", "كورسات بشهادة"], ["map/", "The language map", "خريطة اللغة"], ["read/", "Read the book online", "اقرا الكتاب أونلاين"], ["book/", "The book (PDF)", "الكتاب (PDF)"], ["contents/", "Index", "الفهرس"]]],
+  ["Practise", "اتمرن", [["playground/", "Playground", "جرّبها"], ["exercises/", "Exercises", "التمارين"], ["daily/", "Problem of the day", "مسألة اليوم"], ["exams/", "Level exams", "امتحانات المستويات"], ["projects/", "Projects", "المشاريع"], ["examples/", "Applications", "تطبيقات"], ["assistant/", "Assistant (beta)", "المساعد (بيتا)"]]],
+  ["Reference", "المرجع", [["cheatsheet/", "Cheat sheet", "ورقة مرجعية"], ["stdlib/", "Standard library", "المكتبة القياسية"], ["errors/", "Errors explained", "شرح الأخطاء"], ["compare/", "Next to other languages", "جنب لغات تانية"], ["features/", "Features", "المميزات"], ["packages/", "Tools", "الأدوات"], ["integrations/", "Integrations", "التكامل"], ["interop/", "Bridges", "الجسور"], ["db/", "Database", "قاعدة البيانات"]]],
+  ["Orca and TabShark", "أوركا وتابشارك", [[SITE.tabshark, "TabShark", "تابشارك"], ["https://tabshark.cv/learn", "All programming courses", "كل كورسات البرمجة"], ["account/", "My account", "حسابي"], ["account/keys/", "API keys", "مفاتيح الـ API"], ["verify/", "Check a certificate", "تحقّق من شهادة"], [SITE.discord, "Community", "المجتمع"], ["https://github.com/khaledahmed34567/orca", "Source code", "كود اللغة"], ["poster/", "Beta poster", "بوستر النسخة التجريبية"]]],
+  ["Legal and help", "القانوني والمساعدة", [["license/", "Licence (Apache 2.0)", "الترخيص (Apache 2.0)"], ["docs/", "Licences and requests", "التراخيص والطلبات"], ["security/", "Report a security problem", "بلّغ عن ثغرة"], ["https://support.tabshark.cv/", "Support", "الدعم"], ["https://status.tabshark.cv/", "Service status", "حالة الخدمة"]]],
+];
+
 export function footer(lang) {
   const t = T[lang];
   return `<footer class="foot">
@@ -153,38 +174,10 @@ export function footer(lang) {
         <p style="color:var(--muted);font-size:14.5px;max-width:34ch">${lang === "ar" ? "لغة برمجة جديدة من تابشارك. سهلة في الأول، قوية من جوه." : "A new programming language by TabShark. Easy at first, powerful inside."}</p>
         <a class="powered" href="${SITE.tabshark}" rel="noopener">${t.powered}</a>
       </div>
-      <div>
-        <h4>${t.footer_learn}</h4>
-        <ul>
-          <li><a href="/${lang}/learn/">${t.f_learn}</a></li>
-          <li><a href="/${lang}/playground/">${t.f_play}</a></li>
-          <li><a href="/${lang}/book/">${t.f_book}</a></li>
-          <li><a href="/${lang}/examples/">${t.f_ex}</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>${t.footer_site}</h4>
-        <ul>
-          <li><a href="/${lang}/features/">${t.f_feat}</a></li>
-          <li><a href="/${lang}/integrations/">${t.f_integ}</a></li>
-          <li><a href="/${lang}/stdlib/">${lang === "ar" ? "المكتبة القياسية" : "Standard library"}</a></li>
-          <li><a href="/${lang}/packages/">${lang === "ar" ? "الحزم" : "Packages"}</a></li>
-          <li><a href="/${lang}/poster/">${t.f_poster}</a></li>
-          <li><a href="${SITE.discord}" rel="noopener">${t.f_community}</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>TabShark</h4>
-        <ul>
-          <li><a href="${SITE.tabshark}" rel="noopener">${t.back_tabshark}</a></li>
-          <li><a href="/${lang}/auth/">${t.f_auth}</a></li>
-          <li><a href="/${lang}/docs/">${lang === "ar" ? "التراخيص والطلبات" : "Licences and requests"}</a></li>
-          <li><a href="/${lang}/license/">${lang === "ar" ? "الترخيص (Apache 2.0)" : "Licence (Apache 2.0)"}</a></li>
-          <li><a href="/${lang}/security/">${lang === "ar" ? "الأمان والإبلاغ عن ثغرة" : "Security and reporting"}</a></li>
-          <li><a href="/${lang}/assistant/">${lang === "ar" ? "المساعد (بيتا)" : "Assistant (beta)"}</a></li>
-          <li><a href="https://support.tabshark.cv/" rel="noopener">Support</a></li>
-        </ul>
-      </div>
+${FOOT.map(([en, ar, links]) => `      <div>
+        <h4>${lang === "ar" ? ar : en}</h4>
+        <ul>${links.map(([href, e, a]) => `<li><a href="${/^http/.test(href) ? href : `/${lang}/${href}`}"${/^http/.test(href) ? ' rel="noopener"' : ""}>${lang === "ar" ? a : e}</a></li>`).join("")}</ul>
+      </div>`).join("\n")}
     </div>
     <div class="foot-lic" style="display:flex;align-items:center;gap:8px;padding:14px 0 4px;border-top:1px solid rgba(38,35,53,.14);margin-top:6px">
       <img src="/assets/img/apache-feather.svg" alt="Apache" width="18" height="18" style="height:18px;width:18px;flex:0 0 auto">
@@ -255,7 +248,7 @@ ${extraHead}
 </head>
 <body class="${cls}" ${bodyAttr}>
 <a class="skip" href="#main">${T[lang].skip}</a>
-${header(lang, active)}
+${header(lang, active, path)}
 <main id="main">
 ${body}
 </main>

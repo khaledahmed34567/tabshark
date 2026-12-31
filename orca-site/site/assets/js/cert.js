@@ -47,7 +47,7 @@ if (holder) {
         if (cj && cj.certificate) render(cj.certificate);
         else holder.innerHTML = `<p class="fine" style="margin:0">${L("Your certificate is being issued. Refresh in a moment.", "شهادتك بتتصدر. حدّث الصفحة بعد لحظة.")}</p>`;
       } else {
-        holder.innerHTML = `<p class="fine" style="margin:0">${L("The certificate comes after all three levels are passed.", "الشهادة بتيجي بعد نجاح المستويات التلاتة.")}</p>`;
+        holder.innerHTML = `<p class="fine" style="margin:0">${L("Certificates come from the Orca courses on TabShark, after a watched exam.", "الشهادات بتيجي من كورسات أوركا على تابشارك، بعد امتحان مراقَب.")}</p>`;
       }
     } catch {
       holder.innerHTML = `<p class="fine" style="margin:0">${L("Could not reach the certificate service.", "مش قادر أوصل لخدمة الشهادات.")}</p>`;
