@@ -1,4 +1,5 @@
 import { SITE, ICONS } from "../layout.mjs";
+import { journey } from "./journey.mjs";
 
 const L = (lang, en, ar) => (lang === "ar" ? ar : en);
 
@@ -160,7 +161,7 @@ export function authPage(lang, opts = {}) {
     </div>
   </div>
 </section>
-<section class="band paper">
+${isAccount ? journey(lang) : ""}<section class="band paper">
   <div class="wrap">
     <div class="card" style="margin-bottom:16px">
       <h2 style="font-size:clamp(20px,2.4vw,26px);margin:0 0 10px">${L(lang, "Your certificate", "شهادتك")}</h2>
@@ -186,7 +187,8 @@ export function authPage(lang, opts = {}) {
   </div>
 </section>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-<script type="module" src="/assets/js/auth.js?v=56"></script>
+<script type="module" src="/assets/js/auth.js?v=56"></script>${isAccount ? `
+<script type="module" src="/assets/js/journey.js?v=1"></script>` : ""}
 <script type="module" src="/assets/js/badges.js"></script>
 <script type="module" src="/assets/js/cert.js"></script>`;
 }

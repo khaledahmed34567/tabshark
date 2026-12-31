@@ -3,7 +3,7 @@
    a Bearer header. No redirect to tabshark.cv, no shared cookie. */
 
 const API = (document.querySelector("[data-auth]") || {}).dataset?.api || "https://api.tabshark.cv";
-import { summary as progressSummary, push as progressPush, pull as progressPull } from "/assets/js/progress.js?v=7ea7cc8f";
+import { summary as progressSummary, push as progressPush, pull as progressPull } from "/assets/js/progress.js?v=3bf2cbbf";
 const KEY = "orca.session";
 /* One stable device id per browser, plus the token the server gives back once
    this device is confirmed by a code. Both live on the orca domain. */
@@ -124,7 +124,8 @@ async function paintHeader() {
     const still = readSession();
     if (p && p.name && still && still.idToken === s.idToken) {
       name = p.name;
-      writeSession({ ...still, name });
+      /* writing the session calls this again, so write only a name that is new: it used to ask the server for ever */
+      if (still.name !== name) writeSession({ ...still, name });
     }
   } catch {}
   const short = String(name).split("@")[0].split(" ")[0].slice(0, 14);

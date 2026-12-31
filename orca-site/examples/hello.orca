@@ -1,0 +1,22 @@
+let who = "world"
+say "hello, ${who}"
+
+struct Account
+    owner: String
+    private balance: Int
+
+impl Account
+    fn open(owner: String, first: Int) -> Result<Account, String>
+        if first < 0
+            return err("first deposit cannot be negative")
+        ok(Account(owner = owner, balance = first))
+
+    fn deposit(mut self, amount: Int)
+        self.balance += amount
+
+    fn balance_of(self) -> Int
+        self.balance
+
+let a = Account.open(owner = "Sara", first = 100) catch |e| panic(e)
+a.deposit(50)
+say a.balance_of()

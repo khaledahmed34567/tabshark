@@ -33,7 +33,7 @@ export class Runner {
       this.spawn();
     };
   }
-  run(src, timeoutMs = 6000) {
+  run(src, timeoutMs = 6000, how = "") {
     const id = ++this.seq;
     return new Promise((resolve) => {
       const timer = setTimeout(() => {
@@ -43,8 +43,8 @@ export class Runner {
       }, timeoutMs);
       this.pending.set(id, { resolve, timer });
       /* a worker whose module is still loading gets the message when it says hello */
-      if (this.ready) this.worker.postMessage({ id, src });
-      else (this.queued = this.queued || []).push({ id, src });
+      if (this.ready) this.worker.postMessage({ id, src, how });
+      else (this.queued = this.queued || []).push({ id, src, how });
     });
   }
 }

@@ -2,10 +2,6 @@
    pushed to the TabShark account when there is a session. Signing in on a
    second device pulls what the account already has. */
 
-/* The account endpoint is built but not live yet: flip this to true the day
-   the API answers on /v1/progress. Until then everything stays on the device. */
-const API_LIVE = true;
-
 const STEP = "orca.lesson.";
 const DONE = "orca.done.";
 const KEY = "orca.session";
@@ -70,8 +66,7 @@ function writeDirty(d) {
   try { localStorage.setItem(DIRTY, JSON.stringify(d)); } catch {}
 }
 
-/* One lesson changed: remember it for the next push. The API takes one lesson
-   per request: {lesson, step, done}. */
+/* One lesson changed: remember it for the next push. */
 export function record(lesson, step, done) {
   const d = readDirty();
   d[String(lesson).replace(/[^A-Za-z0-9._:-]/g, "-").slice(0, 64)] = {
@@ -101,20 +96,15 @@ async function req(method, body) {
 
 /* Push everything that changed since the last successful push. */
 export async function push() {
-  if (!API_LIVE || !token()) return false;
+  if (!token()) return false;
   const dirty = readDirty();
   const ids = Object.keys(dirty).slice(0, 500);
   /* nothing waiting is a success, not a failure: the button used to report an
      error for a visitor who had simply finished nothing yet */
   if (!ids.length) return true;
-  let sent = 0;
-  for (const lesson of ids) {
-    const { step, done } = dirty[lesson];
-    const r = await req("POST", { lesson, step, done });
-    if (r.ok) { delete dirty[lesson]; sent++; }
-    else if (r.status === 401) break;
-  }
-  writeDirty(dirty);
+  const r = await req("POST", { items: ids.map((lesson) => ({ lesson, ...dirty[lesson] })) });
+  const sent = r.ok ? ids.length : 0;
+  if (sent) { const left = readDirty(); for (const id of ids) if (JSON.stringify(left[id]) === JSON.stringify(dirty[id])) delete left[id]; writeDirty(left); }
   if (sent) {
     try { localStorage.setItem("orca.progress.synced", String(Date.now())); } catch {}
     window.dispatchEvent(new CustomEvent("orca:progress"));
@@ -124,7 +114,7 @@ export async function push() {
 
 /* Pull what the account has and merge it under the local copy. */
 export async function pull() {
-  if (!API_LIVE || !token()) return 0;
+  if (!token()) return 0;
   const r = await req("GET");
   if (!r.ok || !r.data) return 0;
   const items = Array.isArray(r.data.items) ? r.data.items : [];

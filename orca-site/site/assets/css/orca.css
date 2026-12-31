@@ -1433,3 +1433,39 @@ html[dir="rtl"] .up-tools dt{text-align:right}.up-fix{padding-inline-start:20px;
   .toc-ch>summary,.toc-ch>summary *,.mm-ax,.auth-tab,.auth-forgot,.asst-chip,.asst-ex,.asst-fab,.asst-x,.pg-tab,.pg-add,.pg-findbtn,.pg-ac-i,.bb-x,.chips .chip,.hdr-tools .chip,.hdr-tools .chip *{cursor:url("/assets/img/cursor-hand.svg") 9 2,pointer}
   .hsearch input{cursor:url("/assets/img/cursor-text.svg") 8 10,text}
 }
+
+/* arrows point the way the reader reads */
+html[lang="ar"] svg.arr{transform:scaleX(-1)}
+/* a button as wide as its card keeps its words in the middle */
+.auth-card .btn,.auth-card .soc{justify-content:center;text-align:center}
+/* the password field is written left to right in both languages, so its Show sits on the right in both */
+html[lang="ar"] .pw-wrap .pw-eye{inset-inline-end:auto;right:6px}
+html[lang="ar"] .pw-wrap input{padding-inline:12px 74px}
+
+/* line by line */
+.pg-steps{display:inline-flex;align-items:center;gap:7px;background:var(--accent-2)!important}.pg-steps svg{width:17px;height:17px}
+.pg-io{margin-inline-start:auto;display:flex;gap:8px}.pg-io label{cursor:pointer;font-size:12.5px;padding:5px 9px}
+.film{margin-top:18px;border:2px solid var(--line);background:var(--paper);box-shadow:8px 8px 0 var(--shadow);scroll-margin-top:90px}
+.st-head{display:flex;align-items:center;gap:16px;padding:12px 16px;flex-wrap:wrap}.st-head h2{font-size:22px;margin:0}.st-say{flex:1 1 240px;margin:0;color:var(--ink-2);min-height:1.75em}
+.st-ctl{display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--cream);border-block:2px solid var(--line)}
+.st-ctl button{width:42px;height:42px;display:grid;place-items:center;border:2px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;padding:0;flex:none}.st-ctl button:hover{background:var(--soft)}.st-ctl svg{width:21px;height:21px}.st-ctl .st-play{background:var(--accent);color:#fff;width:54px}
+.st-ctl input{flex:1;min-width:60px;accent-color:var(--accent)}.st-ctl output{font:500 13px var(--mono);min-width:76px;text-align:right}
+.st-body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.st-code{position:relative;list-style:none;counter-reset:l;margin:0;padding:12px 0;background:var(--code-bg);color:var(--code-fg);font:400 14px/1.9 var(--mono);max-height:430px;min-height:280px;overflow:auto;text-align:left}
+.st-code li{counter-increment:l;white-space:pre;padding:0 16px 0 0;border-left:5px solid transparent;width:max-content;min-width:100%}.st-code li::before{content:counter(l);display:inline-block;width:38px;padding-right:14px;text-align:right;color:#6b7690}.st-code code{font:inherit;background:none;border:0;padding:0;color:inherit}
+.st-code li.on{background:#2a3a63;border-color:var(--accent-2)}.st-code li.bad{background:#5b1f28;border-color:#FCA5A5}
+.st-side{padding:14px 16px;border-inline-start:2px solid var(--line);min-width:0}.st-side h3{font-size:16px;margin:0 0 8px}
+.st-names{display:grid;gap:4px;align-content:start;max-height:230px;overflow:auto;margin-bottom:16px;font:400 14px/1.6 var(--mono);text-align:left}.st-names p{margin:0;color:var(--muted)}.st-names div{display:grid;grid-template-columns:minmax(60px,auto) 1fr auto;gap:12px;padding:4px 8px;border-bottom:1px solid var(--soft)}.st-names span{overflow-wrap:anywhere}.st-names i{font-style:normal;font-size:12px;color:var(--muted)}.st-names .new{background:#fdebc4}
+.st-out{margin:0;background:var(--code-bg);color:#A7F3D0;padding:10px 12px;font:400 14px/1.8 var(--mono);min-height:80px;max-height:170px;overflow:auto;text-align:left;white-space:pre-wrap}
+@media(max-width:900px){.st-body{grid-template-columns:minmax(0,1fr)}.st-side{border-inline-start:0;border-top:2px solid var(--line)}.st-code{max-height:300px;min-height:120px}.pg-io{margin-inline-start:0}}
+@media(max-width:480px){.st-ctl{flex-wrap:wrap}.st-ctl input{order:3;flex-basis:100%}}
+
+/* the account page's sea */
+.jr-sea{margin:18px 0 26px;border:2px solid var(--line);overflow:hidden}.jr-sea svg{display:block;width:100%;height:clamp(170px,24vw,290px)}
+.jr-swim{transition:transform 1.8s var(--ease)}.jr-orca{animation:jr-bob 4s ease-in-out infinite;transform-origin:100px 45px}.jr-beam{animation:jr-beam 5s ease-in-out infinite}
+/* the drawing looks left; it swims right */
+@keyframes jr-bob{0%,100%{transform:scaleX(-1) rotate(-2deg)}50%{transform:scaleX(-1) translateY(9px) rotate(2deg)}}
+@keyframes jr-beam{50%{opacity:.15}}
+@media(prefers-reduced-motion:reduce){.jr-orca{animation:none;transform:scaleX(-1)}.jr-beam{animation:none}.jr-swim{transition:none}}
+.jr-ch{list-style:none;margin:0 0 34px;padding:0;columns:3 270px;column-gap:34px}.jr-ch li{break-inside:avoid}.jr-ch a{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;color:var(--ink);text-decoration:none;font-size:15.5px}.jr-ch a:hover span{text-decoration:underline}.jr-ch bdi{font:500 13px var(--mono);color:var(--muted)}.jr-ch i{grid-column:1/-1;height:6px;background:linear-gradient(var(--accent),var(--accent)) 0/var(--p) 100% no-repeat,var(--soft)}html[lang="ar"] .jr-ch i{background-position:100% 0}.jr-ch .all i{background:var(--ok)}
+.jr-two{display:grid;grid-template-columns:1fr 1fr;gap:40px}.jr-pg{list-style:none;margin:0;padding:0}.jr-pg li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--soft);padding:8px 0}.jr-pg span{color:var(--muted);font-size:14px;white-space:nowrap}@media(max-width:760px){.jr-two{grid-template-columns:1fr;gap:24px}}

@@ -2781,6 +2781,7 @@ export function run(src, opts = {}) {
   function callFunction(fn, args, named, line) {
     if (fn.native) return fn.native(...args);
     const env = new Env(fn.closure);
+    env.call = fn.name || "fn";
     let byName = named && named.length ? Object.fromEntries(named) : null;
     /* `Account.open(owner = "Omar", first = 5)`: the named block rides along as
        the last argument, so pull it out before binding positionally */
@@ -3793,8 +3794,31 @@ export function run(src, opts = {}) {
     }
   }
 
+  /* step by step: what a reader could see just before each line runs */
+  const trace = opts.trace || null;
+  const ours = trace && new Set(globals.vars.keys());
+  function look(line, env) {
+    if (trace.steps.length >= trace.max) { trace.cut = true; return; }
+    const scopes = [], seen = new Set();
+    let inside = "", count = 0;
+    for (let e = env; e; e = e.parent) {
+      if (e.call && !inside) inside = e.call;
+      const here = [];
+      for (const [k, v] of e.vars) {
+        if (seen.has(k) || k.startsWith("__") || (e === globals && ours.has(k)) || (v && v[FN]) || typeof v === "function" || count >= 40) continue;
+        seen.add(k);
+        let text; try { text = fmt(v); } catch { text = "…"; }
+        here.push([k, text.length > 240 ? text.slice(0, 240) + "…" : text, typeName(v)]);
+        count++;
+      }
+      scopes.unshift(here);
+    }
+    trace.steps.push({ line, in: inside, vars: scopes.flat(), out: out.length });
+  }
+
   function execStmt(st, env) {
     if (++steps > limit) throw new OrcaError("E9001", "the program ran too long", 0);
+    if (trace && st.line && !["fn", "struct", "enum", "impl", "trait"].includes(st.k)) look(st.line, env);
     try {
       return execStmtInner(st, env);
     } catch (e) {
@@ -4189,6 +4213,7 @@ export function run(src, opts = {}) {
         return { ok: false, out, error: { code: "E9000", message: `test "${failed[0].name}" failed: ${failed[0].message}`, line: null } };
       }
     }
+    if (trace) { const n = trace.steps.length; look(0, globals); if (trace.steps.length > n) trace.end = trace.steps.pop().vars; }
     if (session) {
       session.globals = globals;
       session.memfs = MEMFS;
@@ -4202,6 +4227,17 @@ export function run(src, opts = {}) {
     if (e && e[PROPAGATE]) return { ok: false, out, error: { code: "E1401", message: `an error was propagated with ? but main does not return Result: ${fmt(e[PROPAGATE])}`, line: null } };
     return { ok: false, out, error: { code: "E9000", message: String(e && e.message ? e.message : e), line: null } };
   }
+}
+
+/* The program one line at a time: { ok, out, error, steps: [{ line, in, vars: [[name, value, type]], out }], cut }.
+   A step is the moment before its line runs; `out` is how many lines were printed by then, and the last step has
+   line 0: the end. `cut` says that the program went on past `max` steps. */
+export function steps(src, opts = {}) {
+  const trace = { steps: [], max: opts.max || 2000, cut: false };
+  const r = run(src, { ...opts, trace });
+  const last = trace.steps[trace.steps.length - 1];
+  if (!trace.cut && last) trace.steps.push({ line: r.error ? r.error.line || last.line : 0, in: "", vars: trace.end || last.vars, out: r.out.length, error: Boolean(r.error) });
+  return { ok: r.ok, out: r.out, error: r.error, steps: trace.steps, cut: trace.cut };
 }
 
 /* ---------------------------------------------------------------- errors

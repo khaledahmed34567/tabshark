@@ -1,0 +1,57 @@
+# Reads a short connection log and sums it up: which hosts talk most, on which
+# ports, and how the sizes spread. Every record here is made up.
+
+use std.stats
+use std.table
+
+# One line of the log.
+struct Flow
+    host: String
+    port: Int
+    bytes: Int
+
+# The name of a well known port, or the number itself.
+fn service(port: Int) -> String
+    match port
+        53 then "DNS"
+        80 | 8080 then "HTTP"
+        443 then "HTTPS"
+        _ then "port ${port}"
+
+# Turns one line of text into a Flow.
+fn read(line: String) -> Result<Flow, String>
+    let parts = line.words()
+    if parts.len() != 3
+        return err("bad line: ${line}")
+    let [host, port_text, bytes_text] = parts
+    let port = port_text.to_int() catch |e| return err("bad port: ${port_text}")
+    let bytes = bytes_text.to_int() catch |e| return err("bad size: ${bytes_text}")
+    ok(Flow(host, port, bytes))
+
+test "a line becomes a flow"
+    assert_eq(read("10.0.0.5 443 900"), ok(Flow("10.0.0.5", 443, 900)))
+    assert_err(read("10.0.0.5 https 900"))
+
+let log = """
+    10.0.0.5  443  18200
+    10.0.0.5  53   120
+    10.0.0.9  443  900
+    10.0.0.7  80   5400
+    10.0.0.5  443  2100
+    10.0.0.9  oops 1
+    """
+
+let flows = []
+for line in log.lines()
+    match read(line)
+        ok(flow) then flows.push(flow)
+        err(why) then warn "skipped, ", why
+
+let sizes = [f.bytes for f in flows]
+say "${flows.len()} flows, ${sizes.sum():,} bytes, half are under ${stats.median(sizes):,.0f}"
+
+let by_host = {host: group.map(|f| f.bytes).sum() for host, group in flows.group_by(|f| f.host)}
+let rows = [[host, "${total:,}", "${total / sizes.sum():.1%}"] for host, total in by_host]
+say table.show(rows.sort_by(|r| r[0]), ["host", "bytes", "share"])
+
+say flows |> .map(|f| service(f.port)) |> .tally()

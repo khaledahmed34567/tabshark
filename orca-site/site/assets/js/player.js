@@ -2,9 +2,9 @@
    The code types itself, the output appears, and at any moment the visitor can
    take the keyboard, change the code and run it for real. */
 
-import { Editor, runner } from "/assets/js/editor.js?v=7ea7cc8f";
+import { Editor, runner } from "/assets/js/editor.js?v=3bf2cbbf";
 import { formatError } from "/assets/js/orca-lang.js";
-import { record as progressRecord } from "/assets/js/progress.js?v=7ea7cc8f";
+import { record as progressRecord } from "/assets/js/progress.js?v=3bf2cbbf";
 
 /* Learners type Arabic digits, NBSP, bidi marks and curly quotes; the expected
    output is plain ASCII. Compare what a person sees, not the exact code points. */

@@ -1,8 +1,9 @@
 /* The playground page: one editor, one output panel, samples that run. */
 
-import { Editor } from "/assets/js/editor.js?v=7ea7cc8f";
+import { Editor } from "/assets/js/editor.js?v=3bf2cbbf";
 import { formatError } from "/assets/js/orca-lang.js";
 import * as store from "/assets/js/store.js";
+import { mountSteps } from "/assets/js/steps.js";
 
 const SAMPLES = {
   hello: {
@@ -136,6 +137,7 @@ export function mountPlayground(lang) {
         <button class="pc" type="button" data-proj-new>${L("New", "جديد")}</button>
         <button class="pc" type="button" data-proj-rename>${L("Rename", "غيّر الاسم")}</button>
         <button class="pc" type="button" data-proj-del>${L("Delete", "امسح")}</button>
+        <span class="pg-io"><button class="pc" type="button" data-proj-save>${L("Save as a file", "احفظه ملف")}</button><label class="pc" tabindex="0">${L("Open a file", "افتح ملف")}<input type="file" data-proj-open accept=".orca,.json,.txt" multiple hidden></label></span>
       </div>
       <p class="pg-linknote" data-linknote></p>
     </div>
@@ -164,10 +166,12 @@ export function mountPlayground(lang) {
       <select class="pc" data-sample aria-label="${L("Sample", "مثال")}">
         ${Object.entries(SAMPLES).map(([k, v]) => `<option value="${k}">${L(v.en, v.ar)}</option>`).join("")}
       </select>
+      <button class="pc pg-steps" data-steps type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M4 12h6M4 18h9M17 8l4 4-4 4"/></svg>${L("Line by line", "سطر بسطر")}</button>
       <button class="pc" data-copy-self type="button">${L("Copy code", "انسخ الكود")}</button>
       <button class="pc" data-share type="button">${L("Share a link", "شارك بلينك")}</button>
       <span class="sp">${L("Ctrl + Enter runs", "Ctrl + Enter بيشغّل")}</span>
-    </div>`;
+    </div>
+    <section class="film" data-stepsbox hidden></section>`;
 
   const edHost = root.querySelector("[data-ed]");
   const out = root.querySelector("[data-out]");
@@ -282,13 +286,8 @@ export function mountPlayground(lang) {
   /* The one thing a browser-stored project cannot do is follow the person to
      another machine. Say it plainly, and show the way out when it exists. */
   const paintLink = () => {
-    const linked = false; /* set when the GitHub link ships */
-    if (linked) { linkNote.textContent = ""; linkNote.hidden = true; return; }
     linkNote.hidden = false;
-    linkNote.innerHTML = L(
-      "Projects stay in this browser. Linking a GitHub account to sync them is not open yet.",
-      "المشاريع محفوظة في المتصفح ده بس. ربط حساب جيت هاب عشان تتزامن لسه مش متاح."
-    );
+    linkNote.textContent = L("Projects stay in this browser. Save one as a file to keep it or to open it on another computer.", "المشاريع محفوظة في المتصفح ده. احفظ المشروع ملف عشان يفضل معاك أو تفتحه على جهاز تاني.");
   };
   paintLink();
 
@@ -305,6 +304,25 @@ export function mountPlayground(lang) {
     if (!p) { alert(L("You can keep 20 projects in this browser.", "تقدر تحفظ ٢٠ مشروع في المتصفح ده.")); return; }
     openProject(p);
   });
+  root.querySelector("[data-proj-save]").addEventListener("click", () => {
+    stash(); store.save(state);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([store.pack(state)], { type: "application/json" }));
+    a.download = (state.name.replace(/[\\/:*?"<>|\s]+/g, "-") || "project") + ".orca.json";
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+  root.querySelector("[data-proj-open]").addEventListener("change", async (e) => {
+    const picked = await Promise.all([...e.target.files].slice(0, 30).map(async (f) => ({ name: f.name, text: f.size < 1e6 ? await f.text() : "" })));
+    e.target.value = "";
+    const got = store.unpack(picked);
+    if (!got) { alert(L("That is not an Orca project or an .orca file.", "ده مش مشروع أوركا ولا ملف .orca.")); return; }
+    stash(); store.save(state);
+    const p = store.create(got.name);
+    if (!p) { alert(L("You can keep 20 projects in this browser.", "تقدر تحفظ ٢٠ مشروع في المتصفح ده.")); return; }
+    p.files = got.files; p.active = 0; openProject(p);
+  });
+  const film = mountSteps(root.querySelector("[data-stepsbox]"), { lang, source: () => editor.ta.value });
+  root.querySelector("[data-steps]").addEventListener("click", () => film.open());
   root.querySelector("[data-proj-rename]").addEventListener("click", () => {
     const name = prompt(L("Project name", "اسم المشروع"), state.name);
     if (name === null || !String(name).trim()) return;
@@ -518,6 +536,8 @@ export function mountPlayground(lang) {
     editor.run();
   };
 
+  const asked = new URLSearchParams(location.search).get("project");
+  if (asked && asked !== state.id && store.list().some((p) => p.id === asked)) openProject(store.open(asked));
   const wanted = new URLSearchParams(location.search).get("sample");
   let sent = null;
   if (new URLSearchParams(location.search).get("open")) try { sent = sessionStorage.getItem("orca.open"); sessionStorage.removeItem("orca.open"); } catch { sent = null; }

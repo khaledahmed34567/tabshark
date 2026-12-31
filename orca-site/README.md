@@ -8,31 +8,23 @@ This folder is the site only. The language itself — the engine, the CLI and th
 
 | Path | What it is |
 | --- | --- |
-| `src/` | The static site generator: pages, layout, per-language copy, lesson rendering. |
-| `src/build.mjs` | Builds every page into `site/`. |
-| `site/assets/` | CSS, JavaScript and images the pages load. |
-| `engine/orca-lang.js` | The language engine the site runs in the browser (playground, lessons, exams). Copy of the engine build. |
-| `tools/deploy.mjs` | One command: lessons, book PDFs, build, and upload to Cloudflare. |
-| `tools/bundle.mjs` | Bundles the site's edge worker (`/api/exam`, `/api/cert`, `/api/verify`, `/api/share`). |
-| `tools/*-tests.mjs` | Engine, exam, formatting and content tests. Run them before a deploy. |
+| `src/` | The generator: `layout.mjs`, one file per page in `pages/`, the lessons in `content/`. |
+| `site/assets/` | CSS, JavaScript and images, written by hand and committed. The HTML beside it is generated and is not. |
+| `engine/orca-lang.js` | The language, copied from its own repository. `site/assets/js/orca-lang.js` is the same file. |
+| `examples/` | The programs the tests run. |
+| `tools/bundle.mjs` | The edge worker: `/api/exam`, `/api/cert`, `/api/verify`, `/api/share`, `/api/plan`. |
+| `tools/*-tests.mjs` | One test file per subject. |
 
-## Build
-
-```bash
-node src/build.mjs          # writes the pages into site/
-```
-
-The generated HTML is not committed; the build writes it. `site/assets/` is committed because it is hand-written, not generated.
-
-## Deploy
+## Three commands
 
 ```bash
-CF_API_TOKEN=... node tools/deploy.mjs \
-  --ar lessons.ar.json --en lessons.en.json \
-  --ar-pdf Orca-Complete-Guide-AR.pdf --en-pdf Orca-Complete-Guide-EN.pdf
+npm run build     # the pages
+npm test          # every test, a few at a time
+npm run ship      # build, bundle and publish; needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
 ```
 
-The command renders the lessons, copies the two book PDFs, builds the pages, uploads the worker and the static assets, and prints the number of files it shipped.
+Signing in, passwords and lesson progress are answered by the account service at `api.tabshark.cv`. A provider sign-in leaves
+with `return=orca` and comes back to `/<lang>/auth/#ticket=...`, where `site/assets/js/ticket.js` finishes it.
 
 ## Configuration
 
@@ -45,12 +37,3 @@ Nothing secret is in this folder. Fill these from your environment (see `.env.ex
 - `__SECURITY_INBOX__` — where the security page tells people to report a vulnerability.
 
 The account service (`api.tabshark.cv`) is the identity provider for exams and certificates; the worker verifies every caller against it.
-
-## Tests
-
-```bash
-node tools/lang-tests.mjs
-node tools/errors-tests.mjs
-node tools/exam-tests.mjs
-node tools/check-engine.mjs
-```

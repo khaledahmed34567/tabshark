@@ -1,0 +1,11 @@
+{
+  "name": "orca-site",
+  "private": true,
+  "type": "module",
+  "description": "orca.tabshark.cv: the site of the Orca language. Powered by TabShark.",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "test": "node tools/test.mjs",
+    "ship": "node tools/ship.mjs"
+  }
+}

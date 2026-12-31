@@ -1,0 +1,105 @@
+# City Library: a small system with records, traits and data structures.
+# Books and members are structs; loans, holds and history are a Map, a
+# Queue and a Stack. Every function returns a Result the caller must handle.
+
+trait Summary
+    fn headline(self) -> String
+
+struct Book
+    id: Int
+    title: String
+    copies: Int
+    tags: Set
+
+struct Member
+    name: String
+    joined: Int
+
+struct Library
+    name: String
+    books: Map
+    members: Map
+    loans: Map
+    holds: Queue
+    history: Stack
+
+impl Summary for Library
+    fn headline(self) -> String
+        "${self.name}: ${self.books.len()} titles, ${self.members.len()} members, ${self.history.len()} events"
+
+fn open(name: String) -> Library
+    Library(name = name, books = Map.new(), members = Map.new(), loans = Map.new(), holds = Queue.new(), history = Stack.new())
+
+fn add_book(lib: Library, book: Book) -> Library
+    lib.books.set(book.id, book)
+    lib
+
+fn join(lib: Library, name: String, year: Int) -> Library
+    lib.members.set(name, Member(name = name, joined = year))
+    lib
+
+fn available(lib: Library, book_id: Int) -> Int
+    let book = lib.books.get(book_id)
+    let out = lib.loans.get_or(book_id, 0)
+    book.copies - out
+
+fn lend(lib: Library, member: String, book_id: Int) -> Result<String, String>
+    if not lib.books.has(book_id)
+        return err("no book ${book_id}")
+    if not lib.members.has(member)
+        return err("no member ${member}")
+    if available(lib, book_id) == 0
+        return err("all copies of ${lib.books.get(book_id).title} are out")
+    let out = lib.loans.get_or(book_id, 0)
+    lib.loans.set(book_id, out + 1)
+    lib.history.push("${member} took ${lib.books.get(book_id).title}")
+    ok("${member} borrowed ${lib.books.get(book_id).title}")
+
+fn give_back(lib: Library, member: String, book_id: Int) -> Result<String, String>
+    let out = lib.loans.get_or(book_id, 0)
+    if out == 0
+        return err("nothing to return for ${book_id}")
+    lib.loans.set(book_id, out - 1)
+    lib.history.push("${member} returned ${lib.books.get(book_id).title}")
+    ok("${member} returned ${lib.books.get(book_id).title}")
+
+fn reserve(lib: Library, member: String, book_id: Int)
+    lib.holds.enqueue([member, book_id])
+
+fn next_hold(lib: Library) -> List
+    if lib.holds.is_empty()
+        return []
+    lib.holds.dequeue()
+
+fn popular(lib: Library) -> List
+    let rows = List.new()
+    for id, book in lib.books
+        rows.push([lib.loans.get_or(id, 0), book.title])
+    rows.sort_by(|row| -row[0])
+
+fn main()
+    let lib = open("City Library")
+    lib = add_book(lib, Book(id = 1, title = "Orca in Practice", copies = 2, tags = Set.from(["guide"])))
+    lib = add_book(lib, Book(id = 2, title = "Data Structures", copies = 1, tags = Set.from(["cs"])))
+    lib = add_book(lib, Book(id = 3, title = "Async Patterns", copies = 1, tags = Set.from(["cs", "guide"])))
+    lib = join(lib, "Sara", 2024)
+    lib = join(lib, "Omar", 2025)
+
+    say lib.headline()
+
+    say lend(lib, "Sara", 1) catch |e| "error: ${e}"
+    say lend(lib, "Omar", 1) catch |e| "error: ${e}"
+    say lend(lib, "Sara", 1) catch |e| "error: ${e}"
+    say give_back(lib, "Omar", 1) catch |e| "error: ${e}"
+    say lend(lib, "Omar", 1) catch |e| "error: ${e}"
+    say lend(lib, "Nour", 1) catch |e| "error: ${e}"
+    say lend(lib, "Sara", 2) catch |e| "error: ${e}"
+
+    say "available 1: ${available(lib, 1)}"
+    say "available 2: ${available(lib, 2)}"
+
+    reserve(lib, "Omar", 2)
+    reserve(lib, "Sara", 3)
+    say "next hold: ${next_hold(lib)}"
+    say "most borrowed: ${popular(lib)}"
+    say "history: ${lib.history.len()} events, last: ${lib.history.peek()}"

@@ -80,6 +80,22 @@ export function create(name) {
   return p;
 }
 
+/* A project as one file: to keep, to send, to open on another machine. */
+export function pack(p) { return JSON.stringify({ orca_project: 1, name: p.name, files: p.files.map((f) => ({ name: f.name, code: f.code })) }, null, 2); }
+
+/* Reads what pack() wrote, or plain .orca files. Returns { name, files } or null when it is neither. */
+export function unpack(list) {
+  const nice = (n) => String(n || "").replace(/[^A-Za-z0-9._-]/g, "-").slice(0, 40) || "file.orca";
+  let name = "", files = [];
+  if (list.length === 1 && /\.json$/i.test(list[0].name)) {
+    let j; try { j = JSON.parse(list[0].text); } catch { return null; }
+    if (!j || !Array.isArray(j.files)) return null;
+    name = String(j.name || ""); files = j.files.filter((f) => f && typeof f.code === "string").map((f) => ({ name: nice(f.name), code: f.code }));
+  } else { files = list.filter((f) => /\.(orca|txt)$/i.test(f.name)).map((f) => ({ name: nice(f.name.replace(/\.txt$/i, ".orca")), code: f.text })); name = files[0] ? files[0].name.replace(/\.orca$/, "") : ""; }
+  const seen = new Set(); files = files.filter((f) => !seen.has(f.name) && seen.add(f.name)).slice(0, 30);
+  return files.length && files.reduce((n, f) => n + f.code.length, 0) < 1e6 ? { name: name.slice(0, 60) || "Project", files } : null;
+}
+
 export function rename(id, name) {
   const d = db();
   const p = d.projects.find((x) => x.id === id);

@@ -733,51 +733,6 @@ say 2 + 3 * 4</pre>
 </section>`;
 }
 
-/* ------------------------------------------------------------------- auth */
-export function authPage(lang) {
-  const providers = [
-    ["google", "Google", "Google"],
-    ["discord", "Discord", "Discord"],
-    ["github", "GitHub", "GitHub"],
-    ["linkedin", "LinkedIn", "LinkedIn"],
-  ]
-    .map(
-      ([k, en]) => `<a class="btn ghost prov" href="${SITE.api}/auth/${k}/start">
-        <span class="pdot p-${k}"></span>${L(lang, "Continue with " + en, "كمّل بحساب " + en)}</a>`
-    )
-    .join("");
-
-  return `<section class="band">
-  <div class="wrap auth-wrap">
-    <div class="auth-copy">
-      <span class="eyebrow">${L(lang, "Account", "الحساب")}</span>
-      <h1 style="font-size:clamp(30px,3.8vw,46px)">${L(lang, "Sign in with your TabShark account", "ادخل بحساب تابشارك")}</h1>
-      <p class="lead" style="color:var(--ink-2)">${L(
-        lang,
-        "One account for TabShark and Orca: the same email, the same sign-in, no second password to keep. Your lesson progress and your book downloads follow the account.",
-        "حساب واحد لتابشارك وأوركا: نفس الإيميل، نفس الدخول، من غير باسورد تاني تحفظه. تقدمك في الدروس وتحميلات الكتاب بيمشوا مع الحساب."
-      )}</p>
-      <ul class="ticks">
-        <li>${L(lang, "Your progress in every lesson, saved on the account", "تقدمك في كل درس، محفوظ على الحساب")}</li>
-        <li>${L(lang, "The two book PDFs", "نسختي الكتاب PDF")}</li>
-        <li>${L(lang, "The playground, with your saved programs", "الـplayground، وبرامجك المحفوظة")}</li>
-      </ul>
-    </div>
-    <div class="auth-card">
-      <h3 style="margin-bottom:6px">${L(lang, "Continue with", "كمّل بـ")}</h3>
-      <p style="color:var(--muted);font-size:14px;margin-bottom:16px">${L(lang, "TabShark signs you in. Orca never sees your password.", "تابشارك هو اللي بيدخلك. أوركا مش بتشوف الباسورد بتاعك.")}</p>
-      <div class="provs">${providers}</div>
-      <p class="auth-note">${L(
-        lang,
-        "Already signed in on tabshark.cv in this browser? The session is picked up when the two share it. If it is not picked up yet, sign in again here.",
-        "مسجل دخول على tabshark.cv في المتصفح ده؟ السيشن بتتقرا لما الاتنين يشاركوها. لو لسه مش متقراية، سجّل الدخول هنا تاني."
-      )}</p>
-    </div>
-  </div>
-</section>`;
-}
-
-
 /* ------------------------------------------------------------------ index */
 export function contentsPage(lang) {
   const L2 = (en, ar) => (lang === "ar" ? ar : en);
