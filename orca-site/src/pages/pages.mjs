@@ -691,7 +691,7 @@ export function posterPage(lang) {
     <div class="bigposter" id="poster">
       <div class="bp-grid">
         <div class="bp-side">
-          <img class="bp-logo" src="/assets/img/logo-lockup.svg" alt="Orca — Programming Language">
+          <img class="bp-logo" src="/assets/img/wordmark.svg" alt="Orca — Programming Language">
           <p class="bp-ar" lang="ar" dir="rtl">لغة برمجة جديدة<br>سهلة في الأول، قوية من جوه</p>
           <p class="bp-en" lang="en" dir="ltr">A new programming language.<br>Easy at first. Powerful inside.</p>
           <div class="bp-tags">
@@ -719,7 +719,7 @@ say 2 + 3 * 4</pre>
           </div>
           <div class="bp-foot">
             <span>orca.tabshark.cv</span>
-            <span class="bp-powered"><img src="/assets/img/wordmark.svg" alt="TabShark"> Powered by TabShark</span>
+            <span class="bp-powered">Powered by TabShark</span>
           </div>
         </div>
       </div>

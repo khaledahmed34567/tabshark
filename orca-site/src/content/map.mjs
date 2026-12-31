@@ -241,7 +241,7 @@ export function mapSvg(lang, chapters, lessons) {
   parts.push(`<defs><style type="text/css"><![CDATA[${fontCss()}]]></style></defs>`);
   parts.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="#FAF7F2"/>`);
   /* header: the wordmark, then the blue disc from the page, then the title */
-  parts.push(`<g transform="translate(20,16) scale(0.34)"><g fill="#262335">${wordmark()}</g></g>`);
+  parts.push(`<g transform="translate(20,14) scale(0.115) translate(-60,-69)">${wordmark()}</g>`);
   parts.push(`<circle cx="${W / 2}" cy="58" r="34" fill="#2563EB" stroke="#262335" stroke-width="3"/>`);
   parts.push(`<text x="${W / 2}" y="56" text-anchor="middle" style="font:700 17px ${MAP_FONT(lang)};fill:#FFFFFF">Orca</text>`);
   parts.push(`<text x="${W / 2}" y="74" text-anchor="middle"${dir} style="font:500 ${ar ? "10.5px" : "8.6px"} ${MAP_MONO(lang)};fill:#FFFFFF;opacity:.92">${ar ? "خريطة اللغة" : "the language map"}</text>`);

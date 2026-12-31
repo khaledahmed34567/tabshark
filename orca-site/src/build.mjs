@@ -221,7 +221,7 @@ MSG
     `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مش موجودة · Orca</title><link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/orca.css"></head>
-<body><header class="top"><div class="wrap"><a class="brand" href="/ar/"><img src="/assets/img/wordmark.svg" alt="Orca" width="117" height="30"></a>
+<body><header class="top"><div class="wrap"><a class="brand" href="/ar/"><img src="/assets/img/wordmark.svg" alt="Orca" width="126" height="40"></a>
 <div class="hdr-tools"><a class="chip" href="/en/" hreflang="en">English</a><a class="btn sm" href="/ar/learn/">الدروس</a></div></div></header>
 <section class="band" style="padding-top:40px"><div class="wrap" style="max-width:640px">
 <span class="eyebrow">404</span>

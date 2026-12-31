@@ -302,12 +302,12 @@ low: 80</pre></div>
     </div>
     <div class="grid g2">
       <article class="book">
-        <div class="cover"><img src="/assets/img/wordmark.svg" alt="Orca"><b>${L("Arabic", "عربي")}</b></div>
+        <div class="cover real"><img src="/assets/img/book-ar.webp?v=2" alt="${c.book_ar}" loading="lazy" width="761" height="1080"></div>
         <div><h3>${c.book_ar}</h3><p>${c.book_desc}</p>
           <a class="btn sm" href="/${lang}/book/#ar" data-book="ar">${c.book_dl}</a></div>
       </article>
       <article class="book">
-        <div class="cover"><img src="/assets/img/wordmark.svg" alt="Orca"><b>English</b></div>
+        <div class="cover real"><img src="/assets/img/book-en.webp?v=2" alt="${c.book_en}" loading="lazy" width="761" height="1080"></div>
         <div><h3>${c.book_en}</h3><p>${c.book_desc}</p>
           <a class="btn sm" href="/${lang}/book/#en" data-book="en">${c.book_dl}</a></div>
       </article>
@@ -320,7 +320,7 @@ low: 80</pre></div>
     <div class="grid g2" style="align-items:stretch">
       <div class="poster">
         <span class="stamp">${L("beta", "تجريبي")}</span>
-        <img class="logo" src="/assets/img/logo-lockup.svg" alt="Orca">
+        <img class="logo" src="/assets/img/wordmark.svg" alt="Orca">
         <span class="eyebrow">${c.poster_kicker}</span>
         <h2>${c.poster_h1}</h2>
         <p class="sub">${c.poster_sub}</p>

@@ -41,7 +41,7 @@ for l,t in T.items():
 .c{{position:relative;width:419.528pt;height:595.276pt;overflow:hidden;background:#F8F4EC;font-family:RB;color:#fff;-webkit-print-color-adjust:exact}}
 .a{{position:absolute;inset:0;width:100%;height:100%}}
 .kick{{position:absolute;top:24pt;left:30pt;right:30pt;display:flex;justify-content:space-between;color:#4A4659;font-size:8.6pt}}
-.wm{{position:absolute;top:44pt;left:30pt;right:30pt;direction:ltr}}.wm svg{{width:100%;height:auto;display:block}}
+.wm{{position:absolute;top:44pt;left:30pt;right:30pt;direction:ltr}}.wm svg{{width:84%;margin:0 auto;height:auto;display:block}}
 .t{{position:absolute;left:30pt;right:30pt;bottom:26pt}}.t h1{{font:700 {'46pt/1.12 Khalaya' if l=='ar' else '38pt/1.05 Azer'};}}
 .t p{{font-size:12pt;margin-top:7pt;color:#dce8ff}}.b{{display:flex;justify-content:space-between;margin-top:15pt;padding-top:9pt;border-top:.8pt solid #ffffff44;font-size:8.6pt;color:#c5d6f7}}.b b{{color:#FFC04D;font-weight:700}}
 </style><div class="c"><svg class="a" viewBox="0 0 1000 1419" preserveAspectRatio="none"><defs>

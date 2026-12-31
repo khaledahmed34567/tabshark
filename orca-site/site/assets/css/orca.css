@@ -76,7 +76,7 @@ code,kbd,samp{font-family:var(--mono);font-size:.9em;direction:ltr;unicode-bidi:
 .top{position:sticky;top:0;z-index:60;background:var(--cream);border-bottom:2px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:16px;min-height:64px;padding-block:8px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:0 0 auto}
-.brand img{height:30px;width:auto;display:block}
+.brand img{height:40px;width:auto;display:block}
 .brand .lg-white{display:none}
 .brand:hover{text-decoration:none}
 .nav{display:flex;align-items:center;gap:2px;margin-inline-start:auto;flex-wrap:wrap}
@@ -200,7 +200,7 @@ html[lang="ar"] .eyebrow{font-family:var(--body-ar);letter-spacing:0;font-size:1
 .poster .sub{font-size:18px;color:var(--ink-2);max-width:46ch}
 .poster .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
 .tag{border:2px solid var(--line);background:var(--paper);padding:6px 11px;font:700 13px/1 var(--ui)}
-.poster .logo{height:44px;width:auto;margin-bottom:20px}
+.poster .logo{height:72px;width:auto;margin-bottom:20px}
 
 /* discord */
 .discord{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;background:#0B1020;color:#F5F6FF;
@@ -216,6 +216,7 @@ html[lang="ar"] .eyebrow{font-family:var(--body-ar);letter-spacing:0;font-size:1
   border:2px solid var(--line);box-shadow:6px 6px 0 var(--shadow);padding:20px}
 .book .cover{aspect-ratio:3/4;border:2px solid var(--line);background:var(--cream);display:grid;place-items:center;padding:10px;text-align:center}
 .book .cover img{height:22px;width:auto}
+.book .cover.real{padding:0;overflow:hidden;border-radius:3px 12px 12px 3px;box-shadow:0 14px 30px rgba(12,28,66,.28);border:0}.book .cover.real img{width:100%;height:auto!important;display:block}
 .book .cover b{display:block;font:700 13px/1.4 var(--ui);margin-top:8px}
 .book h3{margin:0 0 6px;font-size:18px}
 .book p{font-size:15px;color:var(--ink-2);margin:0 0 12px}
@@ -329,7 +330,7 @@ html[lang="ar"] .lcard .no{font-family:var(--display-ar)}
 .bigposter::before{content:"";position:absolute;inset:0;pointer-events:none;
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px}
 .bp-grid{position:relative;display:grid;gap:26px}
-.bp-logo{height:40px;width:auto;display:block;margin-bottom:18px}
+.bp-logo{height:78px;width:auto;display:block;margin-bottom:18px}
 .bp-ar{font-family:var(--display-ar);font-size:clamp(28px,4vw,44px);line-height:1.4;margin:0 0 8px;color:var(--ink)}
 .bp-en{font-family:var(--display);font-weight:700;font-size:clamp(20px,2.6vw,28px);line-height:1.2;margin:0 0 18px;color:var(--ink-2)}
 .bp-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
@@ -532,7 +533,7 @@ html[lang="ar"] .foot h4{text-transform:none;letter-spacing:0;font-family:var(--
   .frow{grid-template-columns:minmax(0,1fr);gap:6px}
   .book{grid-template-columns:84px minmax(0,1fr)}
   .discord{grid-template-columns:minmax(0,1fr)}
-  .brand img{height:24px}
+  .brand img{height:34px}
   .poster .stamp{display:none}
   .stats{grid-template-columns:minmax(0,1fr)}
   .stat{border-inline-start:0;border-top:2px solid var(--line)}
@@ -863,7 +864,7 @@ code { direction: ltr; unicode-bidi: isolate; }
   .hdr-tools{gap:6px}
   .hdr-tools .chip{padding:6px 8px}
   .hdr-tools .btn.sm{padding:7px 12px;font-size:13px;white-space:nowrap}
-  .brand img{height:22px}
+  .brand img{height:32px}
   .beta-tag{font-size:9.5px;padding:2px 5px}
 }
 

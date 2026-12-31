@@ -127,8 +127,8 @@ export function header(lang, active, path = `/${lang}/`) {
   return `<header class="top">
   <div class="wrap">
     <a class="brand" href="/${lang}/" aria-label="Orca">
-      <img class="lg-ink" src="/assets/img/wordmark.svg" alt="Orca" width="117" height="30">
-      <img class="lg-white" src="/assets/img/wordmark-white.svg" alt="" aria-hidden="true" width="117" height="30">
+      <img class="lg-ink" src="/assets/img/wordmark.svg" alt="Orca" width="126" height="40">
+      <img class="lg-white" src="/assets/img/wordmark-white.svg" alt="" aria-hidden="true" width="119" height="40">
       <span class="beta-tag" title="${lang === "ar" ? "نسخة تجريبية" : "beta build"}">BETA</span>
     </a>
     <nav class="nav" aria-label="${lang === "ar" ? "التنقل" : "Main"}">${nav}</nav>
@@ -170,7 +170,7 @@ export function footer(lang) {
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <img class="foot-logo" src="/assets/img/logo-lockup.svg" alt="Orca — Programming Language" width="240" height="38" style="height:38px;width:auto;margin-bottom:12px">
+        <img class="foot-logo" src="/assets/img/wordmark.svg" alt="Orca — Programming Language" width="177" height="56" style="height:56px;width:auto;margin-bottom:12px">
         <p style="color:var(--muted);font-size:14.5px;max-width:34ch">${lang === "ar" ? "لغة برمجة جديدة من تابشارك. سهلة في الأول، قوية من جوه." : "A new programming language by TabShark. Easy at first, powerful inside."}</p>
         <a class="powered" href="${SITE.tabshark}" rel="noopener">${t.powered}</a>
       </div>
