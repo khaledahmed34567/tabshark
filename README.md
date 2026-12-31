@@ -1,6 +1,12 @@
 <p align="center">
-  <img src="docs/banner.png" alt="TabShark: every packet, every field" width="100%">
+  <img src="poster.png" alt="TabShark" width="100%">
 </p>
+
+# TabShark
+
+**Every packet, every field, every byte behind it, read in the browser. Nothing is uploaded.**
+
+<p align="center"><a href="https://tabshark.cv"><b>tabshark.cv</b></a></p>
 
 <p align="center">
   <a href="https://tabshark.cv"><b>tabshark.cv</b></a> ·
@@ -8,8 +14,6 @@
   <a href="https://apis.tabshark.cv/docs">API docs</a> ·
   <a href="https://github.com/khaledahmed34567/TabShark-Desktop">Desktop app</a>
 </p>
-
-# TabShark
 
 TabShark opens a packet capture in your browser and shows you what is actually on the wire: every packet, every protocol layer, every field, and the bytes behind each field. Open a `.pcap` or `.pcapng`, click a packet, and read it.
 
