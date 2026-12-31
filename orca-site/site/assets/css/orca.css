@@ -7,6 +7,8 @@
 @font-face{font-family:"Azer";src:url("/fonts/Azer-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Azer";src:url("/fonts/Azer-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"Azer";src:url("/fonts/Azer-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:TSMono;src:url("/assets/fonts/tsmono-400.woff2") format("woff2");font-weight:100 500;font-display:swap}
+@font-face{font-family:TSMono;src:url("/assets/fonts/tsmono-700.woff2") format("woff2");font-weight:600 900;font-display:swap}
 @font-face{font-family:"RB";src:url("/fonts/RB-Light.woff2") format("woff2");font-weight:100 400;font-display:swap}
 @font-face{font-family:"RB";src:url("/fonts/RB-Regular.woff2") format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"RB";src:url("/fonts/RB-Bold.woff2") format("woff2");font-weight:600 900;font-display:swap}
@@ -24,7 +26,7 @@
   --rb:"RB","Azer",Tahoma,sans-serif;
   --azer:"Azer","RB",sans-serif;
   --khalaya:"Khalaya","RB",serif;
-  --mono:"Cascadia Mono","JetBrains Mono","SF Mono",Consolas,Menlo,"DejaVu Sans Mono",monospace;
+  --mono:TSMono,Consolas,RB,monospace;
   --ease:cubic-bezier(.2,.7,.2,1);
   --grid:rgba(38,35,53,.055);
   --radius:0px;

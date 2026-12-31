@@ -38,13 +38,13 @@ const EXPORT_CSS = `
 .mm-link-2{stroke-width:1.5;stroke-dasharray:4 4}
 .mm-root-c{fill:#2563EB;stroke:#262335;stroke-width:3}
 .mm-root-t{fill:#FFFFFF;font:700 34px "Azer","Helvetica Neue",Arial,sans-serif;text-anchor:middle}
-.mm-root-s{fill:#FFFFFF;font:500 14px ui-monospace,monospace;text-anchor:middle;opacity:.9}
+.mm-root-s{fill:#FFFFFF;font:500 14px TSMono,Consolas,monospace;text-anchor:middle;opacity:.9}
 .mm-axis-box{fill:#FFFFFF;stroke:#262335;stroke-width:2.5}
 .mm-axis-t{fill:#262335;font:700 16px "Khalaya","Azer",Arial,sans-serif}
-.mm-axis-n{fill:#6B6880;font:500 10.5px ui-monospace,monospace}
+.mm-axis-n{fill:#6B6880;font:500 10.5px TSMono,Consolas,monospace}
 .mm-leaf-box{fill:#FFFDF8;stroke:#262335;stroke-width:1.6}
 .mm-leaf-t{fill:#262335;font:600 12.5px "Khalaya","Azer",Arial,sans-serif}
-.mm-leaf-n{fill:#6B6880;font:500 9.5px ui-monospace,monospace}
+.mm-leaf-n{fill:#6B6880;font:500 9.5px TSMono,Consolas,monospace}
 .mm-axis[data-open="false"] .mm-leaf{display:none}
 .mm-axis[data-open="true"] .mm-axis-box{fill:#F59E0B}
 `;

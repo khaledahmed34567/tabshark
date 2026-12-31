@@ -241,7 +241,7 @@ ${extraHead}
 <link rel="preload" href="/fonts/Azer-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/RB-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/Khalaya.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/orca.css?v=73">
+<link rel="stylesheet" href="/assets/css/orca.css?v=74">
 <script src="/assets/js/boot.js?v=73"></script>
 <script type="module" src="/assets/js/ticket.js?v=73"></script>
 <script src="/assets/js/cursor.js?v=73" defer></script>
