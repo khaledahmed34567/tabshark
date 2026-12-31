@@ -222,10 +222,21 @@ export function home(lang) {
 
 <section class="band soon-band">
   <div class="wrap">
-    <a class="soon-banner" href="/${lang}/playground/" aria-label="${L("Coming soon: the Orca code editor", "قريبًا: محرر أكواد أوركا")}">
-      <img src="/assets/img/editor-teaser-${lang}.png" width="1600" height="600"
-        alt="${L("Coming soon: the Orca code editor — write, run and see the output in one screen.", "قريبًا: محرر أكواد أوركا — اكتب وشغّل وشوف المخرجات في شاشة واحدة.")}" loading="lazy" decoding="async">
-    </a>
+    <div class="soon">
+      <div>
+        <span class="soon-tag">${L("Open now", "مفتوح دلوقتي")}</span>
+        <h2>${L("The Orca code editor", "محرر أكواد أوركا")}</h2>
+        <p>${L("Write, run and see the output in one screen. Projects of several files stay in your browser, find works inside a file, and a project becomes a link you can send.", "اكتب وشغّل وشوف المخرجات في شاشة واحدة. مشاريع بكذا ملف بتفضل في متصفحك، وبحث جوه الملف، ومشروعك يبقى لينك تبعته.")}</p>
+        <a class="btn" href="/${lang}/playground/">${L("Open the editor", "افتح المحرر")}</a>
+      </div>
+      <div class="soon-win" dir="ltr"><div class="soon-bar"><i></i><i></i><i></i><b>ports.orca</b></div><pre>let ports = [22, 80, 443]
+for p in ports
+    if p &lt; 100
+        say "low: \${p}"
+
+low: 22
+low: 80</pre></div>
+    </div>
   </div>
 </section>
 
