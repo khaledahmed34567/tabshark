@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "test": "node tools/secrets.mjs && node tests/files.test.mjs && node tests/api.test.mjs",
+    "test:programs": "node tests/programs.test.mjs",
     "test:browser": "node tests/browser.cjs",
     "dev": "npm run -s build && node tests/serve.mjs",
     "ship": "node tools/ship.mjs",

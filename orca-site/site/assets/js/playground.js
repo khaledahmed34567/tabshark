@@ -1,6 +1,6 @@
 /* The playground page: one editor, one output panel, samples that run. */
 
-import { Editor } from "/assets/js/editor.js?v=3bf2cbbf";
+import { Editor } from "/assets/js/editor.js?v=3788d62e";
 import { formatError } from "/assets/js/orca-lang.js";
 import * as store from "/assets/js/store.js";
 import { mountSteps } from "/assets/js/steps.js";

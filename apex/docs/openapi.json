@@ -191,6 +191,75 @@
         }
       }
     },
+    "/v1/rows/{table}.csv": {
+      "get": {
+        "operationId": "rowsCsv",
+        "tags": [
+          "Rows"
+        ],
+        "summary": "A table as a CSV file",
+        "description": "The whole table as a file that opens in Excel and Google Sheets. It counts as one read.",
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "description": "The table's name: a lowercase letter, then letters, digits or _, up to 40.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "title,done,_id,_created,_updated\r\nfirst note,false,row_1f9c2a7b4d8e3a6c0b,2026-12-31T10:13:20.000Z,2026-12-31T10:13:20.000Z\r\n"
+              }
+            }
+          },
+          "400": {
+            "description": "bad_table: The table's name is not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized: The key or the session is missing, wrong or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: Too many requests in one minute. Wait for the next one. quota_reached: The day's reads or writes are used up. They start again at midnight UTC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/rows/{table}": {
       "get": {
         "operationId": "rowsList",

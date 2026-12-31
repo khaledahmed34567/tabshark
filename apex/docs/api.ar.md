@@ -48,6 +48,32 @@ curl -X POST "https://apex.tabshark.cv/v1/rows" \
 
 الأخطاء: `unauthorized`, `rate_limited`, `quota_reached`, `bad_request`, `bad_json`, `too_large`, `bad_table`, `row_too_large`, `table_full`, `table_limit`, `storage_full`
 
+### الجدول ملف CSV
+
+`GET /v1/rows/{table}.csv`
+
+الجدول كله في ملف بيفتح في Excel وGoogle Sheets. وبيتحسب قراءة واحدة.
+
+محتاج: مفتاحك
+
+في العنوان:
+
+- `table` (text، لازم): اسم الجدول: حرف صغير وبعده حروف أو أرقام أو _، لحد 40.
+
+```bash
+curl "https://apex.tabshark.cv/v1/rows/notes.csv" \
+  -H "x-api-key: YOUR_KEY"
+```
+
+200:
+
+```csv
+title,done,_id,_created,_updated
+first note,false,row_1f9c2a7b4d8e3a6c0b,2026-12-31T10:13:20.000Z,2026-12-31T10:13:20.000Z
+```
+
+الأخطاء: `unauthorized`, `rate_limited`, `quota_reached`, `bad_table`
+
 ### اقرا جدول
 
 `GET /v1/rows/{table}`

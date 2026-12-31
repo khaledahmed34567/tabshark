@@ -12,12 +12,12 @@ export function journey(lang) {
   const data = CHAPTERS.map((c) => ({ t: c.title[lang].replace(/^[^—]*—\s*/, ""), l: c.lessons.filter((id) => byId.has(id)).map((id) => [id, byId.get(id).title[lang]]) })).filter((c) => c.l.length);
   return `<section class="band jr" data-journey data-lang="${lang}"><div class="wrap">
   <h2>${L("Your swim so far", "عومك لحد دلوقتي")}</h2><p class="lead" data-jr-line aria-live="polite"></p>
-  <div class="jr-sea" dir="ltr"><svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <div class="jr-sea" dir="ltr"><svg data-jr-svg viewBox="0 0 1200 300" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
     <path d="M0 0h1200v300H0z" fill="#cfe6f5"/><path d="M930 62c10-16 34-18 44-4 16-6 32 4 30 20h-98c-4-12 10-22 24-16ZM250 44c8-14 28-15 37-3 14-5 27 3 25 17h-82c-3-10 8-18 20-14Z" fill="#fff"/>
     <g><path d="M1010 196c18-34 50-50 86-46 38 4 66 26 104 46v40H1000Z" fill="#7c6a53"/><path d="M1040 172c20-16 40-20 58-18 26 3 52 18 76 32-44 2-96 0-134-14Z" fill="#5b8a4c"/><path d="M1086 154l7-86h26l8 88Z" fill="#fff"/><path d="M1090 116l1.500-22h30l2 23ZM1088 154l2-20h35l2 20Z" fill="#dc4a3a"/><path d="M1089 68c2-20 30-20 34 0Z" fill="#262335"/><path d="M1094 57c5-9 19-9 24 0v11h-24Z" fill="#ffd66b"/><path class="jr-beam" d="M1094 61 900 26v64Z" fill="#ffe9a8" opacity=".55"/></g>
     <path d="${wave(196, 9)}" fill="#6fb2dc"/><g class="jr-swim" data-jr-orca>${ORCA}</g><path d="${wave(222, 11)}" fill="#3f8bc4" opacity=".92"/><path d="${wave(250, 9)}" fill="#2563a8"/>
   </svg></div>
-  <ol class="jr-ch" data-jr-ch></ol>
+  <details class="jr-all" open><summary>${L("Chapter by chapter", "فصل فصل")}</summary><ol class="jr-ch" data-jr-ch></ol></details>
   <div class="jr-two"><div><h3>${L("Your programs", "برامجك")}</h3><ul class="jr-pg" data-jr-pg></ul></div>
   <div><h3>${L("Pick up where you stopped", "كمّل من مكانك")}</h3><p data-jr-next></p><p><a class="btn" href="/${lang}/learn/" data-jr-go>${L("Continue", "كمّل")}${ICONS.arrow}</a></p></div></div>
   <script type="application/json" data-jr-data>${JSON.stringify(data).replace(/</g, "\\u003c")}</script>

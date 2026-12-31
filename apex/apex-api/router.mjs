@@ -9,13 +9,14 @@ import * as projects from "./routes/projects.mjs";
 import * as rows from "./routes/rows.mjs";
 import * as files from "./routes/files.mjs";
 import * as consol from "./routes/console.mjs";
+import * as feedback from "./routes/feedback.mjs";
 import * as certs from "./routes/certificates.mjs";
 
 export const HANDLERS = {
-  "rows.insert": rows.insert, "rows.list": rows.list, "rows.where": rows.where, "rows.count": rows.countRows, "rows.get": rows.get, "rows.patch": rows.patch, "rows.delete": rows.remove,
+  "rows.insert": rows.insert, "rows.list": rows.list, "rows.where": rows.where, "rows.count": rows.countRows, "rows.csv": rows.csv, "rows.get": rows.get, "rows.patch": rows.patch, "rows.delete": rows.remove,
   "files.upload": files.upload, "files.list": files.list, "files.get": files.get, "files.link": files.link, "files.delete": files.remove,
   "key.me": rows.me, "key.usage": rows.usage,
-  "public.plans": account.plans, "public.certificate": certs.check, "public.health": account.health, "public.info": account.info, "public.raw": files.raw,
+  "public.plans": account.plans, "public.certificate": certs.check, "public.health": account.health, "public.info": account.info, "public.raw": files.raw, "public.rate": feedback.rate, "public.check": feedback.check,
   "admin.certificate.add": certs.add, "admin.certificate.remove": certs.remove,
   "account.signin": account.signin, "account.session": account.session, "account.terms": account.termsGet, "account.accept": account.termsPost,
   "account.totp": account.totpGet, "account.totp.start": account.totpStart, "account.totp.confirm": account.totpConfirm, "account.totp.verify": account.totpVerify,
@@ -24,7 +25,7 @@ export const HANDLERS = {
   "console.files": consol.files, "console.file.add": consol.fileAdd, "console.file.link": consol.fileLink, "console.file.delete": consol.fileDrop,
 };
 
-const ROUTES = API.map((e) => ({ e, methods: [e.method, ...(e.also || [])], names: [...e.path.matchAll(/\{(\w+)\}/g)].map((m) => m[1]), re: new RegExp("^" + e.path.replace(/\{\w+\}/g, "([^/:]{1,64})") + "$") }));
+const ROUTES = API.map((e) => ({ e, methods: [e.method, ...(e.also || [])], names: [...e.path.matchAll(/\{(\w+)\}/g)].map((m) => m[1]), re: new RegExp("^" + e.path.replace(/\./g, "\\.").replace(/\{\w+\}/g, "([^/:]{1,64})") + "$") }));
 
 function find(method, path) {
   const hits = ROUTES.map((r) => ({ r, m: r.re.exec(path) })).filter((x) => x.m);

@@ -48,6 +48,32 @@ curl -X POST "https://apex.tabshark.cv/v1/rows" \
 
 Errors: `unauthorized`, `rate_limited`, `quota_reached`, `bad_request`, `bad_json`, `too_large`, `bad_table`, `row_too_large`, `table_full`, `table_limit`, `storage_full`
 
+### A table as a CSV file
+
+`GET /v1/rows/{table}.csv`
+
+The whole table as a file that opens in Excel and Google Sheets. It counts as one read.
+
+It needs: Your key
+
+In the address:
+
+- `table` (text, required): The table's name: a lowercase letter, then letters, digits or _, up to 40.
+
+```bash
+curl "https://apex.tabshark.cv/v1/rows/notes.csv" \
+  -H "x-api-key: YOUR_KEY"
+```
+
+200:
+
+```csv
+title,done,_id,_created,_updated
+first note,false,row_1f9c2a7b4d8e3a6c0b,2026-12-31T10:13:20.000Z,2026-12-31T10:13:20.000Z
+```
+
+Errors: `unauthorized`, `rate_limited`, `quota_reached`, `bad_table`
+
 ### Read a table
 
 `GET /v1/rows/{table}`

@@ -47,6 +47,8 @@ npm run ship
 
 الرفع بيشغّل الاختبارات الأول، ومابيلمسش الأسرار المتسجلة، وبيحفظ النسخة اللي كانت شغالة في `.worker.before`.
 
+**ارفع من هنا بس.** الوركر `orca-api` واحد، وأي رفع من نسخة أقدم أو من فولدر تاني بيمسح الموقع كله ويرجّع القديم.
+
 ## قاعدة جديدة من الصفر
 
 1. اعمل قاعدة فاضية في [Turso](https://turso.tech) وخد عنوانها ومفتاحها، وحطهم في `TURSO_URL` و`TURSO_TOKEN` في جهازك.
@@ -104,3 +106,5 @@ Apex is a database for students' projects: tables, images, keys you can call fro
 - A new database: set `TURSO_URL` and `TURSO_TOKEN`, then `npm run db -- new` and `npm run db -- check`.
 - No secret is kept here. They live on Cloudflare: `wrangler secret put` for `TURSO_URL`, `TURSO_TOKEN`, `ELEVATE_KEY` and `CERT_ADMIN`.
 - `npm run dev` runs everything on your machine with an in-memory database.
+
+**Ship from here only.** There is one Worker, `orca-api`: a deploy from an older copy or another folder replaces the whole site with the old one.

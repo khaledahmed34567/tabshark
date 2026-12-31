@@ -10,7 +10,7 @@ const ok = (name, yes, more) => { if (yes) pass++; else { bad.push(name); consol
 const group = (n) => console.log("== " + n);
 
 /* ---- the contract ---- */
-const RE = API.map((e) => [e, new RegExp("^" + e.path.replace(/\{\w+\}/g, "[^/:]{1,64}") + "$")]);
+const RE = API.map((e) => [e, new RegExp("^" + e.path.replace(/\{\w+\}/g, "[^/:]{1,64}") .replace(/\.csv$/, "\\.csv") + "$")]);
 const seen = new Set();
 function shape(got, doc, at) {
   if (doc === "..." || doc === null || got === null) return null;
@@ -30,7 +30,7 @@ async function call(method, path, { who, up, key, body, headers = {}, raw } = {}
   if (who) h.authorization = "Bearer tk-" + who; if (up) h["x-orca-elevated"] = up; if (key) h["x-api-key"] = key;
   const url = new URL("https://apex.tabshark.cv" + path);
   const r = await api(new Request(url, { method, headers: h, body: raw ?? (body === undefined ? undefined : JSON.stringify(body)) }), env, url);
-  const text = await r.text(); let d = null; try { d = JSON.parse(text); } catch { d = { text }; }
+  const text = await r.text(); let d = null; if (/csv/.test(r.headers.get("content-type") || "")) d = text; else try { d = JSON.parse(text); } catch { d = { text }; }
   const e = (RE.find(([x, re]) => re.test(url.pathname) && [x.method, ...(x.also || [])].includes(method)) || [])[0];
   if (e && !e.hidden) {
     if (r.status < 300) { seen.add(e.id); const no = shape(d, e.answer, e.id); ok("docs match: " + e.id, !no && r.status === (e.status || 200), no || r.status); }
@@ -51,7 +51,7 @@ group("the definition");
 for (const e of API) ok("handler for " + e.id, typeof HANDLERS[e.id] === "function");
 for (const id of Object.keys(HANDLERS)) ok("definition for " + id, API.some((e) => e.id === id));
 {
-  const src = ["lib", "auth", "router", "routes/account", "routes/projects", "routes/rows", "routes/files", "routes/console", "routes/certificates"].map((f) => readFileSync(new URL(`../apex-api/${f}.mjs`, import.meta.url), "utf8")).join("\n");
+  const src = ["lib", "auth", "router", "routes/account", "routes/projects", "routes/rows", "routes/files", "routes/feedback", "routes/console", "routes/certificates"].map((f) => readFileSync(new URL(`../apex-api/${f}.mjs`, import.meta.url), "utf8")).join("\n");
   const used = new Set([...src.matchAll(/fail\((\d+), "(\w+)"/g)].map((m) => m[2] + ":" + m[1]));
   for (const u of used) { const [c, s] = u.split(":"); ok("error " + c + " is documented", ERRORS[c] && ERRORS[c].status === Number(s), u); }
   for (const e of API) if (!e.hidden) for (const t of [e.en, e.ar, e.about.en, e.about.ar]) ok("words for " + e.id, !!t);
@@ -140,6 +140,18 @@ r = await call("POST", "/v1/rows", { key: K, body: { table: "Bad Name", row: {} 
 r = await call("POST", "/v1/rows", { key: K, body: { table: "notes", row: [1] } }); ok("a row is an object", r.err === "bad_request");
 r = await call("POST", "/v1/rows", { key: K, body: { table: "notes", row: { a: "x".repeat(9000) } } }); ok("too big", r.err === "row_too_large"); r = await call("POST", "/v1/rows", { key: K, body: { a: "x".repeat(70000) } }); ok("body too big", r.err === "too_large");
 r = await call("GET", `/v1/rows/notes/${R1}`, { key: OK }); ok("another project's key sees nothing", r.err === "not_found"); r = await call("DELETE", `/v1/rows/notes/${R1}`, { key: OK }); ok("and deletes nothing", r.err === "not_found");
+r = await call("GET", "/v1/rows/notes.csv", { key: K }); ok("a table as a spreadsheet", r.s === 200 && r.d.startsWith("title,n,done,tag,of,_id,_created,_updated\r\n") && r.d.includes("second,2,true,"), r.d);
+r = await call("GET", "/v1/rows/notesxcsv", { key: K }); ok("only a real dot makes a file", r.d.rows && !r.d.rows.length);
+{
+  const post = (p, body, ip) => call("POST", p, { body, headers: { "cf-connecting-ip": ip || "10.9.9.9" } });
+  r = await post("/v1/feedback", { stars: 5 }); ok("ratings are off without a key", r.err === "feedback_off"); env.FEEDBACK_KEY = OK;
+  r = await post("/v1/feedback", { stars: 6 }); ok("six stars refused", r.err === "bad_request"); r = await post("/v1/feedback", { stars: 5, email: "nope" }); ok("bad email refused", r.err === "bad_request");
+  r = await post("/v1/feedback", { stars: 4, comment: "=1+1" }); ok("a rating is kept", r.s === 201 && Object.keys(r.d).join() === "ok"); r = await call("GET", "/v1/rows/feedback", { key: OK }); ok("its owner reads it as a table", r.d.rows.length === 1 && r.d.rows[0].stars === 4 && !JSON.stringify(r.d.rows).includes("10.9.9.9"));
+  r = await call("GET", "/v1/rows/feedback.csv", { key: OK }); ok("a formula is made harmless", r.d.includes(",'=1+1,"));
+  for (let i = 0; i < 4; i++) await post("/v1/feedback", { stars: 3 }); r = await post("/v1/feedback", { stars: 3 }); ok("five a day from one place", r.err === "rate_limited"); r = await post("/v1/feedback", { stars: 3 }, "10.9.9.8"); ok("another place is fine", r.s === 201);
+  r = await post("/v1/check", { text: "سلام" }); ok("written, read, erased", r.d.same && r.d.text === "سلام" && r.d.erase_ms >= 0); r = await call("GET", "/v1/rows/checks:count", { key: OK }); ok("the check leaves nothing", r.d.count === 0);
+  for (const x of (await call("GET", "/v1/rows/feedback", { key: OK })).d.rows) await call("DELETE", "/v1/rows/feedback/" + x._id, { key: OK }); delete env.FEEDBACK_KEY;
+}
 r = await call("GET", "/v1/usage", { key: K }); ok("usage counts", r.d.reads_today >= 8 && r.d.writes_today === 4 && r.d.rows === 2, r.d);
 r = await call("DELETE", `/v1/rows/notes/${R2}`, { key: K }); ok("deleted", r.d.deleted); r = await call("GET", `/v1/rows/notes/${R2}`, { key: K }); ok("gone", r.s === 404);
 

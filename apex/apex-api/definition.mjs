@@ -29,6 +29,8 @@ export const API = [
     about: T("Puts one JSON object in a table and gives it an id. The table is made if it is new.", "بيحط كائن JSON واحد في جدول ويديله رقم. لو الجدول جديد بيتعمل."),
     body: [TABLE, f("row", "object", "Your fields. Up to 8 KB as JSON with the student pass.", "الحقول بتاعتك. لحد 8 كيلوبايت JSON مع باقة الطلاب.", need)],
     send: { table: "notes", row: { title: "first note", done: false } }, status: 201, answer: { ok: true, id: ROW._id, row: ROW }, errors: ["bad_table", "row_too_large", "table_full", "table_limit", "storage_full"] },
+  { id: "rows.csv", group: "rows", method: "GET", path: "/v1/rows/{table}.csv", auth: "key", cost: "read", type: "text/csv", ...T("A table as a CSV file", "الجدول ملف CSV"),
+    about: T("The whole table as a file that opens in Excel and Google Sheets. It counts as one read.", "الجدول كله في ملف بيفتح في Excel وGoogle Sheets. وبيتحسب قراءة واحدة."), params: [TABLE], answer: "title,done,_id,_created,_updated\r\nfirst note,false," + _id + ",2026-12-31T10:13:20.000Z,2026-12-31T10:13:20.000Z\r\n", errors: ["bad_table"] },
   { id: "rows.list", group: "rows", method: "GET", path: "/v1/rows/{table}", auth: "key", cost: "read", ...T("Read a table", "اقرا جدول"),
     about: T("Rows of one table, in pages. When next is not null, send it back as after for the next page.", "صفوف جدول واحد على صفحات. لو next مش null ابعته في after عشان الصفحة اللي بعدها."),
     params: [TABLE], query: [f("limit", "number", "Rows in one page, 200 unless you say, up to 1000.", "عدد الصفوف في الصفحة، 200 لو ماقلتش، ولحد 1000."), f("after", "text", "The next you got from the page before.", "قيمة next من الصفحة اللي قبلها.")],
@@ -68,6 +70,8 @@ export const API = [
   { id: "public.certificate", group: "public", method: "GET", path: "/v1/certificates/{id}", auth: "public", ...T("Check a certificate", "اتأكد من شهادة"), about: T("The name, the course, the date and whether it still stands.", "الاسم والدورة والتاريخ، وهل لسه سارية."), params: [ID("The number printed on the certificate.", "الرقم المكتوب على الشهادة.")],
     answer: { ok: true, certificate: { name: "Student Name", course: "Orca", issued_on: "2026-06-18", status: "valid", issuer: "Orca — TabShark" } }, errors: ["not_found", "rate_limited"] },
   { id: "public.health", group: "public", method: "GET", path: "/health", auth: "public", bare: true, ...T("Is it up", "شغالة ولا لأ"), about: T("Answers when the service answers.", "بترد طول ما الخدمة شغالة."), answer: { ok: true, version: "2.0.0" }, errors: [] },
+  { id: "public.rate", method: "POST", path: "/v1/feedback", auth: "public", hidden: true, body: [], errors: ["rate_limited", "feedback_off"] },
+  { id: "public.check", method: "POST", path: "/v1/check", auth: "public", hidden: true, body: [], errors: ["rate_limited", "feedback_off"] },
   { id: "public.info", method: "GET", path: "/v1", auth: "public", bare: true, hidden: true },
   { id: "public.raw", method: "GET", path: "/v1/files/{id}/raw", auth: "public", hidden: true },
   { id: "admin.certificate.add", method: "POST", path: "/v1/certificates", auth: "public", hidden: true },
@@ -120,6 +124,7 @@ export function errorsOf(e) {
 }
 
 export const ERRORS = {
+  feedback_off: { status: 503, hidden: true, ...T("The rating page is off for now.", "صفحة التقييم متوقفة دلوقتي.") },
   unauthorized: { status: 401, ...T("The key or the session is missing, wrong or stopped.", "المفتاح أو الجلسة ناقصين أو غلط أو متوقفين.") },
   signin_expired: { status: 401, ...T("The sign-in ticket was used or ran out. Start the sign-in again.", "تذكرة الدخول اتستخدمت أو خلصت. ابدأ الدخول من الأول.") },
   student_only: { status: 403, ...T("This needs a live TabShark student pass.", "ده محتاج باقة طلاب سارية من تابشارك.") },

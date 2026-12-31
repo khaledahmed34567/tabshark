@@ -65,6 +65,16 @@ export async function countRows({ db, key, params }) {
   return badTable(params.table) || json({ ok: true, table: params.table, count: await count(db, "SELECT COUNT(*) AS n FROM data_rows WHERE project_id = ? AND tbl = ?", key.project_id, params.table) });
 }
 
+/* the whole table as a spreadsheet file. A text that a spreadsheet would run as a formula gets a quote in front of it. */
+export async function csv({ db, key, L, params }) {
+  const bad = badTable(params.table); if (bad) return bad;
+  const rows = (await db.prepare("SELECT id, data, created_at, updated_at FROM data_rows WHERE project_id = ? AND tbl = ? ORDER BY created_at, id LIMIT ?").bind(key.project_id, params.table, L.rows_per_table).all()).results.map(shape);
+  const iso = (t) => new Date(Number(t)).toISOString(), own = ["_id", "_created", "_updated"], cols = [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((k) => !own.includes(k)).concat(own);
+  const cell = (v) => { let s = v === null || v === undefined ? "" : typeof v === "object" ? JSON.stringify(v) : String(v); if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const text = [cols, ...rows.map((r) => cols.map((k) => k === "_created" || k === "_updated" ? iso(r[k]) : r[k]))].map((l) => l.map(cell).join(",")).join("\r\n");
+  return new Response("\ufeff" + text + "\r\n", { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="${params.table}.csv"`, "cache-control": "no-store", "x-content-type-options": "nosniff" } });
+}
+
 const one = (db, project, table, id) => db.prepare("SELECT id, data, bytes, created_at, updated_at FROM data_rows WHERE project_id = ? AND tbl = ? AND id = ?").bind(project, table, id).first();
 const GONE = () => fail(404, "not_found", "No row with that id. It may have been deleted.");
 
