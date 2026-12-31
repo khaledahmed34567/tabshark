@@ -3,7 +3,7 @@
    a Bearer header. No redirect to tabshark.cv, no shared cookie. */
 
 const API = (document.querySelector("[data-auth]") || {}).dataset?.api || "https://api.tabshark.cv";
-import { summary as progressSummary, push as progressPush, pull as progressPull } from "/assets/js/progress.js?v=64afae72";
+import { summary as progressSummary, push as progressPush, pull as progressPull } from "/assets/js/progress.js?v=df83ba02";
 const KEY = "orca.session";
 /* One stable device id per browser, plus the token the server gives back once
    this device is confirmed by a code. Both live on the orca domain. */

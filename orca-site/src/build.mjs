@@ -381,8 +381,8 @@ async function buildInner(lang) {
     body: authPage(lang, { account: true }) }));
   await write(`${lang}/account/keys/index.html`, page({ ...common, path: `/${lang}/account/keys/`, active: "",
     title: P("API keys · Orca", "مفاتيح الـAPI · أوركا"),
-    desc: P("Make a key for Apex: it is shown once, and you can revoke it at any time.", "اعمل مفتاح لأبيكس: بيظهر مرة واحدة، وتقدر تلغيه في أي وقت."),
-    body: keysPage(lang), scripts: [`/assets/js/keys.js`] }));
+    desc: P("Projects and keys are on the Apex dashboard.", "المشاريع والمفاتيح على داش بورد Apex."),
+    body: keysPage(lang) }));
   await write(`${lang}/auth/index.html`, page({ ...common, path: `/${lang}/auth/`, active: "",
     title: P("Sign in · Orca", "تسجيل الدخول · أوركا"),
     desc: P("Sign in to Orca with your TabShark account.", "ادخل أوركا بحساب تابشارك."),
