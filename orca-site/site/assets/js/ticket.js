@@ -1,94 +1,46 @@
-/* The OAuth return: GitHub, Google, LinkedIn and Discord all come back to this
-   domain with a one-time ticket in the URL. It used to be read only by auth.js,
-   which loads on the auth page alone - so a return that landed anywhere else
-   dropped the ticket and the visitor saw the sign-in page again with no
-   session. Every page loads this, so the ticket is caught wherever it lands. */
-
+/* Signing in with GitHub, Google, LinkedIn or Discord. The button leaves with a one-time word this tab made; the
+   account service sends the visitor back to /<lang>/auth/#ticket=...&s=<the word>, and only a return that carries it is
+   believed, so nobody can sign you in to an account of theirs by a link. The ticket works once, for two minutes. */
 (() => {
-  const API = "https://api.tabshark.cv";
-  const KEY = "orca.session";
-  const DKEY = "orca.device";
+  const API = "https://api.tabshark.cv", KEY = "orca.session", DKEY = "orca.device", lang = document.documentElement.lang === "ar" ? "ar" : "en";
+  const box = { get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} } };
+  const onAuth = /^\/(ar|en)\/auth\/?$/.test(location.pathname);
 
-  const lang = () => (document.documentElement.lang === "ar" ? "ar" : "en");
+  /* where the visitor was when we asked for an account, to go back there after */
+  if (onAuth && document.referrer) { try { const r = new URL(document.referrer); if (r.origin === location.origin && !/^\/(ar|en)\/(auth|account)\//.test(r.pathname)) box.set("orca.after", r.pathname + r.search); } catch {} }
 
-  const readTicket = () => {
-    const hash = (location.hash || "").replace(/^#\/?/, "");
-    const hq = hash.includes("?") ? hash.slice(hash.indexOf("?") + 1) : hash;
-    const h = new URLSearchParams(hq);
-    const s = new URLSearchParams(location.search || "");
-    const named = (params) => {
-      for (const key of ["gh_ticket", "ticket", "orca_ticket", "auth_ticket"]) {
-        const v = params.get(key);
-        if (v) return v;
-      }
-      /* any provider may name it its own way: take the first *ticket* param */
-      for (const [key, v] of params) if (/ticket/i.test(key) && v) return v;
-      return "";
-    };
-    return named(h) || named(s);
-  };
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[data-provider]"); if (!a) return;
+    e.preventDefault();
+    const s = [...crypto.getRandomValues(new Uint8Array(18))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    box.set("orca.door", JSON.stringify({ s, p: a.dataset.provider }));
+    location.href = `${API}/auth/${a.dataset.provider}/start?return=orca&l=${lang}&s=${s}`;
+  });
 
-  /* the same return can carry a failure instead of a ticket: ?gh=exchange */
-  const readFailure = () => {
-    const hash = (location.hash || "").replace(/^#\/?/, "");
-    const hq = hash.includes("?") ? hash.slice(hash.indexOf("?") + 1) : hash;
-    const h = new URLSearchParams(hq);
-    /* the service answers a failed sign-in with ?gh=<reason>&p=<provider> */
-    return { reason: h.get("gh") || "", provider: h.get("p") || "" };
-  };
-
-  const ticket = readTicket();
-  if (!ticket) {
-    const why = readFailure();
-    if (why.reason || why.provider) {
-      /* strip the hash first: the auth page must never see it again */
-      try { history.replaceState(null, "", "/"); } catch {}
-      const q = new URLSearchParams();
-      q.set("oauth_failed", why.reason || "1");
-      if (why.provider) q.set("p", why.provider);
-      location.replace(`/${lang()}/auth/?${q.toString()}`);
-    }
-    return;
-  }
-  /* auth.js skips its own exchange when this one is already running */
-  window.__orcaTicket = ticket;
-
-  const cleanUrl = () => {
-    try { history.replaceState(null, "", location.pathname + (location.search || "")); } catch {}
-  };
-
-  const fail = () => {
-    cleanUrl();
-    const where = `/${lang()}/auth/?ticket_failed=1`;
-    if (location.pathname.replace(/\/+$/, "") !== `/${lang()}/auth`) location.replace(where);
-  };
+  const h = new URLSearchParams((location.hash || "").replace(/^#\/?/, ""));
+  if (!onAuth || !(h.has("ticket") || h.has("error"))) return;
+  let door = null; try { door = JSON.parse(box.get("orca.door")); } catch {}
+  box.set("orca.door", null);
+  const clean = (q) => history.replaceState(null, "", location.pathname + (q || ""));
+  const failed = (why) => { const p = door && door.p; clean(`?oauth_failed=${encodeURIComponent(why)}${p ? "&p=" + p : ""}`); window.dispatchEvent(new CustomEvent("orca:signin-failed")); };
+  if (h.get("error")) return failed(h.get("error"));
+  if (!door || door.s !== h.get("s")) return failed("other_tab");
+  clean(); document.documentElement.classList.add("signing-in");
 
   (async () => {
-    let data = null;
-    let ok = false;
+    let id = ""; try { id = localStorage.getItem(DKEY + ".id") || ""; if (!/^[A-Za-z0-9_-]{16,64}$/.test(id)) localStorage.setItem(DKEY + ".id", (id = crypto.randomUUID())); } catch {}
+    let a = null, why = "expired";
     try {
-      const r = await fetch(`${API}/v1/accounts:ticket`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ticket }),
-      });
-      data = await r.json().catch(() => null);
-      ok = r.ok && !!data && !!data.idToken;
-    } catch { ok = false; }
-    if (!ok) { fail(); return; }
+      const r = await fetch(`${API}/auth/github/ticket`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ticket: h.get("ticket"), deviceId: id }) });
+      const d = await r.json().catch(() => null); a = r.ok && d && d.auth;
+    } catch { why = "offline"; }
+    document.documentElement.classList.remove("signing-in");
+    if (!a || !a.idToken) return failed(why);
     try {
-      if (data.device_token) localStorage.setItem(DKEY + ".token", data.device_token);
-      localStorage.setItem(KEY, JSON.stringify({
-        idToken: data.idToken,
-        refreshToken: data.refreshToken,
-        expiresAt: Date.now() + Number(data.expiresIn || 3600) * 1000,
-        email: data.email,
-        localId: data.localId,
-        name: data.displayName || "",
-      }));
+      if (a.deviceToken) localStorage.setItem(DKEY + ".token", a.deviceToken);
+      localStorage.setItem(KEY, JSON.stringify({ idToken: a.idToken, refreshToken: a.refreshToken, expiresAt: Date.now() + Number(a.expiresIn || 3600) * 1000, email: a.email, localId: a.localId, name: a.displayName || "" }));
     } catch {}
-    cleanUrl();
-    window.dispatchEvent(new CustomEvent("orca:session"));
-    location.replace(`/${lang()}/account/`);
+    const after = box.get("orca.after"); box.set("orca.after", null);
+    location.replace(after && /^\/(ar|en)\//.test(after) ? after : `/${lang}/account/`);
   })();
 })();

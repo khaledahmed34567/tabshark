@@ -153,7 +153,8 @@ async function planProxy(req){
   const free = (extra) => new Response(JSON.stringify(Object.assign({ok:false,plan:"free",plan_name:"Free",status:"none",paid_until:null,renews:true},extra||{})),{status:200,headers:h});
   if(!auth.startsWith("Bearer ")) return free({reason:"no_session"});
   let r;
-  try { r = await fetch("https://api-v1.tabshark.cv/v1/entitlements",{headers:{authorization:auth}}); }
+  const dev = {}; for(const k of ["x-ts-device-id","x-ts-device-token"]){ const v = req.headers.get(k); if(v) dev[k] = v.slice(0,200); }
+  try { r = await fetch("https://api-v1.tabshark.cv/v1/entitlements",{headers:{authorization:auth,...dev}}); }
   catch(e){ return free({reason:"upstream"}); }
   if(r.status === 401) return new Response(JSON.stringify({ok:false,reason:"invalid_token"}),{status:401,headers:h});
   if(!r.ok) return free({reason:"upstream_" + r.status});

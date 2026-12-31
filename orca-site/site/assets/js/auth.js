@@ -3,7 +3,7 @@
    a Bearer header. No redirect to tabshark.cv, no shared cookie. */
 
 const API = (document.querySelector("[data-auth]") || {}).dataset?.api || "https://api.tabshark.cv";
-import { summary as progressSummary, push as progressPush, pull as progressPull } from "/assets/js/progress.js?v=df83ba02";
+import { summary as progressSummary, push as progressPush, pull as progressPull } from "/assets/js/progress.js?v=7ea7cc8f";
 const KEY = "orca.session";
 /* One stable device id per browser, plus the token the server gives back once
    this device is confirmed by a code. Both live on the orca domain. */
@@ -281,7 +281,8 @@ function mountForm() {
   const toAccount = () => {
     const lang = document.documentElement.lang === "ar" ? "ar" : "en";
     if (root.hasAttribute("data-account-page")) return;
-    location.href = `/${lang}/account/`;
+    let after = ""; try { after = sessionStorage.getItem("orca.after") || ""; sessionStorage.removeItem("orca.after"); } catch {}
+    location.href = /^\/(ar|en)\//.test(after) ? after : `/${lang}/account/`;
   };
 
   const saveSession = (data) => {
@@ -704,14 +705,13 @@ function mountForm() {
     try {
       let t = await freshToken();
       if (!t) return;
-      let r = await fetch(ENTITLEMENTS, { headers: { authorization: `Bearer ${t}` } });
+      let r = await fetch(ENTITLEMENTS, { headers: { authorization: `Bearer ${t}`, "x-ts-device-id": deviceId(), "x-ts-device-token": deviceToken() } });
       if (r.status === 401) {
-        /* the token was refused: drop it and let freshToken trade the refresh
-           token once, then ask again */
-        try { localStorage.removeItem(KEY); } catch {}
+        /* the token was refused: count it as run out, so freshToken trades the refresh token once */
+        const old = readSession(); if (old) { try { localStorage.setItem(KEY, JSON.stringify({ ...old, expiresAt: 1 })); } catch {} }
         t = await freshToken();
         if (!t) return;
-        r = await fetch(ENTITLEMENTS, { headers: { authorization: `Bearer ${t}` } });
+        r = await fetch(ENTITLEMENTS, { headers: { authorization: `Bearer ${t}`, "x-ts-device-id": deviceId(), "x-ts-device-token": deviceToken() } });
       }
       if (!r.ok) return;
       const j = await r.json();
@@ -755,91 +755,26 @@ function mountForm() {
   render();
 }
 
-/* The social sign-in comes back to /#/auth?gh_ticket=… — exchange it for a
-   session, wipe it from the URL, and land on the account page. */
-async function takeTicket() {
-  if (window.__orcaTicket) return;
-  const hash = location.hash || "";
-  const q = hash.indexOf("?") >= 0 ? hash.slice(hash.indexOf("?") + 1) : "";
-  const params = new URLSearchParams(q);
-  const ticket = params.get("gh_ticket");
-  if (!ticket) return;
-  const root = document.querySelector("[data-auth]");
-  const say = (t, bad) => {
-    const m = root && root.querySelector("[data-msg]");
-    if (m) { m.textContent = t; m.classList.toggle("is-bad", !!bad); }
-  };
-  say("…", false);
-  try {
-    const r = await fetch(`${API}/v1/accounts:ticket`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ticket }),
-    });
-    const data = await r.json().catch(() => null);
-    if (!r.ok || !data || !data.idToken) {
-      const ar = root && root.dataset.lang === "ar";
-      say(ar ? "لينك الدخول ده مش صالح. جرّب تاني." : "That sign-in link is not valid. Try again.", true);
-    } else {
-      setDeviceToken(data.device_token);
-      writeSession({
-        idToken: data.idToken,
-        refreshToken: data.refreshToken,
-        expiresAt: Date.now() + Number(data.expiresIn || 3600) * 1000,
-        email: data.email,
-        localId: data.localId,
-        name: data.displayName || "",
-      });
-      history.replaceState(null, "", location.pathname + location.search);
-      paintHeader();
-      if (!root || !root.hasAttribute("data-account-page")) {
-        const lg = document.documentElement.lang === "ar" ? "ar" : "en";
-        location.href = `/${lg}/account/`;
-      }
-    }
-  } catch {
-    say("network", true);
-  }
+/* A provider sign-in that did not finish: ticket.js leaves the reason in the address. */
+function sayFailure() {
+  const q = new URLSearchParams(location.search || ""), why = q.get("oauth_failed"), root = document.querySelector("[data-auth]"), m = root && root.querySelector("[data-social-msg]");
+  if (!why || !m) return;
+  const ar = root.dataset.lang === "ar", p = { github: "GitHub", google: "Google", linkedin: "LinkedIn", discord: "Discord" }[q.get("p")] || "";
+  const SAY = {
+    denied: ["You closed the sign-in before it finished.", "قفلت الدخول قبل ما يخلص."],
+    no_email: ["That account has no confirmed email. Confirm one there, or use another account.", "الحساب ده مفيهوش إيميل متأكد. أكّد إيميلك هناك أو استخدم حساب تاني."],
+    expired: ["That sign-in ran out. Press the button again.", "محاولة الدخول دي خلصت. اضغط الزر تاني."],
+    other_tab: ["That sign-in did not start in this tab. Press the button again.", "الدخول ده مابدأش من الصفحة دي. اضغط الزر تاني."],
+    offline: ["Could not reach the server. Check your connection and try again.", "ماقدرناش نوصل للسيرفر. اتأكد من النت وجرّب تاني."],
+  }[why] || [`Signing in${p ? " with " + p : ""} did not finish. Try again.`, `الدخول${p ? " بـ" + p : ""} ماكملش. جرّب تاني.`];
+  m.textContent = SAY[ar ? 1 : 0]; m.hidden = false; m.scrollIntoView({ block: "center" });
+  history.replaceState(null, "", location.pathname);
 }
 
 const boot = () => {
   mountForm();
-  /* the shared return handler sends people here when a ticket did not exchange */
-  const q = new URLSearchParams(location.search || "");
-  if (q.get("oauth_failed")) {
-    const root0 = document.querySelector("[data-auth]");
-    const m0 = root0 && root0.querySelector("[data-msg]");
-    if (m0) {
-      const ar0 = root0.dataset.lang === "ar";
-      const p = String(q.get("p") || "").toLowerCase();
-      const names = {
-        github: ["GitHub", "جيت هاب"], google: ["Google", "جوجل"],
-        linkedin: ["LinkedIn", "لينكد إن"], discord: ["Discord", "ديسكورد"],
-      };
-      const who = names[p] ? (ar0 ? names[p][1] : names[p][0]) : "";
-      const reason = String(q.get("oauth_failed") || "");
-      m0.textContent = who
-        ? (ar0
-          ? `الدخول من ${who} مش كمّل${reason && reason !== "1" ? ` (${reason})` : ""}. جرّب تاني، أو ادخل بالإيميل والباسورد.`
-          : `Signing in with ${who} did not finish${reason && reason !== "1" ? ` (${reason})` : ""}. Try again, or sign in with email and password.`)
-        : (ar0
-          ? "الدخول من المزوّد مش كمّل. جرّب تاني، أو ادخل بالإيميل والباسورد."
-          : "Signing in with that provider did not finish. Try again, or sign in with email and password.");
-      m0.classList.add("is-bad");
-    }
-  }
-  if (q.get("ticket_failed")) {
-    const root = document.querySelector("[data-auth]");
-    const m = root && root.querySelector("[data-msg]");
-    if (m) {
-      m.textContent = root.dataset.lang === "ar"
-        ? "لينك الدخول ده مش صالح أو خلص وقته. جرّب تدخل تاني."
-        : "That sign-in link is not valid or has expired. Try signing in again.";
-      m.classList.add("is-bad");
-    }
-  }
+  sayFailure();
   paintHeader();
-  takeTicket();
   /* a page that already has a session hides the way-in controls at once */
   const root = document.querySelector("[data-auth]");
   if (root && readSession()) {
@@ -856,3 +791,4 @@ const boot = () => {
 if (document.readyState !== "loading") boot();
 else document.addEventListener("DOMContentLoaded", boot);
 window.addEventListener("orca:session", paintHeader);
+window.addEventListener("orca:signin-failed", sayFailure);

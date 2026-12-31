@@ -131,20 +131,21 @@ export function authPage(lang, opts = {}) {
           "If your account was created with Google or GitHub, sign in with their button. You can add a password from the link above and then use either one.",
           "لو حسابك معمول بجوجل أو جيت هاب، ادخل من زرارهم. وتقدر تضيف باسورد من اللينك اللي فوق وتدخل بالاتنين بعد كده."
         )}</p>
+        <p class="auth-msg is-bad" data-social-msg role="alert" hidden></p>
         <div class="soc-grid">
-          <a class="soc" data-provider="github" href="${SITE.api}/auth/github/start?return=https://orca.tabshark.cv">
+          <a class="soc" data-provider="github" href="${SITE.api}/auth/github/start?return=orca&l=${lang}">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#181717" d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17 4.8 18 5.1 18 5.1c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg>
             <span>${L(lang, "Continue with GitHub", "متابعة بجيت هاب")}</span>
           </a>
-          <a class="soc" data-provider="google" href="${SITE.api}/auth/google/start?return=https://orca.tabshark.cv">
+          <a class="soc" data-provider="google" href="${SITE.api}/auth/google/start?return=orca&l=${lang}">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5Z"/><path fill="#34A853" d="M12 24c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v3A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.6 14.7a7.2 7.2 0 0 1 0-4.6v-3H1.8a12 12 0 0 0 0 10.6l3.8-3Z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.6 11.6 0 0 0 12 0 12 12 0 0 0 1.8 6.4l3.8 3C6.5 6.7 9 4.8 12 4.8Z"/></svg>
             <span>${L(lang, "Continue with Google", "متابعة بجوجل")}</span>
           </a>
-          <a class="soc" data-provider="linkedin" href="${SITE.api}/auth/linkedin/start?return=https://orca.tabshark.cv">
+          <a class="soc" data-provider="linkedin" href="${SITE.api}/auth/linkedin/start?return=orca&l=${lang}">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#0A66C2" d="M20.4 20.4h-3.5v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6h.1a3.7 3.7 0 0 1 3.3-1.8c3.5 0 4.2 2.3 4.2 5.3v6.3ZM5.3 7.4a2 2 0 1 1 0-4.1 2 2 0 0 1 0 4.1ZM7.1 20.4H3.6V9h3.5v11.4Z"/></svg>
             <span>${L(lang, "Continue with LinkedIn", "متابعة بلينكد إن")}</span>
           </a>
-          <a class="soc" data-provider="discord" href="${SITE.api}/auth/discord/start?return=https://orca.tabshark.cv">
+          <a class="soc" data-provider="discord" href="${SITE.api}/auth/discord/start?return=orca&l=${lang}">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#5865F2" d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.3.6a14.6 14.6 0 0 0-6.2 0L8.6 3a19.8 19.8 0 0 0-4.9 1.4C.6 9.1-.3 13.7.2 18.2a19.9 19.9 0 0 0 6 3l.8-1.3c-.6-.2-1.2-.5-1.8-.8l.4-.3a14.2 14.2 0 0 0 12.8 0l.4.3c-.6.3-1.2.6-1.8.8l.8 1.3a19.9 19.9 0 0 0 6-3c.6-5.2-.6-9.8-3.5-13.8ZM8.2 15.4c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7.6 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>
             <span>${L(lang, "Continue with Discord", "متابعة بديسكورد")}</span>
           </a>
@@ -163,12 +164,12 @@ export function authPage(lang, opts = {}) {
   <div class="wrap">
     <div class="card" style="margin-bottom:16px">
       <h2 style="font-size:clamp(20px,2.4vw,26px);margin:0 0 10px">${L(lang, "Your certificate", "شهادتك")}</h2>
-      <div data-cert data-lang="${lang}"><p class="fine" style="margin:0">${L("Checking…", "بنتحقق…")}</p></div>
+      <div data-cert data-lang="${lang}"><p class="fine" style="margin:0">${L(lang, "Checking…", "بنتحقق…")}</p></div>
     </div>
     <div class="card">
       <h2 style="font-size:clamp(20px,2.4vw,26px);margin:0 0 10px">${L(lang, "Your badges", "شاراتك")}</h2>
       <div data-badges data-lang="${lang}" style="display:flex;gap:8px;flex-wrap:wrap"></div>
-      <p class="fine" style="margin:12px 0 0">${L("A badge comes with a passed level exam. The certificate comes at the end of the whole track.", "الشارة بتيجي مع نجاح امتحان المستوى. والشهادة في آخر المسار كله.")}</p>
+      <p class="fine" style="margin:12px 0 0">${L(lang, "A badge comes with a passed level exam. The certificate comes at the end of the whole track.", "الشارة بتيجي مع نجاح امتحان المستوى. والشهادة في آخر المسار كله.")}</p>
     </div>
   </div>
 </section>
@@ -176,19 +177,11 @@ export function authPage(lang, opts = {}) {
   <div class="wrap">
     <div class="card">
       <span class="eyebrow">Apex</span>
-      <h2 style="font-size:clamp(22px,2.6vw,30px);margin:6px 0 10px">${L(lang, "API keys for Apex", "مفاتيح الـAPI بتاعة Apex")}</h2>
-      <p style="max-width:68ch;color:var(--ink-2)">${L(
-        lang,
-        "Apex keeps a program's rows on the server, so the data outlives the tab. A key belongs to one project: the full key is shown once, and you can revoke it at any time without losing the rows.",
-        "Apex بتخلي البرنامج يحفظ صفوفه على السيرفر، فالبيانات بتفضل بعد ما تقفل التاب. المفتاح بيخص مشروع واحد: بيظهر كامل مرة واحدة بس، وتقدر تلغيه في أي وقت من غير ما الصفوف تضيع."
-      )}</p>
-      <ul class="ticks" style="margin:14px 0 16px">
-        <li>${L(lang, "Sign in, accept the terms, confirm the code we email you", "سجّل الدخول، اقبل الشروط، وأكّد الكود اللي بنبعته على إيميلك")}</li>
-        <li>${L(lang, "Make a project and a key, then keep it in an environment variable", "اعمل مشروع ومفتاح، وسيبه في متغير بيئة مش في الكود")}</li>
-        <li>${L(lang, "120 requests a minute, free, no card", "١٢٠ طلب في الدقيقة، مجانًا، من غير كارت")}</li>
-      </ul>
-      <a class="btn" href="/${lang}/account/keys/">${L(lang, "Open the keys page", "افتح صفحة المفاتيح")}${ICONS.arrow}</a>
-      <a class="btn ghost sm" href="/${lang}/account/keys/" style="margin-inline-start:8px">${L(lang, "What the API can do", "الـAPI بتعمل إيه")}</a>
+      <h2 style="font-size:clamp(22px,2.6vw,30px);margin:6px 0 10px">${L(lang, "Keep your program's data in Apex", "احفظ بيانات برنامجك في Apex")}</h2>
+      <p style="max-width:62ch;color:var(--ink-2)">${L(lang,
+        "Apex keeps rows and images on the server, so they are still there after you close the page. Projects and keys have a dashboard of their own, for students who hold the TabShark student pass.",
+        "Apex بيحفظ الصفوف والصور على السيرفر، فبتفضل موجودة بعد ما تقفل الصفحة. المشاريع والمفاتيح ليهم داش بورد لوحدهم، للطلاب والطالبات اللي معاهم باقة الطلاب من تابشارك.")}</p>
+      <p style="margin:16px 0 0"><a class="btn" href="https://apex.tabshark.cv/${lang === "ar" ? "ar/" : ""}console/">${L(lang, "Open the Apex dashboard", "افتح داش بورد Apex")}${ICONS.arrow}</a></p>
     </div>
   </div>
 </section>
