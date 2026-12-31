@@ -1429,3 +1429,7 @@ html[dir="rtl"] .up-tools dt{text-align:right}.up-fix{padding-inline-start:20px;
 @media (prefers-reduced-motion:reduce){.bk img{transition:none}}
 @media (max-width:820px){.readwrap{grid-template-columns:minmax(0,1fr)}.readmain,.rd-article{min-width:0}.readside .readtree{max-height:300px;overflow:auto}}
 @media (max-width:760px){.mm-pick{flex-wrap:wrap}.mm-pick label{order:-1;flex:1 0 100%}.mm-pick .btn{flex:1;width:auto;margin:0}.bk-go .btn+.btn{margin-top:0}}
+@media (hover:hover) and (pointer:fine){
+  .toc-ch>summary,.toc-ch>summary *,.mm-ax,.auth-tab,.auth-forgot,.asst-chip,.asst-ex,.asst-fab,.asst-x,.pg-tab,.pg-add,.pg-findbtn,.pg-ac-i,.bb-x,.chips .chip,.hdr-tools .chip,.hdr-tools .chip *{cursor:url("/assets/img/cursor-hand.svg") 9 2,pointer}
+  .hsearch input{cursor:url("/assets/img/cursor-text.svg") 8 10,text}
+}

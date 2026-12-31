@@ -1,7 +1,7 @@
 /* The sandbox. User code never runs on the page's thread: it runs here, in a
    worker with no DOM, no storage and no network, and the page kills the worker
    when the time limit is up. */
-import { run } from "/assets/js/orca-lang.js?v=2dba1627";
+import { run } from "/assets/js/orca-lang.js?v=64afae72";
 
 /* tell the page the engine is loaded, so a slow import is never mistaken for a hang */
 self.postMessage({ ready: true });
