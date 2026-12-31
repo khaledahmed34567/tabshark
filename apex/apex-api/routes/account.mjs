@@ -25,7 +25,7 @@ export async function signin({ req, env, db, body }) {
   if (!/^[A-Za-z0-9_-]{16,80}$/.test(ticket)) return fail(400, "bad_request", "ticket is missing.");
   if (await A.bumpRate(db, "signin:" + (req.headers.get("cf-connecting-ip") || "unknown")) > 20) return fail(429, "rate_limited", "Too many sign-ins from here. Wait a minute.", {}, { "retry-after": 60 });
   let r;
-  try { r = await A.accountsCall(env, "/auth/github/ticket", { ticket, deviceId: A.deviceId(body.device) }, req.headers.get("user-agent")); }
+  try { r = await A.accountsCall(env, "/auth/github/ticket", { ticket, deviceId: A.deviceId(body.device), ...(/^[A-Za-z0-9_-]{32,128}$/.test(String(body.proof || "")) ? { verifier: body.proof } : {}) }, req.headers.get("user-agent")); }
   catch { return fail(503, "accounts_unavailable", "The account service did not answer. Try again in a moment."); }
   if (r.status >= 500) return fail(503, "accounts_unavailable", "The account service did not answer. Try again in a moment.");
   const got = r.ok && r.data && r.data.auth; /* the account service puts the session under "auth" */

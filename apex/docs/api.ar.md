@@ -660,6 +660,7 @@ curl "https://apex.tabshark.cv/health"
 
 - `ticket` (text، لازم): التذكرة اللي في العنوان. بتشتغل مرة واحدة ولمدة دقيقتين.
 - `device` (text): اسم المتصفح بيعمله لنفسه، من 16 لـ64 حرف أو رقم. الرد ساعتها بيجي معاه device_token.
+- `proof` (text): للتذكرة اللي عملها تطبيق تابشارك بس: السر اللي اتعملت علشانه.
 
 ```bash
 curl -X POST "https://apex.tabshark.cv/v1/signin" \

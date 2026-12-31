@@ -660,6 +660,7 @@ In the body:
 
 - `ticket` (text, required): The ticket from the address. It works once, for two minutes.
 - `device` (text): A name your browser made for itself, 16 to 64 letters or digits. The answer then carries its device_token.
+- `proof` (text): Only for a ticket the TabShark app made: the secret it was made for.
 
 ```bash
 curl -X POST "https://apex.tabshark.cv/v1/signin" \
