@@ -1,3 +1,5 @@
+import { updatesPage, mindmapsPage } from "./pages/book.mjs";
+import { chapterMap } from "./content/chmap.mjs";
 import { coursesPage, projectsPlus, dailyPage, cheatPage, errorsPage, comparePage } from "./pages/plus.mjs";
 import fs from "node:fs/promises";
 import fsn from "node:fs";
@@ -184,7 +186,7 @@ async function buildRootRoutes() {
 async function buildMeta() {
   const urls = [];
   for (const lang of LANGS) {
-    urls.push(`/${lang}/courses/`, `/${lang}/daily/`, `/${lang}/cheatsheet/`, `/${lang}/errors/`, `/${lang}/compare/`, `/${lang}/exams/`, `/${lang}/map/`, `/${lang}/`, `/${lang}/learn/`, `/${lang}/features/`, `/${lang}/integrations/`, `/${lang}/examples/`, `/${lang}/projects/`, `/${lang}/db/`, `/${lang}/interop/`, `/${lang}/account/`, `/${lang}/account/keys/`, `/${lang}/playground/`, `/${lang}/book/`, `/${lang}/stdlib/`, `/${lang}/packages/`, `/${lang}/poster/`, `/${lang}/auth/`, `/${lang}/docs/`, `/${lang}/assistant/`, `/${lang}/license/`, `/${lang}/security/`, ...DOC_SECTIONS.map((x) => `/${lang}/docs/${x.slug}/`));
+    urls.push(`/${lang}/updates/`, `/${lang}/mindmaps/`, `/${lang}/courses/`, `/${lang}/daily/`, `/${lang}/cheatsheet/`, `/${lang}/errors/`, `/${lang}/compare/`, `/${lang}/exams/`, `/${lang}/map/`, `/${lang}/`, `/${lang}/learn/`, `/${lang}/features/`, `/${lang}/integrations/`, `/${lang}/examples/`, `/${lang}/projects/`, `/${lang}/db/`, `/${lang}/interop/`, `/${lang}/account/`, `/${lang}/account/keys/`, `/${lang}/playground/`, `/${lang}/book/`, `/${lang}/stdlib/`, `/${lang}/packages/`, `/${lang}/poster/`, `/${lang}/auth/`, `/${lang}/docs/`, `/${lang}/assistant/`, `/${lang}/license/`, `/${lang}/security/`, ...DOC_SECTIONS.map((x) => `/${lang}/docs/${x.slug}/`));
     for (const l of LESSONS) urls.push(`/${lang}/learn/${l.id}/`);
   }
   await write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE.origin}/sitemap.xml\n`);
@@ -245,6 +247,17 @@ async function buildInner(lang) {
     desc: P("Learn Orca by running it: every lesson plays like a video and runs real code.", "اتعلم أوركا وهي بتشتغل: كل درس بيتشغّل زي الفيديو وبشغّل كود حقيقي."),
     body: learnIndex(lang) }));
   await write(`assets/data/book.${lang}.json`, JSON.stringify({ chapters: CHAPTERS, course: COURSE, lessons: LESSONS }));
+  for (const c of CHAPTERS) await write(`assets/mindmap/${lang}/${c.id}.svg`, chapterMap(lang, c, LESSONS));
+  await write(`${lang}/updates/index.html`, page({ ...common, path: `/${lang}/updates/`, active: "updates",
+    title: P("What's new in Orca 0.2 · Orca", "الجديد في أوركا 0.2 · أوركا"),
+    desc: P("What Orca 0.2 brought: lists in one line, operators for your types, text blocks, big numbers, typed JSON. Every example runs.", "اللي جابته أوركا 0.2: قوايم في سطر، وعمليات على أنواعك، ونصوص طويلة، وأرقام كبيرة، و JSON بأنواع. وكل مثال شغال."),
+    scripts: ["/assets/js/plus.js?v=73"],
+    body: updatesPage(lang) }));
+  await write(`${lang}/mindmaps/index.html`, page({ ...common, path: `/${lang}/mindmaps/`, active: "mindmaps",
+    title: P("Mind maps · Orca", "الخرايط الذهنية · أوركا"),
+    desc: P("A mind map for each of the 32 chapters of the Orca book: the lessons, and the words each one teaches.", "خريطة ذهنية لكل فصل من الـ٣٢ في كتاب أوركا: الدروس، وكلمات اللغة اللي كل درس بيشرحها."),
+    scripts: ["/assets/js/mindmap.js"],
+    body: mindmapsPage(lang) }));
   await write(`${lang}/read/index.html`, page({ ...common, path: `/${lang}/read/`, active: "read",
     title: P("Read the book · Orca", "اقرا الكتاب · أوركا"),
     desc: P("The whole book in the browser: chapters, lessons, exercises you can run.", "الكتاب كامل في المتصفح: فصول ودروس وتمارين بتشتغل."),
@@ -255,7 +268,7 @@ async function buildInner(lang) {
       </aside>
       <main class="readmain" data-readmain><p class="readhint">${P("Pick a lesson from the list.", "اختار درس من القايمة.")}</p></main>
     </div></section>
-    <script src="/assets/js/read.js?v=56" defer></script>` }));
+    <script src="/assets/js/read.js?v=57" defer></script>` }));
   await write(`${lang}/exercises/index.html`, page({ ...common, path: `/${lang}/exercises/`, active: "exercises",
     title: lang === "ar" ? "كل تمارين أوركا في مكان واحد" : "Every Orca exercise in one list",
     desc: lang === "ar" ? "كل تمارين الكتاب والمنهج في قائمة واحدة، كل تمرين بيفتح الدرس على نفس الخطوة." : "Every exercise in the book and the course, each one opening the lesson on that exact step.",

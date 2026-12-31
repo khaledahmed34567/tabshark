@@ -64,6 +64,24 @@ const MODULES = [
     desc: ["Arguments, environment, paths and the current directory.", "الوسائط والبيئة والمسارات والمجلد الحالي."],
     fns: ["args", "env", "cwd", "exit", "path"],
   },
+  {
+    name: "random",
+    ar: "عشوائي",
+    desc: ["Chance you can repeat: one seed always gives the same numbers. Not for keys or passwords.", "عشوائية تقدر تعيدها: نفس البذرة بتدّي نفس الأرقام. مش للمفاتيح ولا كلمات السر."],
+    fns: ["seed", "int", "float", "bool", "pick", "shuffle", "sample"],
+  },
+  {
+    name: "stats",
+    ar: "إحصاء",
+    desc: ["The numbers that describe a list of numbers.", "الأرقام اللي بتوصف قايمة أرقام."],
+    fns: ["mean", "median", "mode", "variance", "stdev", "sample_stdev", "percentile", "range", "histogram"],
+  },
+  {
+    name: "table",
+    ar: "جدول",
+    desc: ["Lists, maps or structs as a text table with its columns lined up.", "قوايم أو خرايط أو structs في جدول نصي أعمدته مظبوطة."],
+    fns: ["show"],
+  },
 ];
 
 export function stdlibPage(lang) {

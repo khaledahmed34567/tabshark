@@ -7,7 +7,7 @@ export const SITE = {
   tabshark: "https://tabshark.cv/",
   discord: "https://discord.gg/HuGbfFJ6km",
   api: "https://api.tabshark.cv",
-  version: "0.1",
+  version: "0.2",
 };
 
 const ICONS = {
@@ -50,10 +50,10 @@ export const NAV = {
 };
 /* the second row: every other page of the group the reader is in */
 const GROUPS = [
-  { in: ["learn", "map", "read", "book"], links: [["learn", "Lessons", "الدروس"], ["map", "Map", "الخريطة"], ["read", "Read online", "اقرا أونلاين"], ["book", "The book", "الكتاب"]] },
+  { in: ["learn", "map", "mindmaps", "read", "book"], links: [["learn", "Lessons", "الدروس"], ["map", "Map", "الخريطة"], ["mindmaps", "Mind maps", "خرايط ذهنية"], ["read", "Read online", "اقرا أونلاين"], ["book", "The book", "الكتاب"]] },
   { in: ["exercises", "daily"], links: [["exercises", "All exercises", "كل التمارين"], ["daily", "Problem of the day", "مسألة اليوم"]] },
   { in: ["projects", "examples"], links: [["projects", "Projects", "المشاريع"], ["examples", "Applications", "تطبيقات"]] },
-  { in: ["contents", "cheatsheet", "stdlib", "errors", "compare", "packages", "features", "integrations", "interop", "db"], links: [["contents", "Index", "الفهرس"], ["cheatsheet", "Cheat sheet", "ورقة مرجعية"], ["stdlib", "Standard library", "المكتبة القياسية"], ["errors", "Errors", "الأخطاء"], ["compare", "Compare", "مقارنة"], ["packages", "Tools", "الأدوات"], ["features", "Features", "المميزات"], ["integrations", "Integrations", "التكامل"], ["interop", "Bridges", "الجسور"], ["db", "Database", "قاعدة البيانات"]] },
+  { in: ["contents", "updates", "cheatsheet", "stdlib", "errors", "compare", "packages", "features", "integrations", "interop", "db"], links: [["contents", "Index", "الفهرس"], ["updates", "What's new", "الجديد"], ["cheatsheet", "Cheat sheet", "ورقة مرجعية"], ["stdlib", "Standard library", "المكتبة القياسية"], ["errors", "Errors", "الأخطاء"], ["compare", "Compare", "مقارنة"], ["packages", "Tools", "الأدوات"], ["features", "Features", "المميزات"], ["integrations", "Integrations", "التكامل"], ["interop", "Bridges", "الجسور"], ["db", "Database", "قاعدة البيانات"]] },
 ];
 const groupOf = (key) => GROUPS.find((g) => g.in.includes(key));
 
@@ -149,7 +149,7 @@ export function header(lang, active, path = `/${lang}/`) {
     <p>${lang === "ar"
       ? "<b>نسخة تجريبية.</b> الموقع واللغة في تطوير مستمر — حاجات بتتغير وحاجات لسه ناقصة."
       : "<b>Beta.</b> The site and the language are under active development — things change, some parts are still missing."}</p>
-    <a class="bb-link" href="/${lang}/#release">${lang === "ar" ? "إيه الجديد؟" : "What changed?"}</a>
+    <a class="bb-link" href="/${lang}/updates/">${lang === "ar" ? "إيه الجديد؟" : "What changed?"}</a>
     <button class="bb-x" type="button" data-beta-close aria-label="${lang === "ar" ? "اقفل الشريط" : "Dismiss"}">×</button>
   </div>
 </div>`;
@@ -157,9 +157,9 @@ export function header(lang, active, path = `/${lang}/`) {
 
 /* Every page of the site has its place here. */
 const FOOT = [
-  ["Learn", "اتعلم", [["learn/", "Lessons", "الدروس"], ["courses/", "Courses with a certificate", "كورسات بشهادة"], ["map/", "The language map", "خريطة اللغة"], ["read/", "Read the book online", "اقرا الكتاب أونلاين"], ["book/", "The book (PDF)", "الكتاب (PDF)"], ["contents/", "Index", "الفهرس"]]],
+  ["Learn", "اتعلم", [["learn/", "Lessons", "الدروس"], ["courses/", "Courses with a certificate", "كورسات بشهادة"], ["mindmaps/", "Mind maps", "الخرايط الذهنية"], ["map/", "The language map", "خريطة اللغة"], ["read/", "Read the book online", "اقرا الكتاب أونلاين"], ["book/", "The book (PDF)", "الكتاب (PDF)"], ["contents/", "Index", "الفهرس"]]],
   ["Practise", "اتمرن", [["playground/", "Playground", "جرّبها"], ["exercises/", "Exercises", "التمارين"], ["daily/", "Problem of the day", "مسألة اليوم"], ["exams/", "Level exams", "امتحانات المستويات"], ["projects/", "Projects", "المشاريع"], ["examples/", "Applications", "تطبيقات"], ["assistant/", "Assistant (beta)", "المساعد (بيتا)"]]],
-  ["Reference", "المرجع", [["cheatsheet/", "Cheat sheet", "ورقة مرجعية"], ["stdlib/", "Standard library", "المكتبة القياسية"], ["errors/", "Errors explained", "شرح الأخطاء"], ["compare/", "Next to other languages", "جنب لغات تانية"], ["features/", "Features", "المميزات"], ["packages/", "Tools", "الأدوات"], ["integrations/", "Integrations", "التكامل"], ["interop/", "Bridges", "الجسور"], ["db/", "Database", "قاعدة البيانات"]]],
+  ["Reference", "المرجع", [["updates/", "Language updates", "تحديثات اللغة"], ["cheatsheet/", "Cheat sheet", "ورقة مرجعية"], ["stdlib/", "Standard library", "المكتبة القياسية"], ["errors/", "Errors explained", "شرح الأخطاء"], ["compare/", "Next to other languages", "جنب لغات تانية"], ["features/", "Features", "المميزات"], ["packages/", "Tools", "الأدوات"], ["integrations/", "Integrations", "التكامل"], ["interop/", "Bridges", "الجسور"], ["db/", "Database", "قاعدة البيانات"]]],
   ["Orca and TabShark", "أوركا وتابشارك", [[SITE.tabshark, "TabShark", "تابشارك"], ["https://tabshark.cv/learn", "All programming courses", "كل كورسات البرمجة"], ["account/", "My account", "حسابي"], ["account/keys/", "API keys", "مفاتيح الـ API"], ["verify/", "Check a certificate", "تحقّق من شهادة"], [SITE.discord, "Community", "المجتمع"], ["https://github.com/khaledahmed34567/orca", "Source code", "كود اللغة"], ["poster/", "Beta poster", "بوستر النسخة التجريبية"]]],
   ["Legal and help", "القانوني والمساعدة", [["license/", "Licence (Apache 2.0)", "الترخيص (Apache 2.0)"], ["docs/", "Licences and requests", "التراخيص والطلبات"], ["security/", "Report a security problem", "بلّغ عن ثغرة"], ["https://support.tabshark.cv/", "Support", "الدعم"], ["https://status.tabshark.cv/", "Service status", "حالة الخدمة"]]],
 ];

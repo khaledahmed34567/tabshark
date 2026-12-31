@@ -1,3 +1,4 @@
+import { chapterMap } from "../content/chmap.mjs";
 import fs from "node:fs";
 import { ICONS, SITE } from "../layout.mjs";
 import { LESSONS, CHAPTERS, COURSE } from "../content/lessons.mjs";
@@ -640,50 +641,36 @@ export function bookPage(lang) {
   const chapters = CHAPTERS.map((c) => {
     const ls = c.lessons.map((id) => LESSONS.find((l) => l.id === id)).filter(Boolean);
     return `<details class="toc-ch">
-      <summary><span class="toc-no">${N(lang, c.no)}</span><b>${c.title[lang]}</b><span class="fine">${N(lang, ls.length)}</span></summary>
+      <summary><span class="toc-no">${N(lang, c.no)}</span><b>${c.title[lang].replace(/`/g, "")}</b><span class="fine">${N(lang, ls.length)}</span></summary>
+      <p class="toc-map"><a href="/${lang}/mindmaps/#${c.id}">${L(lang, "The chapter's mind map", "الخريطة الذهنية للفصل")}</a></p>
       <ul class="toc-list">${ls.map((l) => `<li><a href="/${lang}/read/#${l.id}">${l.title[lang] || l.no}</a></li>`).join("")}</ul>
     </details>`;
   }).join("");
-  return `<section class="band">
+  const cover = (ed) => `<span class="bk" dir="ltr"><img src="/assets/img/book-${ed}.webp" width="620" height="880" alt="${ed === "ar" ? L(lang, "Cover of the Arabic edition: a boat on a still sea, and under it an orca with a program wound round it", "غلاف النسخة العربية: مركب على بحر هادي، وتحته حوت أوركا ملفوف حواليه برنامج") : L(lang, "Cover of the English edition", "غلاف النسخة الإنجليزية")}"></span>`;
+  const edition = (ed, h, p) => `<article class="book" id="${ed}">${cover(ed)}<div><h3>${h}</h3><p>${p}</p>
+          <p class="bk-go"><a class="btn" href="/${ed}/book/download/orca-${ed}.pdf?v=${(BOOKMETA[ed] || {}).bytes || 0}" download>${L(lang, "Download the PDF", "نزّل الـPDF")}${ICONS.arrow}</a>
+             <a class="btn ghost" href="/${ed}/read/">${L(lang, "Read in the browser", "اقرا في المتصفح")}</a></p>
+          <p class="fine">${bookLine(lang, ed)}</p></div></article>`;
+  return `<section class="bk-hero"><div class="wrap">
+    <div>
+      <span class="eyebrow">${L(lang, "The book", "الكتاب")}</span>
+      <h1>${L(lang, "Calm surface. Deep power.", "سطح هادئ، قوة عميقة")}</h1>
+      <p class="lead">${L(
+        lang,
+        "Orca, from the first line to building your own compiler. Two editions with the same content as the lessons here, and every printed output checked against the reference implementation.",
+        "أوركا من أول سطر لحد ما تبني كومبايلر بنفسك. نسختين بنفس محتوى الدروس اللي هنا، وكل مخرج مطبوع فيها متأكد من التنفيذ المرجعي."
+      )}</p>
+      <div class="bk-facts">${[[CHAPTERS.length, "chapters", "فصل"], [LESSONS.length, "lessons", "درس"], [ex, "exercises", "تمرين"], [CHAPTERS.length, "mind maps", "خريطة ذهنية"]].map(([n, en, ar]) => `<span><b>${N(lang, n)}</b> ${L(lang, en, ar)}</span>`).join("")}</div>
+    </div>
+    <a class="bk-big" href="/${lang}/read/" aria-label="${L(lang, "Read the book", "اقرا الكتاب")}">${cover(lang)}</a>
+  </div></section>
+<section class="band">
   <div class="wrap">
-    <span class="eyebrow">${L(lang, "The book", "الكتاب")}</span>
-    <h1 style="font-size:clamp(32px,4.2vw,54px)">${L(lang, "The whole language, in one PDF", "اللغة كلها في PDF واحد")}</h1>
-    <p class="lead" style="max-width:62ch;color:var(--ink-2)">${L(
-      lang,
-      "Orca, from the first line to building your own compiler. Two editions with the same content as the lessons here, typeset in the TabShark fonts, and every printed output checked against the reference implementation.",
-      "أوركا من أول سطر لحد ما تبني كومبايلر بنفسك. نسختين بنفس محتوى الدروس اللي هنا، مكتوبة بخطوط تابشارك، وكل مخرج مطبوع فيها متأكد من التنفيذ المرجعي."
-    )}</p>
-    <div class="factrow">
-      <span class="chip">${N(lang, CHAPTERS.length)} ${L(lang, "chapters", "فصل")}</span>
-      <span class="chip">${N(lang, LESSONS.length)} ${L(lang, "lessons", "درس")}</span>
-      <span class="chip">${N(lang, ex)} ${L(lang, "exercises", "تمرين")}</span>
-      <span class="chip">${L(lang, "beta edition", "نسخة تجريبية")}</span>
+    <div class="grid g2" data-gate="book">
+      ${edition("ar", "أوركا — الكتاب الكامل", L(lang, "The Arabic edition: every example, every exercise, the full index, and a mind map for each chapter at the end.", "النسخة العربية: كل مثال وكل تمرين والفهرس كامل، وخريطة ذهنية لكل فصل في الآخر."))}
+      ${edition("en", "Orca — The Complete Guide", L(lang, "The English edition, for everyone else on the team. The same chapters and the same maps.", "النسخة الإنجليزية لباقي الفريق. نفس الفصول ونفس الخرايط."))}
     </div>
-    <p class="fine" style="margin:12px 0 0">${L(
-      lang,
-      'Appendix A is the language map: the same nine axes and every chapter on one page, at the end of the book. See it here as a <a href="/en/map/">live map</a>.',
-      'ملحق أ هو خريطة اللغة: نفس التسع محاور وكل فصل في صفحة واحدة، في آخر الكتاب. شوفها هنا <a href="/ar/map/">خريطة تفاعلية</a>.'
-    )}</p>
-    <div class="grid g2" style="margin-top:28px" data-gate="book">
-      <article class="book" id="ar">
-        <div class="cover"><img src="/assets/img/wordmark.svg" alt="Orca"><b>عربي</b></div>
-        <div><h3>أوركا — الكتاب الكامل</h3>
-          <p>${L(lang, "Arabic edition, set in Khalaya and RB. Every example, every exercise, and the full index.", "النسخة العربية بخط خلابة وRB. كل مثال وكل تمرين والفهرس كامل.")}</p>
-          <p style="margin:14px 0 6px"><a class="btn" href="/ar/book/download/orca-ar.pdf?v=${(BOOKMETA.ar||{}).bytes||0}" download>${L(lang, "Download the PDF", "نزّل الـPDF")}${ICONS.arrow}</a>
-             <a class="btn ghost" href="/ar/read/">${L(lang, "Read in the browser", "اقرا في المتصفح")}</a></p>
-          <p class="fine">${bookLine(lang, "ar")}</p>
-        </div>
-      </article>
-      <article class="book" id="en">
-        <div class="cover"><img src="/assets/img/wordmark.svg" alt="Orca"><b>English</b></div>
-        <div><h3>Orca — the complete guide</h3>
-          <p>${L(lang, "English edition, set in Azer and RB, for everyone else on the team.", "النسخة الإنجليزية بخط أزر وRB، لباقي الفريق.")}</p>
-          <p style="margin:14px 0 6px"><a class="btn" href="/en/book/download/orca-en.pdf?v=${(BOOKMETA.en||{}).bytes||0}" download>${L(lang, "Download the PDF", "نزّل الـPDF")}${ICONS.arrow}</a>
-             <a class="btn ghost" href="/en/read/">${L(lang, "Read in the browser", "اقرا في المتصفح")}</a></p>
-          <p class="fine">${bookLine(lang, "en")}</p>
-        </div>
-      </article>
-    </div>
+    <div class="bk-maps"><div><h2>${L(lang, "A mind map for every chapter", "خريطة ذهنية لكل فصل")}</h2><p>${L(lang, "The lessons are the branches, and the words each one teaches stand under it. Look at it before you read, and again to go over it.", "الدروس هي الفروع، وتحت كل فرع الكلمات اللي بيشرحها. بص عليها قبل ما تقرا، وتاني وانت بتراجع.")}</p><a class="btn" href="/${lang}/mindmaps/">${L(lang, "Open the maps", "افتح الخرايط")}${ICONS.arrow}</a> <a class="btn ghost" href="/${lang}/map/">${L(lang, "The language map", "خريطة اللغة كلها")}</a></div><a class="mm-stage" href="/${lang}/mindmaps/#ch08">${chapterMap(lang, CHAPTERS[7], LESSONS, { link: false })}</a></div>
     <div class="card" style="margin-top:30px" id="contents">
       <h3 style="margin-top:0">${L(lang, "What is inside", "اللي جوه الكتاب")}</h3>
       <p class="fine" style="margin:0 0 14px">${L(lang, `${LESSONS.length} lessons in ${CHAPTERS.length} chapters — open a chapter to see its lessons. The printed PDF has its own longer index.`, `${N(lang, LESSONS.length)} درس في ${N(lang, CHAPTERS.length)} فصل — افتح فصل تشوف دروسه. الفهرس المطبوع في الـPDF أطول من ده.`)}</p>

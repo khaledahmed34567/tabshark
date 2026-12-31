@@ -1,6 +1,6 @@
 /* The playground page: one editor, one output panel, samples that run. */
 
-import { Editor } from "/assets/js/editor.js?v=1bf5c33b";
+import { Editor } from "/assets/js/editor.js?v=2dba1627";
 import { formatError } from "/assets/js/orca-lang.js";
 import * as store from "/assets/js/store.js";
 

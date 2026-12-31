@@ -5,7 +5,7 @@ const BASE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = process.env.ORCA_OUT || path.join(BASE, ".worker.mjs");
 const ROOT = path.join(BASE, "site");
 const TYPES = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8",
-  ".svg":"image/svg+xml", ".png":"image/png", ".ico":"image/x-icon", ".woff2":"font/woff2", ".otf":"font/otf",
+  ".svg":"image/svg+xml", ".png":"image/png", ".webp":"image/webp", ".ico":"image/x-icon", ".woff2":"font/woff2", ".otf":"font/otf",
   ".ttf":"font/ttf", ".xml":"application/xml", ".txt":"text/plain; charset=utf-8", ".json":"application/json", ".sh":"text/plain; charset=utf-8", ".pdf":"application/pdf" };
 /* The quick check's site key is public (it stands in every page that shows the check). It is not kept in the repository:
    take it from ORCA_SITEKEY, or from the live page. No key, no bundle. */
@@ -25,13 +25,15 @@ function walk(dir) {
 }
 walk(ROOT);
 const script = `const F=${JSON.stringify(files)};
-async function bookFile(name,wantAttach){
-  const r=await fetch("https://books.tabshark.cv/books/"+name,{headers:{"x-orca-proxy":"1"}});
-  if(!r.ok) return new Response("Book not available",{status:502});
+/* The two editions stand on tabshark.cv; the reader keeps an address on this site. */
+async function bookFile(lg,wantAttach){
+  const at="https://tabshark.cv/orca-book/orca-"+lg+".pdf";
+  let r=null; try{ r=await fetch(at); }catch(e){ r=null; }
+  if(!r||!r.ok||!/pdf/.test(r.headers.get("content-type")||"")) return Response.redirect(at,302);
   const h=new Headers();
   h.set("content-type","application/pdf");
   h.set("cache-control","public,max-age=60,must-revalidate");
-  if(wantAttach) h.set("content-disposition",'attachment; filename="'+name+'"');
+  if(wantAttach) h.set("content-disposition",'attachment; filename="orca-'+lg+'.pdf"');
   return new Response(r.body,{status:200,headers:h});
 }
 
@@ -441,14 +443,13 @@ export default { async fetch(req, env){
   if(p==="/api/exam") return examApi(req, env);
   if(p==="/api/cert") return certApi(req, env);
   if(OLD[p]) return Response.redirect(u.origin+OLD[p],301);
-  const BOOKS={"ar":"Orca-Complete-Guide-AR.pdf","en":"Orca-Complete-Guide-EN.pdf"};
-  if(p==="/ar/book/download/orca-ar.pdf"||p==="/book/download/orca-ar.pdf") return bookFile(BOOKS.ar,false);
-  if(p==="/en/book/download/orca-en.pdf"||p==="/book/download/orca-en.pdf") return bookFile(BOOKS.en,false);
+  if(p==="/ar/book/download/orca-ar.pdf"||p==="/book/download/orca-ar.pdf") return bookFile("ar",false);
+  if(p==="/en/book/download/orca-en.pdf"||p==="/book/download/orca-en.pdf") return bookFile("en",false);
   if(p==="/ar/book/download"||p==="/en/book/download"||p==="/book/download"){
     const lg=p==="/en/book/download"?"en":"ar";
-    return bookFile(BOOKS[lg],true);
+    return bookFile(lg,true);
   }
-  if(p.startsWith("/books/")) return bookFile(p.split("/").pop(),false);
+  if(p.startsWith("/books/")) return bookFile(/en\.pdf$/i.test(p)?"en":"ar",false);
   /* a certificate link carries the number in the path: serve the page and let
      it read the number, rather than 404 on a path that is not a file */
   {

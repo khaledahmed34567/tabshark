@@ -1,1 +1,1 @@
-export const BOOKMETA = {"ar":{"pages":728,"mb":"2.2","bytes":2318966},"en":{"pages":751,"mb":"2.1","bytes":2202971}};
+export const BOOKMETA = {"ar":{"pages":761,"mb":"4.2","bytes":4360824},"en":{"pages":784,"mb":"3.5","bytes":3686220}};

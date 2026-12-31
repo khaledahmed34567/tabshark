@@ -208,23 +208,29 @@ export const SHEET = [
   { t: ["Names and values", "أسماء وقيم"], items: [
     [["A name that may change, and one that may not", "اسم ممكن يتغير، واسم ثابت"], `let score = 10\nscore += 5\nconst limit = 100\nsay score\nsay limit`],
     [["Text with values inside it", "نص جواه قيم"], `let name = "Sara"\nlet age = 21\nsay "\${name} is \${age}, and \${age + 1} next year"`],
-    [["Numbers: divide, whole divide, remainder", "أرقام: قسمة، قسمة صحيحة، باقي"], `say 7 / 2\nsay 7 // 2\nsay 7 % 2`] ] },
+    [["Numbers: divide, whole divide, remainder", "أرقام: قسمة، قسمة صحيحة، باقي"], `say 7 / 2\nsay 7 // 2\nsay 7 % 2`],
+    [["Two names swap, and a list taken apart", "اسمين يتبدلوا، وقايمة بتتفك"], `let a = 1\nlet b = 2\na, b = b, a\nsay a, b\nlet [first, ...rest] = [1, 2, 3]\nsay rest`],
+    [["Shape a number inside text", "شكل الرقم جوه النص"], `say "\${1234.5:,.2f}"\nsay "\${0.5:.0%}"\nsay "\${7:03}"`] ] },
   { t: ["Decide and repeat", "قرر وكرر"], items: [
     [["if, else if, else", "‏if و else if و else"], `let t = 31\nif t > 35\n    say "hot"\nelse if t > 25\n    say "warm"\nelse\n    say "cool"`],
     [["if on one line", "‏if في سطر"], `let n = 4\nsay if n % 2 == 0 then "even" else "odd"`],
     [["for: 1..3 takes the 3, and 0..<3 stops before it", "‏for: ‏1..3 بياخد الـ 3، و 0..<3 بيقف قبلها"], `for i in 1..3\n    say i\nfor i in 0..<3\n    say i`],
     [["while, with break and continue", "‏while مع break و continue"], `let i = 0\nwhile true\n    i += 1\n    if i == 2\n        continue\n    if i > 4\n        break\n    say i`],
-    [["match", "‏match"], `let n = 7\nsay match n\n    0 then "zero"\n    1..9 then "one digit"\n    _ then "more"`] ] },
+    [["match", "‏match"], `let n = 7\nsay match n\n    0 then "zero"\n    1..9 then "one digit"\n    _ then "more"`],
+    [["repeat, and a step with by", "‏repeat، وخطوة بـ by"], `repeat 2\n    say "hi"\nfor i in 0..10 by 5\n    say i`] ] },
   { t: ["Functions", "الدوال"], items: [
     [["A function; its last line is its answer", "دالة، وآخر سطر هو الناتج"], `fn area(w: Int, h: Int) -> Int\n    w * h\nsay area(3, 4)`],
     [["A default value", "قيمة افتراضية"], `fn greet(name: String, word: String = "hello") -> String\n    "\${word}, \${name}"\nsay greet("Omar")\nsay greet("Omar", "welcome")`],
-    [["A small function with no name", "دالة صغيرة من غير اسم"], `let xs = [1, 2, 3]\nsay xs.map(|x| x * x)\nsay xs.filter(|x| x > 1)`] ] },
+    [["A small function with no name", "دالة صغيرة من غير اسم"], `let xs = [1, 2, 3]\nsay xs.map(|x| x * x)\nsay xs.filter(|x| x > 1)`],
+    [["Pipe a value, and join two functions", "مرّر قيمة، ووصّل دالتين"], `fn up(s: String) -> String = s.upper()\nfn loud(s: String) -> String = s + "!"\nsay "orca" |> up |> loud\nlet shout = up >> loud\nsay shout("hi")`] ] },
   { t: ["Collections", "المجموعات"], items: [
+    [["A list in one line, and its last items", "قايمة في سطر، وآخر عناصرها"], `let xs = [x * x for x in 1..5 if x.is_odd()]\nsay xs\nsay xs[-1]\nsay [0, ...xs]`],
     [["List", "‏List"], `let xs = [3, 1, 2]\nxs.push(9)\nsay xs[0]\nsay xs.len()\nsay xs`],
     [["Map", "‏Map"], `let ages = Map.new()\nages.set("Sara", 21)\nsay ages.get("Sara")\nsay ages.get_or("Omar", 0)\nsay ages.has("Omar")`],
     [["Set", "‏Set"], `let s = Set.new()\ns.add("a")\ns.add("a")\nsay s.len()`],
     [["Stack and Queue", "‏Stack و Queue"], `let s = Stack.new()\ns.push(1)\ns.push(2)\nsay s.pop()\nlet q = Queue.new()\nq.enqueue(1)\nq.enqueue(2)\nsay q.dequeue()`] ] },
   { t: ["Your own types", "أنواعك إنت"], items: [
+    [["A copy with one change", "نسخة بتغيير واحد"], `struct Point\n    x: Int\n    y: Int\nlet p = Point(1, 2)\nlet q = p with {x = 5}\nsay p.x, " ", q.x`],
     [["A struct with methods", "‏struct بدوال"], `struct Counter\n    n: Int\nimpl Counter\n    fn up(mut self)\n        self.n += 1\nlet c = Counter(n = 0)\nc.up()\nc.up()\nsay c.n`],
     [["A trait", "‏trait"], `trait Speaks\n    fn voice(self) -> String\nstruct Orca\n    name: String\nimpl Speaks for Orca\n    fn voice(self) -> String\n        "\${self.name} clicks"\nsay Orca(name = "Luna").voice()`] ] },
   { t: ["When it can fail", "لما ممكن يفشل"], items: [

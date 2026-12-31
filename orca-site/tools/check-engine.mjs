@@ -29,7 +29,7 @@ for (const l of LESSONS) {
 }
 console.log('pass', ok, 'fail', bad.length, '(errors', err, ')');
 if (process.argv.includes('--write')) {
-  fs.writeFileSync('/workspace/orca/tools/failing-steps.json', JSON.stringify(failIdx));
+  fs.writeFileSync(new URL('./failing-steps.json', import.meta.url), JSON.stringify(failIdx));
   console.log('wrote', failIdx.length, 'failing steps');
 } else {
   for (const b of bad.slice(0, 14)) console.log('-', b.join(' | '));

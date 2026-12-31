@@ -6,4 +6,6 @@ export const ERRORS = [
   ["E1210", `let n = 5\nsay match n\n    1 then "one"\n    2 then "two"`, `let n = 5\nsay match n\n    1 then "one"\n    2 then "two"\n    _ then "something else"`],
   ["E1202", `let n = 5\nif n\n    say "yes"`, `let n = 5\nif n != 0\n    say "yes"`],
   ["E1505", `struct Box\n    n: Int\nimpl Box\n    fn up(self)\n        self.n += 1\nlet b = Box(n = 1)\nb.up()`, `struct Box\n    n: Int\nimpl Box\n    fn up(mut self)\n        self.n += 1\nlet b = Box(n = 1)\nb.up()`],
+  ["E1211", `let [x, y] = [1, 2, 3]`, `let [x, y, ...rest] = [1, 2, 3]\nsay rest`],
+  ["E1304", `let ages = {"Sara": 21}\nsay ages["Omar"] + 1`, `let ages = {"Sara": 21}\nsay (ages["Omar"] ?? 0) + 1`],
 ].map(([id, code, fixed]) => ({ id, code, fixed }));
