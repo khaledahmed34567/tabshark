@@ -132,7 +132,7 @@ async function buildHome(lang) {
 async function buildRoot() {
   await write(
     "index.html",
-    `<!doctype html><html lang="en"><head><meta charset="utf-8">
+    `<!doctype html><html translate="no" lang="en"><head><meta charset="utf-8"><meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Orca — Programming Language</title>
 <meta name="description" content="Orca, a programming language by TabShark. Easy at first, powerful inside.">
@@ -165,7 +165,7 @@ async function buildRootRoutes() {
     .map((e) => e.name)
     .filter((name) => name !== "assets");
   for (const name of top) {
-    const page = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+    const page = `<!doctype html><html translate="no" lang="en"><head><meta charset="utf-8"><meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Orca</title>
 <link rel="canonical" href="${SITE.origin}/en/${name}/">
@@ -218,7 +218,7 @@ MSG
   );
   await write(
     "404.html",
-    `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    `<!doctype html><html translate="no" lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مش موجودة · Orca</title><link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/orca.css"></head>
 <body><header class="top"><div class="wrap"><a class="brand" href="/ar/"><img src="/assets/img/wordmark.svg" alt="Orca" width="126" height="40"></a>

@@ -13,8 +13,8 @@ export function shell(l, { title, about, path, body, cls = "", js = [], index = 
   const t = pick(l), other = l === "ar" ? path : "/ar" + path, here = at(l, path);
   const nav = [["/docs/", t("Docs", "الدوكس")], ["/docs/reference/", t("Reference", "المرجع")], ["/verify/", t("Certificates", "الشهادات")]];
   return `<!doctype html>
-<html lang="${l}" dir="${l === "ar" ? "rtl" : "ltr"}">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
+<html translate="no" lang="${l}" dir="${l === "ar" ? "rtl" : "ltr"}">
+<head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
 <meta name="description" content="${esc(about)}"><meta name="theme-color" content="#1D1A15">${index ? `<link rel="canonical" href="${HOME + here}"><link rel="alternate" hreflang="en" href="${HOME + path}"><link rel="alternate" hreflang="ar" href="${HOME}/ar${path}">` : '<meta name="robots" content="noindex">'}
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(about)}"><meta property="og:image" content="${HOME}/assets/og-${l}.jpg"><meta property="og:url" content="${HOME + here}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="preload" href="/fonts/RB-Regular.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="/assets/apex.css?v=%V%"></head>

@@ -214,9 +214,9 @@ export function page({ lang, path, title, desc, body, active = "", cls = "", scr
   const other = lang === "en" ? "ar" : "en";
   const otherPath = path.replace(new RegExp(`^/${lang}/`), `/${other}/`);
   return `<!doctype html>
-<html lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}">
+<html translate="no" lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="${desc}">
