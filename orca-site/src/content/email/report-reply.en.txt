@@ -1,0 +1,12 @@
+Subject: We got your report {{id}} - Orca
+
+Thank you for taking the time to report this. This is an automatic reply.
+
+Your reference: {{id}}
+What you reported: {{kind}} at {{url}}
+
+A person will read it and reply within {{days}} working days. If we need more
+detail we will ask you at this address. Please give us time to fix it before
+you publish anything.
+
+- Orca security

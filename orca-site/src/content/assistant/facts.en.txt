@@ -1,0 +1,40 @@
+Real examples from the lessons (use exactly this shape):
+
+[print]
+say "Welcome to Orca"
+
+[binding]
+# hello.orca
+let name = "Sara"
+say "Welcome ${name}, this is Orca"
+
+[function]
+fn main()
+    say "hello from myapp"
+
+[struct]
+struct User
+    id: Int
+    name: String
+    active: Bool = true
+
+let u = User(id = 1, name = "Sara")
+say u.name
+say u.active
+say u
+
+[match]
+let day = 3
+let name = match day
+    1 then "Saturday"
+    2 then "Sunday"
+    3 then "Monday"
+    _ then "another day"
+say name
+
+[for]
+let fruits = ["apple", "banana", "grape"]
+for fruit in fruits
+    say fruit
+
+Library: text list map math json time fs http test os

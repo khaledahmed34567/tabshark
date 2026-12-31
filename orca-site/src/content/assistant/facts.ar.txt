@@ -1,0 +1,40 @@
+أمثلة حقيقية من الدروس (استخدم الشكل ده بالظبط):
+
+[print]
+say "أهلاً بيك في Orca"
+
+[binding]
+# hello.orca
+let name = "سارة"
+say "أهلاً ${name}، دي Orca"
+
+[function]
+fn main()
+    say "أهلاً من myapp"
+
+[struct]
+struct User
+    id: Int
+    name: String
+    active: Bool = true
+
+let u = User(id = 1, name = "سارة")
+say u.name
+say u.active
+say u
+
+[match]
+let day = 3
+let name = match day
+    1 then "السبت"
+    2 then "الأحد"
+    3 then "الاثنين"
+    _ then "يوم آخر"
+say name
+
+[for]
+let fruits = ["تفاح", "موز", "عنب"]
+for fruit in fruits
+    say fruit
+
+المكتبة: text list map math json time fs http test os

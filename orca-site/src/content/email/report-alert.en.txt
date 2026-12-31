@@ -1,0 +1,17 @@
+Subject: New security report {{id}} - {{severity}}
+
+A new report came in.
+
+Reference: {{id}}
+Kind: {{kind}}
+Severity: {{severity}}
+Where: {{url}}
+Received: {{when}}
+
+First lines:
+{{first_lines}}
+
+Open the reports store and triage it. Do not reply to the reporter until the
+wording is approved.
+
+- Orca security

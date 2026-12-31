@@ -1,0 +1,6 @@
+node_modules/
+.env
+.worker.mjs
+site/ar/
+site/en/
+site/404.html
