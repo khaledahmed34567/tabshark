@@ -1,11 +1,8 @@
--- Orca API schema. SQLite dialect, identical for D1 and Turso libSQL.
+-- 0001 · every table as Apex first opened. Already run on the live database.
 CREATE TABLE IF NOT EXISTS accounts (
   id TEXT PRIMARY KEY,
   email TEXT,
-  created_at INTEGER NOT NULL,
-  plan TEXT DEFAULT 'free',
-  plan_checked_at INTEGER DEFAULT 0,
-  plan_error TEXT
+  created_at INTEGER NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS projects (
