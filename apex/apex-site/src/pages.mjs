@@ -51,8 +51,8 @@ export function home(l) {
 
 export function signin(l) {
   const t = pick(l);
-  return shell(l, { path: "/signin/", index: false, js: ["session.js", "signin.js"], title: t("Sign in to Apex", "الدخول لـ Apex"), about: t("Sign in with GitHub, Google, LinkedIn or Discord.", "ادخل بحساب GitHub أو Google أو LinkedIn أو Discord."), body: `
-<div class="gate"><div class="gate-p"><img src="/assets/dawn.webp" alt=""></div><div class="gate-f"><h1>${t("Back to the climb", "نكمّل الطلوع")}</h1><p class="lead">${t("Use the account that holds your student pass.", "ادخل بالحساب اللي عليه باقة الطلاب.")}</p><div id="s-m" aria-live="polite"></div>${doors(l)}<p class="note">${t("There is no password on Apex. A new account is made on TabShark the first time you sign in.", "مفيش كلمة سر في Apex. أول مرة تدخل بيتعملك حساب على تابشارك.")}</p><p><a class="link" href="${STUDENTS}">${t("No student pass yet?", "لسه مامعاكش باقة الطلاب؟")}</a></p><a class="power" href="${SHARK}" dir="ltr">Powered by <b>TabShark</b></a></div></div>` });
+  return shell(l, { path: "/signin/", index: false, js: ["session.js", "door.js", "signin.js"], title: t("Sign in to Apex", "الدخول لـ Apex"), about: t("Sign in with GitHub, Google, LinkedIn, Discord or the phone app.", "ادخل بحساب GitHub أو Google أو LinkedIn أو Discord، أو بتطبيق الموبايل."), body: `
+<div class="gate"><div class="gate-p"><img src="/assets/dawn.webp" alt=""></div><div class="gate-f"><h1>${t("Back to the climb", "نكمّل الطلوع")}</h1><p class="lead">${t("Use the account that holds your student pass.", "ادخل بالحساب اللي عليه باقة الطلاب.")}</p><div id="s-m" aria-live="polite"></div>${doors(l)}<div id="phone"></div><p class="note">${t("There is no password on Apex. A new account is made on TabShark the first time you sign in.", "مفيش كلمة سر في Apex. أول مرة تدخل بيتعملك حساب على تابشارك.")}</p><p><a class="link" href="${STUDENTS}">${t("No student pass yet?", "لسه مامعاكش باقة الطلاب؟")}</a></p><a class="power" href="${SHARK}" dir="ltr">Powered by <b>TabShark</b></a></div></div>` });
 }
 
 export function console_(l) {
