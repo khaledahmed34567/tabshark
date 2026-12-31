@@ -244,7 +244,7 @@ ${extraHead}
 <link rel="stylesheet" href="/assets/css/orca.css?v=76">
 <script src="/assets/js/boot.js?v=73"></script>
 <script type="module" src="/assets/js/ticket.js?v=73"></script>
-<script src="/assets/js/cursor.js?v=73" defer></script>
+<script src="/assets/js/cursor.js?v=73" defer></script><script src="/assets/js/wide.js?v=73" defer></script>
 </head>
 <body class="${cls}" ${bodyAttr}>
 <a class="skip" href="#main">${T[lang].skip}</a>
