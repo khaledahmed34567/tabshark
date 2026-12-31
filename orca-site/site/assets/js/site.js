@@ -1,9 +1,9 @@
 /* The shell of every Orca page: theme, language, the copy lock, copy buttons,
    the hero demo, and the account gate. */
 
-import { mountLessons } from "/assets/js/player.js?v=ac07e683";
-import { mountPlayground } from "/assets/js/playground.js?v=ac07e683";
-import { highlight } from "/assets/js/hl.js?v=ac07e683";
+import { mountLessons } from "/assets/js/player.js?v=1bf5c33b";
+import { mountPlayground } from "/assets/js/playground.js?v=1bf5c33b";
+import { highlight } from "/assets/js/hl.js?v=1bf5c33b";
 
 /* The site is light only: no theme switch, no stored preference. */
 if (document.documentElement.dataset.theme) delete document.documentElement.dataset.theme;
