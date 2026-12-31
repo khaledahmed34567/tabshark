@@ -1461,12 +1461,16 @@ html[lang="ar"] .pw-wrap input{padding-inline:12px 74px}
 @media(max-width:480px){.st-ctl{flex-wrap:wrap}.st-ctl input{order:3;flex-basis:100%}}
 
 /* the account page's sea */
-.jr-sea{margin:18px 0 26px;border:2px solid var(--line);overflow:hidden}.jr-sea svg{display:block;width:100%;height:clamp(170px,24vw,290px)}
-.jr-swim{transition:transform 1.8s var(--ease)}.jr-orca{animation:jr-bob 4s ease-in-out infinite;transform-origin:100px 45px}.jr-beam{animation:jr-beam 5s ease-in-out infinite}
-/* the drawing looks left; it swims right */
-@keyframes jr-bob{0%,100%{transform:scaleX(-1) rotate(-2deg)}50%{transform:scaleX(-1) translateY(9px) rotate(2deg)}}
-@keyframes jr-beam{50%{opacity:.15}}
-@media(prefers-reduced-motion:reduce){.jr-orca{animation:none;transform:scaleX(-1)}.jr-beam{animation:none}.jr-swim{transition:none}}
+/* the swim: a painted sea, the orca on it as its own picture; --p runs from 0 to 1 as lessons are done */
+.jr-sea{--p:0;position:relative;margin:18px 0 26px;border:2px solid var(--line);overflow:hidden;background:#3f7fa6}.jr-sea picture img{display:block;width:100%;height:auto}
+.jr-swim{position:absolute;top:56%;width:25%;left:calc(1% + var(--p)*45%);transition:left 1.8s var(--ease)}.jr-orca{position:relative;transform-origin:45% 85%;animation:jr-bob 5s ease-in-out infinite}.jr-orca img{display:block;width:100%;height:auto}
+.jr-orca .jr-breath{position:absolute;width:20%;left:62%;bottom:55%;transform-origin:50% 100%;opacity:0;animation:jr-breath 9s ease-out 1.2s infinite}
+.jr-lamp{position:absolute;left:79.3%;top:10.3%;width:18%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(closest-side,#fff3cfcc,#ffd58a66 22%,#ffd58a00);mix-blend-mode:screen;animation:jr-lamp 5s ease-in-out infinite}
+@keyframes jr-bob{0%,100%{transform:rotate(-1.6deg)}50%{transform:translateY(4%) rotate(1.8deg)}}
+@keyframes jr-breath{0%{opacity:0;transform:scale(.25,.1)}5%{opacity:1;transform:scale(.7,.85)}16%{opacity:.75;transform:scale(1.1,1.1)}32%,100%{opacity:0;transform:scale(1.7,1.25) translateX(-14%)}}
+@keyframes jr-lamp{0%,100%{opacity:.25}50%{opacity:1}}
+@media(max-width:640px){.jr-swim{top:58%;width:52%;left:calc(-2% + var(--p)*50%)}.jr-lamp{left:65.8%;top:24%;width:34%}}
+@media(prefers-reduced-motion:reduce){.jr-orca,.jr-lamp{animation:none}.jr-orca .jr-breath{animation:none;opacity:.8}.jr-swim{transition:none}}
 .jr-ch{list-style:none;margin:0 0 34px;padding:0;columns:3 270px;column-gap:34px}.jr-ch li{break-inside:avoid}.jr-ch a{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;color:var(--ink);text-decoration:none;font-size:15.5px}.jr-ch a:hover span{text-decoration:underline}.jr-ch bdi{font:500 13px var(--mono);color:var(--muted)}.jr-ch i{grid-column:1/-1;height:6px;background:linear-gradient(var(--accent),var(--accent)) 0/var(--p) 100% no-repeat,var(--soft)}html[lang="ar"] .jr-ch i{background-position:100% 0}.jr-ch .all i{background:var(--ok)}
 .jr-two{display:grid;grid-template-columns:1fr 1fr;gap:40px}.jr-pg{list-style:none;margin:0;padding:0}.jr-pg li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--soft);padding:8px 0}.jr-pg span{color:var(--muted);font-size:14px;white-space:nowrap}@media(max-width:760px){.jr-two{grid-template-columns:1fr;gap:24px}}
 .jr-all summary{cursor:pointer;font-weight:700;font-size:18px;margin-bottom:14px}.jr-all{margin-bottom:26px}
